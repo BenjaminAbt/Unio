@@ -14,7 +14,7 @@ Zero-allocation `readonly struct` unions (`Unio<T0, T1>` .. `Unio<T0, ..., T19>`
 [![NuGet downloads](https://img.shields.io/nuget/dt/Unio?logo=nuget&label=downloads&color=004880)](https://nubrowse.com/packages/Unio)
 [![License: MIT](https://img.shields.io/github/license/BenjaminAbt/Unio?color=blue)](LICENSE)
 
-[![.NET 9 | 10 | 11](https://img.shields.io/badge/.NET-9%20%7C%2010%20%7C%2011-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET 8 | 9 | 10 | 11](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Native AOT compatible](https://img.shields.io/badge/Native%20AOT-compatible-512BD4?logo=dotnet&logoColor=white)](#native-aot-and-trimming)
 [![Trimming compatible](https://img.shields.io/badge/trimming-compatible-512BD4?logo=dotnet&logoColor=white)](#native-aot-and-trimming)
 [![Strong-named assemblies](https://img.shields.io/badge/strong--named-yes-blue)](https://learn.microsoft.com/dotnet/standard/assembly/strong-named)
@@ -36,7 +36,7 @@ Zero-allocation `readonly struct` unions (`Unio<T0, T1>` .. `Unio<T0, ..., T19>`
 | **[Unio.AspNetCore](https://nubrowse.com/packages/Unio.AspNetCore)**<br><sub>ASP.NET Core Minimal API integration (`ToHttpResult()`)</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio.AspNetCore?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio.AspNetCore) | [![Downloads](https://img.shields.io/nuget/dt/Unio.AspNetCore?label=downloads&color=004880)](https://nubrowse.com/packages/Unio.AspNetCore) | `dotnet add package Unio.AspNetCore` |
 | **[Unio.Extensions](https://nubrowse.com/packages/Unio.Extensions)**<br><sub>Fluent functional extensions (`Map`, `Bind`, `Tap`, `Ensure`, `Recover`) and `Task` helpers</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio.Extensions?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio.Extensions) | [![Downloads](https://img.shields.io/nuget/dt/Unio.Extensions?label=downloads&color=004880)](https://nubrowse.com/packages/Unio.Extensions) | `dotnet add package Unio.Extensions` |
 
-The runtime NuGet packages target .NET 9, 10, and 11; `Unio.SourceGenerator` targets `netstandard2.0` as a build-time Roslyn analyzer. Building the solution requires the .NET 11 SDK.
+The runtime NuGet packages target .NET 8, 9, 10, and 11; `Unio.SourceGenerator` targets `netstandard2.0` as a build-time Roslyn analyzer. Building the solution requires the .NET 11 SDK.
 
 ## Why Unio?
 
@@ -410,7 +410,7 @@ On Windows use `-r win-x64` and the `.exe` binaries. Publishing with Native AOT 
 
 ## Build and test
 
-Use the .NET 11 SDK (`11.0.100`) pinned in `global.json` and install the .NET 9 and .NET 10 runtimes to run the full multi-targeted test suite.
+Use the .NET 11 SDK (`11.0.100`) pinned in `global.json` and install the .NET 8, .NET 9, and .NET 10 runtimes to run the full multi-targeted test suite.
 
 ```shell
 dotnet build -c Release
@@ -421,6 +421,7 @@ Line and branch coverage of all five packages must stay at **100 %**. CI collect
 
 | Target | C# version | Notes |
 | --- | --- | --- |
+| `net8.0` | 12 | Runtime packages & unit tests |
 | `net9.0` | 13 | Runtime packages & unit tests |
 | `net10.0` | 14 | Runtime packages, `VerifyReferenceAotCompatibility`, & unit tests |
 | `net11.0` | 15 | Runtime packages, benchmarks, & unit tests |
@@ -512,7 +513,7 @@ string b = unio.Match(
 
 | Feature | Unio | C# 15 Built-in `union` |
 | --- | --- | --- |
-| **Target frameworks** | .NET 9, .NET 10, .NET 11 | .NET 11+ / C# 15 only |
+| **Target frameworks** | .NET 8, .NET 9, .NET 10, .NET 11 | .NET 11+ / C# 15 only |
 | **Ad-hoc generic unions** | Yes (`Unio<T0, T1>` .. `Unio<T0, ..., T19>`) without declaring a type | No - every union must be declared as a named `union` type |
 | **Named unions** | Yes, via `[GenerateUnio]` source generator (`sealed class : UnioBase<...>`) | Yes, first-class `union Name(T0, T1, ...);` syntax (also supports generic `union Option<T>(...)`) |
 | **Value-type storage** | Typed generic fields - **0 B allocation, no boxing** | Single `object?` field - **boxes value types** (manual custom `[Union]` required to avoid boxing) |
@@ -542,11 +543,11 @@ string b = unio.Match(
 | **Helper API & ecosystem** | ✅ `Extensions`, `Types`, `AspNetCore` | ❌ None |
 | **Struct size** | ⚖️ Grows with arity | ✅ Fixed 8 B |
 | **Dependencies** | ⚖️ NuGet package | ✅ Built into the language |
-| **Target frameworks** | ✅ .NET 9, 10, 11 | ⚖️ .NET 11+ only |
+| **Target frameworks** | ✅ .NET 8, 9, 10, 11 | ⚖️ .NET 11+ only |
 
 #### When to Choose Which
 
-- **Choose Unio** if you target .NET 9 or 10, store value types on hot paths, want ad-hoc generic return types, or use `Unio.Types` / `Unio.Extensions` / `Unio.AspNetCore`.
+- **Choose Unio** if you target .NET 8, 9 or 10, store value types on hot paths, want ad-hoc generic return types, or use `Unio.Types` / `Unio.Extensions` / `Unio.AspNetCore`.
 - **Choose the built-in `union`** if you target .NET 11+ only, mostly wrap reference types (classes/records), and prefer native `switch`/`is` patterns with zero dependencies.
 
 ### Benchmark Comparison (Unio vs. C# 15 Built-in `union`)
