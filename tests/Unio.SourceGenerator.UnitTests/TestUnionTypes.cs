@@ -19,3 +19,26 @@ public partial class Result4 : UnioBase<int, string, bool, double>;
 /// <summary>A named union with 9 types.</summary>
 [GenerateUnio]
 public partial class BigUnion : UnioBase<int, string, bool, double, long, byte, float, char, decimal>;
+
+/// <summary>A shape used as an interface case type.</summary>
+public interface IShape
+{
+    /// <summary>Gets the area.</summary>
+    int Area { get; }
+}
+
+/// <summary>A square implementing <see cref="IShape"/>.</summary>
+/// <param name="side">The side length.</param>
+public sealed class Square(int side) : IShape
+{
+    /// <inheritdoc/>
+    public int Area => side * side;
+}
+
+/// <summary>A named union with an interface case type, which C# does not allow in user-defined conversions.</summary>
+[GenerateUnio]
+public partial class ShapeOrCount : UnioBase<IShape, int>;
+
+/// <summary>A named union with <see cref="object"/> as case type, a base type of every class.</summary>
+[GenerateUnio]
+public partial class AnythingOrCount : UnioBase<object, int>;

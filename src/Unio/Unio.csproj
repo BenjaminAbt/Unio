@@ -15,4 +15,9 @@
     <None Include="readme.md" Pack="true" PackagePath="" />
   </ItemGroup>
 
+  <ItemGroup Label="Tests">
+    <!-- The test assembly is strong-named with the same key; $(PublicKey) spans several lines, so strip whitespace. -->
+    <InternalsVisibleTo Include="Unio.UnitTests" Key="$([System.Text.RegularExpressions.Regex]::Replace('$(PublicKey)', '\s', ''))" />
+  </ItemGroup>
+
 </Project>

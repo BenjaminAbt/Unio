@@ -1,127 +1,98 @@
 <div align="center">
-
-<img src="res/unio.png" alt="Unio logo: a color-shifting chameleon perched on a glowing union branch above the Unio wordmark" width="180" />
+<img src="res/unio.png" alt="Unio logo" width="160" />
+</div>
 
 # Unio
 
-**High-performance discriminated unions for .NET**
+Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, handle every case, and avoid boxing when constructing or matching values through their declared case types.
 
-Zero-allocation `readonly struct` unions (`Unio<T0, T1>` .. `Unio<T0, ..., T19>`) with exhaustive `Match`/`Switch`, `TryGet` patterns, a Roslyn incremental source generator for named union types, 39 pre-built result types, and ASP.NET Core Minimal API integration.
+[![Build](https://img.shields.io/github/actions/workflow/status/BenjaminAbt/Unio/main-build.yml?branch=main)](https://github.com/BenjaminAbt/Unio/actions/workflows/main-build.yml)
+[![NuGet](https://img.shields.io/nuget/v/Unio)](https://www.nuget.org/packages/Unio)
+[![MIT license](https://img.shields.io/github/license/BenjaminAbt/Unio)](LICENSE)
 
-[![Build](https://img.shields.io/github/actions/workflow/status/BenjaminAbt/Unio/main-build.yml?branch=main&logo=githubactions&logoColor=white&label=build)](https://github.com/BenjaminAbt/Unio/actions/workflows/main-build.yml)
-[![Coverage: 100% line and branch coverage, enforced in CI](https://img.shields.io/badge/coverage-100%25-brightgreen)](#build-and-test)
-[![NuGet](https://img.shields.io/nuget/v/Unio?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio)
-[![NuGet downloads](https://img.shields.io/nuget/dt/Unio?logo=nuget&label=downloads&color=004880)](https://nubrowse.com/packages/Unio)
-[![License: MIT](https://img.shields.io/github/license/BenjaminAbt/Unio?color=blue)](LICENSE)
-
-[![.NET 8 | 9 | 10 | 11](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Native AOT compatible](https://img.shields.io/badge/Native%20AOT-compatible-512BD4?logo=dotnet&logoColor=white)](#native-aot-and-trimming)
-[![Trimming compatible](https://img.shields.io/badge/trimming-compatible-512BD4?logo=dotnet&logoColor=white)](#native-aot-and-trimming)
-[![Strong-named assemblies](https://img.shields.io/badge/strong--named-yes-blue)](https://learn.microsoft.com/dotnet/standard/assembly/strong-named)
-[![SourceLink enabled](https://img.shields.io/badge/SourceLink-enabled-blue)](https://learn.microsoft.com/dotnet/standard/library-guidance/sourcelink)
-
-[![GitHub stars](https://img.shields.io/github/stars/BenjaminAbt/Unio?logo=github)](https://github.com/BenjaminAbt/Unio/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/BenjaminAbt/Unio/main?logo=github)](https://github.com/BenjaminAbt/Unio/commits/main)
-[![Open issues](https://img.shields.io/github/issues/BenjaminAbt/Unio?logo=github)](https://github.com/BenjaminAbt/Unio/issues)
-
-</div>
-
-## NuGet
-
-| Package | Version | Downloads | Install |
-| --- | --- | --- | --- |
-| **[Unio](https://nubrowse.com/packages/Unio)**<br><sub>Core `readonly struct` unions (`Unio<T0, T1>` .. `Unio<T0, ..., T19>`), `UnioBase<...>`, and `[GenerateUnio]`</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio) | [![Downloads](https://img.shields.io/nuget/dt/Unio?label=downloads&color=004880)](https://nubrowse.com/packages/Unio) | `dotnet add package Unio` |
-| **[Unio.SourceGenerator](https://nubrowse.com/packages/Unio.SourceGenerator)**<br><sub>Roslyn incremental source generator for class-based named union types</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio.SourceGenerator?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio.SourceGenerator) | [![Downloads](https://img.shields.io/nuget/dt/Unio.SourceGenerator?label=downloads&color=004880)](https://nubrowse.com/packages/Unio.SourceGenerator) | `dotnet add package Unio.SourceGenerator` |
-| **[Unio.Types](https://nubrowse.com/packages/Unio.Types)**<br><sub>39 pre-built sentinel markers and value-carrying result types</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio.Types?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio.Types) | [![Downloads](https://img.shields.io/nuget/dt/Unio.Types?label=downloads&color=004880)](https://nubrowse.com/packages/Unio.Types) | `dotnet add package Unio.Types` |
-| **[Unio.AspNetCore](https://nubrowse.com/packages/Unio.AspNetCore)**<br><sub>ASP.NET Core Minimal API integration (`ToHttpResult()`)</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio.AspNetCore?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio.AspNetCore) | [![Downloads](https://img.shields.io/nuget/dt/Unio.AspNetCore?label=downloads&color=004880)](https://nubrowse.com/packages/Unio.AspNetCore) | `dotnet add package Unio.AspNetCore` |
-| **[Unio.Extensions](https://nubrowse.com/packages/Unio.Extensions)**<br><sub>Fluent functional extensions (`Map`, `Bind`, `Tap`, `Ensure`, `Recover`) and `Task` helpers</sub> | [![NuGet](https://img.shields.io/nuget/v/Unio.Extensions?logo=nuget&label=nuget&color=004880)](https://nubrowse.com/packages/Unio.Extensions) | [![Downloads](https://img.shields.io/nuget/dt/Unio.Extensions?label=downloads&color=004880)](https://nubrowse.com/packages/Unio.Extensions) | `dotnet add package Unio.Extensions` |
-
-The runtime NuGet packages target .NET 8, 9, 10, and 11; `Unio.SourceGenerator` targets `netstandard2.0` as a build-time Roslyn analyzer. Building the solution requires the .NET 11 SDK.
+[Get started](#install) · [Usage](#usage) · [API reference](#api-reference) · [Examples](#real-world-examples) · [Benchmarks](#benchmarks) · [Contributing](#build-and-test)
 
 ## Why Unio?
 
-Discriminated unions model mutually exclusive states without exceptions or `null`. Even with C# 15's [built-in `union` types](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union) (.NET 11), the default compiler-generated form stores values in an `object?` field-boxing value types and adding GC pressure-and requires .NET 11+. Existing libraries often rely on class hierarchies or `object` storage with similar trade-offs. See [Unio vs. C# 15 Built-in `union`](#unio-vs-c-15-built-in-union) for a detailed feature and benchmark comparison.
+- **Explicit alternatives:** represent success, errors, states, and other outcomes with 2–20 case types.
+- **Exhaustive handling:** `Match` and `Switch` require a handler for every case.
+- **Typed storage:** generic unions are `readonly struct` values with a typed field for each case. Named unions are generated classes.
+- **Native patterns:** on .NET 11 with C# 15, use `switch` expressions and `is` patterns on stored values.
+- **Practical integrations:** optional packages provide named unions, result types, functional extensions, and ASP.NET Core Minimal API results.
 
-**Unio** takes a modern, performance-first approach:
+## Contents
 
-- **Typed generic fields** - no casts to `object`, no boxing during construction or matching
-- **Exhaustive matching** - `Match<TResult>` and `Switch` enforce handling of every union branch at compile time
-- **Allocation-free matching** - `Match<TState, TResult>` and `Switch<TState>` pass context to `static` lambdas instead of allocating closures; `Task`-returning overloads cover async workflows
-- **Safe access** - `TryGetT0..TryGetTn` and `TryPickT0..TryPickTn` follow the familiar `TryParse` idiom without exceptions
-- **Full structural equality** - `IEquatable<T>`, `==`, `!=`, `GetHashCode()`, plus `IFormattable`, `ISpanFormattable`, and `IUtf8SpanFormattable`
-- **Source generator** - declare named unions like `StringOrInt` with `[GenerateUnio]` and zero boilerplate
-- **Pre-built types** - 39 sentinel and value-carrying types for common domain and HTTP outcomes (`Success<T>`, `NotFound`, `ValidationError`, etc.)
-- **Native AOT & trimming** - all runtime packages enable AOT and trim analyzers and are verified as native binaries in CI
+- **Getting started:** [Install](#install) · [Generic unions](#generic-unions) · [Named unions](#named-unions)
+- **Integrations:** [Pre-built types](#pre-built-types-uniotypes) · [ASP.NET Core](#aspnet-core-minimal-apis-unioaspnetcore) · [Functional extensions](#functional-extensions-unioextensions)
+- **Language and serialization:** [Pattern matching](#pattern-matching) · [.NET 11 behavior changes](#behavior-changes-on-net-11) · [System.Text.Json](#systemtextjson-net-11)
+- **Reference:** [Union API](#api-reference) · [Unio.Types](#uniotypes) · [Source generator and diagnostics](#source-generator)
+- **More:** [Real-world examples](#real-world-examples) · [Native AOT and trimming](#native-aot-and-trimming) · [Benchmarks](#benchmarks) · [Build and test](#build-and-test) · [Release](#release) · [License](#license)
+
+## Install
+
+| Package | Purpose | Command |
+| --- | --- | --- |
+| [Unio](https://www.nuget.org/packages/Unio) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
+| [Unio.SourceGenerator](https://www.nuget.org/packages/Unio.SourceGenerator) | Generates named union classes | `dotnet add package Unio.SourceGenerator` |
+| [Unio.Types](https://www.nuget.org/packages/Unio.Types) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
+| [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Converts generic unions with 2–9 cases to Minimal API results | `dotnet add package Unio.AspNetCore` |
+| [Unio.Extensions](https://www.nuget.org/packages/Unio.Extensions) | Functional helpers and task extensions | `dotnet add package Unio.Extensions` |
+
+Runtime packages target .NET 8, 9, 10, and 11. .NET 8 and 9 are compatibility targets for existing apps. The source generator runs at build time and requires Roslyn 5.0 or later (.NET 10 SDK or later), including when the app targets .NET 8 or 9. Native C# union patterns require both .NET 11 and C# 15.
 
 ## Usage
 
-### Generic Union Types
+### Generic unions
+
+Install `Unio`, then create a union from any of its case types:
 
 ```csharp
 using Unio;
 
-// Create via implicit conversion - the compiler picks the right slot
 Unio<int, string> result = 42;
-Unio<int, string> error = "Something went wrong";
 
-// Exhaustive pattern matching - the compiler ensures all cases are handled
 string message = result.Match(
-    value => $"Success: {value}",
-    err   => $"Error: {err}");
+    static number => $"Number: {number}",
+    static text => text);
 
-// Type checking via IsT# properties
-if (result.IsT0)
-    Console.WriteLine($"Got int: {result.AsT0}");
-
-// Safe access with TryGet - no exceptions thrown
 if (result.TryGetT0(out int number))
-    Console.WriteLine($"Number: {number}");
+    Console.WriteLine(number);
 
-// Side-effect switching
 result.Switch(
-    value => Console.WriteLine($"Value: {value}"),
-    err   => Console.Error.WriteLine($"Error: {err}"));
+    static n => Console.WriteLine(n),
+    static error => Console.Error.WriteLine(error));
 ```
 
-### Named Union Types (Source Generator)
+Cases are indexed from zero. Use a typed constructor to select a case explicitly, for example `new Unio<object, string>((object)"text")` selects case 0. Typed constructors are available on every target framework and also support interface cases. A default-initialized union selects case 0 and stores its default value.
 
-Create strongly-typed, named union types with zero boilerplate using `Unio.SourceGenerator`:
+### Named unions
+
+Install both `Unio` and `Unio.SourceGenerator`, then declare a top-level, non-generic partial class with 2–20 distinct case types.
 
 ```csharp
 using Unio;
 
 [GenerateUnio]
 public partial class StringOrInt : UnioBase<string, int>;
-
-[GenerateUnio]
-public partial class ApiResult : UnioBase<User, NotFound, ValidationError>;
 ```
 
-The source generator produces a `sealed` class with implicit conversions and typed equality while inheriting all union operations from `UnioBase<...>`:
+The generated sealed class inherits the union API and adds typed constructors, conversions where C# permits them, and equality. Use a typed constructor for an interface, `dynamic`, or a base type such as `object`. With C# 15 on .NET 11, interface and base-type cases also support language-level union conversions. The type arguments to `UnioBase<...>` define the cases independently of additional constructors. [Generator requirements and diagnostics](src/Unio.SourceGenerator/readme.md)
 
 ```csharp
-StringOrInt value = "hello";
+StringOrInt input = "hello";
 
-if (value.IsT0)
-    Console.WriteLine(value.AsT0);  // "hello"
+string message = input.Match(
+    static text => $"Text: {text}",
+    static number => $"Number: {number}");
 
-string result = value.Match(
-    s => $"string: {s}",
-    i => $"int: {i}");
-
-// Equality works out of the box
-StringOrInt a = 42;
-StringOrInt b = 42;
-bool equal = a == b;  // true
-
-// TryGet, Switch - everything is available
-if (value.TryGetT0(out string str))
-    Console.WriteLine(str);
+StringOrInt one = 42;
+StringOrInt another = new(42);
+bool equal = one == another; // true
 ```
 
 ### Pre-built Types (`Unio.Types`)
 
-Use `Unio.Types` for ready-made marker structs and value-carrying wrappers:
+Use marker structs for cases without data and wrappers for cases with data. [Included types](#uniotypes)
 
 ```csharp
 using Unio;
@@ -131,14 +102,14 @@ using Unio.Types;
 Unio<User, NotFound, Forbidden> GetUser(int id)
 {
     if (!IsAuthorized()) return new Forbidden();
-    var user = _repo.Find(id);
+    User? user = _repo.Find(id);
     return user is not null ? user : new NotFound();
 }
 
 // Rich results with value-carrying types
 Unio<Success<Order>, ValidationError, Conflict> CreateOrder(OrderRequest req)
 {
-    if (!Validate(req, out var errors)) return new ValidationError(errors);
+    if (!Validate(req, out string errors)) return new ValidationError(errors);
     if (HasConflict(req)) return new Conflict();
     return new Success<Order>(ProcessOrder(req));
 }
@@ -146,7 +117,7 @@ Unio<Success<Order>, ValidationError, Conflict> CreateOrder(OrderRequest req)
 
 ### ASP.NET Core Minimal APIs (`Unio.AspNetCore`)
 
-Map union results directly to `IResult` HTTP responses with `ToHttpResult()`:
+Map generic unions with 2–9 cases to `IResult` with `ToHttpResult()`. [ASP.NET Core configuration](src/Unio.AspNetCore/readme.md)
 
 ```csharp
 using Unio;
@@ -162,7 +133,7 @@ app.MapGet("/users/{id:int}", (int id, IUserService svc) =>
 
 ### Functional Extensions (`Unio.Extensions`)
 
-Compose transformations, validation, side effects, recovery, and `Task`-based pipelines fluently:
+Use `Unio.Extensions` for transformations, validation, recovery, and task pipelines. [Extension methods](src/Unio.Extensions/readme.md)
 
 ```csharp
 using Unio;
@@ -179,82 +150,144 @@ Unio<double, string> asyncMapped = await ((Unio<int, string>)21)
     .BindT0Async(static i => Task.FromResult(i * 2.0));
 ```
 
-## API Reference
+## Pattern matching
 
-### Union Type Members
-
-Each `Unio<...>` (both generic `readonly struct` and `UnioBase<...>` named unions) provides **2 to 20 type parameters** (`Unio<T0, T1>` through `Unio<T0, ..., T19>`):
-
-| Member | Return Type | Description |
-| --- | --- | --- |
-| `Index` | `int` | Zero-based index of the currently stored type |
-| `Value` | `object` | Currently stored value (boxed for value types) |
-| `IsT0` .. `IsTn` | `bool` | Returns `true` if the union holds the type at that index |
-| `AsT0` .. `AsTn` | `T0` .. `Tn` | Returns the value; throws `InvalidOperationException` if wrong type |
-| `TryGetT0(out T0)` .. `TryGetTn(out Tn)` | `bool` | Returns `true` and sets `out` parameter if the type matches |
-| `TryPickT0(out T0, out ...)` .. `TryPickTn(out Tn, out ...)` | `bool` | Returns `true` if matched; otherwise returns `false` and provides the remainder value or union |
-| `ValueOrT0(T0)` .. `ValueOrTn(Func<Tn>)` | `T0` .. `Tn` | Returns the stored value if active, or an eager/lazy fallback |
-| `MapT0(Func<T0, TNew>)` .. `MapTn(...)` | `Unio<...>` | Transforms one branch while preserving the remaining union types |
-| `Match<TResult>(Func<T0, TResult>, ...)` | `TResult` | Exhaustive functional match - one function per type |
-| `Match<TState, TResult>(TState, Func<TState, T0, TResult>, ...)` | `TResult` | Allocation-free match - passes `state` to `static` lambdas |
-| `Switch(Action<T0>, ...)` | `void` | Exhaustive side-effect switch - one action per type |
-| `Switch<TState>(TState, Action<TState, T0>, ...)` | `void` | Allocation-free switch - passes `state` to `static` lambdas |
-| `Match<TResult>(Func<T0, Task<TResult>>, ...)` | `Task<TResult>` | Exhaustive async functional match |
-| `Match<TState, TResult>(TState, Func<TState, T0, Task<TResult>>, ...)` | `Task<TResult>` | Allocation-free async match - passes `state` to `static` lambdas |
-| `Switch(Func<T0, Task>, ...)` | `Task` | Exhaustive async side-effect switch |
-| `Switch<TState>(TState, Func<TState, T0, Task>, ...)` | `Task` | Allocation-free async switch - passes `state` to `static` lambdas |
-| `Equals(other)` / `==` / `!=` / `GetHashCode()` | `bool` / `int` | Structural value equality via `IEquatable<T>` |
-| `ToString(...)` / `TryFormat(...)` | `string` / `bool` | Delegates formatting via `IFormattable`, `ISpanFormattable`, and `IUtf8SpanFormattable` |
-
-### Implicit Conversions & Equality
-
-Every union type defines implicit conversion operators from each constituent type and implements `IEquatable<T>` with structural equality:
+`Match` and `Switch` invoke one handler based on the active slot and require a handler for every slot. On .NET 11 with C# 15, type patterns instead match the runtime type of the stored value. This applies to generic unions and to named unions generated with C# 15. [C# union types](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union)
 
 ```csharp
-Unio<int, string, bool> a = 42;      // stores int at index 0
-Unio<int, string, bool> b = 42;
-Unio<int, string, bool> c = "hello"; // stores string at index 1
+Unio<int, string?> result = 42;
 
-bool same = a == b;       // true  - same index and value
-bool different = a == c;  // false - different active types
+string text = result switch
+{
+    int n and > 0 => $"Positive: {n}",
+    int n => $"Number: {n}",
+    string s => s,
+    null => "No value",
+};
 
-var set = new HashSet<Unio<int, string, bool>> { a, b, c };
-// set.Count == 2
+bool isPositive = result is int value && value > 0;
 ```
 
-### Allocation-Free Matching with `TState`
+The compiler warns about missing cases in a `switch` expression (for example, CS8509). Include a `null` arm when a case can hold `null`, including when the default value of case 0 is `null`. A `switch` expression with no matching arm throws `SwitchExpressionException`.
 
-When a lambda captures local variables, the C# compiler allocates a closure object per call. Pass context via `TState` with `static` lambdas (or a `ValueTuple` for multiple values) to eliminate closure allocations on hot paths:
+The same syntax works with the named union from the previous example.
 
 ```csharp
-// ❌ captures `prefix` - allocates a closure object per call
-string result = union.Match(
-    i => $"{prefix}: {i}",
-    s => $"{prefix}: {s}",
-    b => $"{prefix}: {b}");
+StringOrInt result = "hello";
+int lengthOrValue = result switch
+{
+    string text => text.Length,
+    int number => number,
+};
+```
 
-// ✅ passes `prefix` as TState to static lambdas - zero allocation
-string result = union.Match(prefix,
-    static (p, i) => $"{p}: {i}",
-    static (p, s) => $"{p}: {s}",
-    static (p, b) => $"{p}: {b}");
+### Behavior changes on .NET 11
 
-// Multiple state values via ValueTuple (sync or async)
-await union.Switch((db, logger),
-    static async (s, i)   => { await s.db.SaveAsync(i); s.logger.LogInformation("Saved {V}", i); },
-    static async (s, str) => await s.db.LogAsync(str),
-    static (_, _)         => Task.CompletedTask);
+Unio 3.0 marks generic unions and C# 15-generated named unions as C# union types on .NET 11. These changes apply when upgrading the .NET 11 package from 2.x.
+
+| Operation | Behavior on .NET 11 |
+| --- | --- |
+| `union is T` | Tests the stored value. For example, `union is IFormattable` tests whether the stored value implements that interface. Cast to `object` first to test the wrapper. An incompatible type pattern reports CS8121. |
+| Overlapping case types | The first matching `switch` arm wins. A string stored in the `object` slot of `Unio<object, string>` matches `string`, while `Match` uses the handler for the `object` slot. |
+| `union is null` | Matches a stored `null` and, for named unions, a null reference. Use `union == null` or `(object?)union is null` to test only a named union's reference. |
+| `union is { Index: 0 }`, `var`, `==` | These operate on the wrapper. `Match`, `Switch`, and `TryGetTn` still use the active slot, including a slot that stores `null`. |
+| `Value` | Nullable analysis can treat `Value` as maybe-null for a nullable case or an unconstrained type parameter. |
+| `LangVersion` below 15 | Type patterns on generic unions can report CS9327. The source generator leaves named unions unmarked. |
+
+### System.Text.Json (.NET 11)
+
+The built-in union contract writes the stored value without a wrapper or discriminator. Reading selects a case by JSON token kind. A token kind with no matching case or multiple matching cases throws `JsonException`. Examples include a boolean for `Unio<int, string>` and a number for `Unio<int, long>`. For ambiguous payloads, configure a type classifier or a custom converter. [System.Text.Json union contracts](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types)
+
+```csharp
+using System.Text.Json;
+using Unio;
+
+string json = JsonSerializer.Serialize((Unio<int, string>)42); // 42
+Unio<int, string> text = JsonSerializer.Deserialize<Unio<int, string>>("\"hello\"");
+```
+
+JSON `null` selects the first case that accepts null, or yields the default union if no case accepts it. A default generic union serializes the default value of case 0, for example `0` for `Unio<int, string>` and `null` for `Unio<string, int>`.
+
+| Scenario | JSON contract |
+| --- | --- |
+| `Unio<...>` on .NET 11 | Reflection or a source-generated `JsonSerializerContext` |
+| A named union generated with C# 15 | Reflection or a source-generated context that references the compiled named union. A JSON context in the same compilation cannot see union members added by the Unio generator. Use `Unio<...>` or a custom converter when both generators run in the same compilation. |
+| .NET 8–10 or named unions generated without C# 15 | Supply a custom converter or serialize the selected case value. |
+
+## API reference
+
+In these member names, `n` is the case index.
+
+| Member | Behavior |
+| --- | --- |
+| `Index`, `IsTn` | Identify the active slot. |
+| `AsTn`, `TryGetTn(out value)` | Read a slot. `AsTn` throws `InvalidOperationException` for an inactive slot. |
+| `TryPickTn(out value, out remainder)` | Extract a slot or return the remaining value or union. |
+| `Match`, `Switch` | Dispatch by slot. Both have state and task-returning overloads. |
+| `MapTn`, `ValueOrTn` | Map one slot to a new type or retrieve its value with a fallback. |
+| `Value` | Read the stored value as `object`. Access boxes value types. |
+| `HasValue`, `TryGetValue(out Tn)` | On .NET 11, check for a non-null value or retrieve it by runtime type. On failure, `TryGetValue` writes the default value. |
+| `Equals`, `==`, `!=`, `GetHashCode` | Compare the active slot and its value. |
+| `ToString`, `TryFormat` | Format the stored value, including UTF-16 and UTF-8 span overloads. |
+
+### Case access and equality
+
+`TryPickTn` returns the remaining union after a miss. With two cases, the remainder is the other case's type.
+
+```csharp
+Unio<int, string> result = "missing";
+
+if (result.TryPickT0(out int number, out string error))
+    Console.WriteLine(number);
+else
+    Console.Error.WriteLine(error);
+
+int valueOrDefault = result.ValueOrT0(-1);
+Unio<long, string> widened = result.MapT0(static n => (long)n);
+```
+
+Equality compares both the slot and the stored value. For example, two unions with the number `42` in different slots of `Unio<int, object>` compare unequal.
+
+### Matching with local state
+
+Generic unions store case values in typed fields. Matching a value directly as its declared case type uses typed access without boxing. Matching through a reference type can require boxing. Named union instances allocate as classes. Pass state to static callbacks to avoid per-call closures.
+
+```csharp
+int offset = 10;
+Unio<int, string> result = 42;
+
+int lengthOrValue = result.Match(
+    offset,
+    static (state, number) => state + number,
+    static (state, text) => state + text.Length);
+```
+
+### Async matching
+
+`Match` can return `Task<TResult>`, and `Switch` can return `Task`. Each runs only the active slot's handler. A tuple passes multiple state values to static handlers.
+
+```csharp
+Unio<int, string> result = 42;
+
+int lengthOrValue = await result.Match(
+    (Offset: 10, MinimumLength: 3),
+    static (state, number) => Task.FromResult(number + state.Offset),
+    static (state, text) => Task.FromResult(Math.Max(text.Length, state.MinimumLength)));
+
+await result.Switch(
+    static number => Console.Out.WriteLineAsync($"Number: {number}"),
+    static text => Console.Out.WriteLineAsync(text));
 ```
 
 ## Unio.Types
 
 `Unio.Types` provides 39 pre-built `readonly struct` types with `IEquatable<T>`, `==`/`!=` operators, and `[AggressiveInlining]` equality members.
 
-### Marker Types (Zero-Size Sentinels)
+### Marker types
 
 | Category | Types | Notes |
 | --- | --- | --- |
-| **Boolean / Ternary** | `Yes`, `No`, `Maybe`, `True`, `False`, `Unknown` | Zero-size state sentinels |
+| **Boolean / Ternary** | `Yes`, `No`, `Maybe`, `True`, `False`, `Unknown` | Markers without payload fields |
 | **Collection** | `All`, `Some`, `None`, `Empty` | Option / match-quantity sentinels |
 | **State** | `Pending`, `Cancelled`, `Timeout`, `Skipped`, `Invalid`, `Disabled`, `Expired`, `RateLimited` | Workflow and lifecycle states |
 | **HTTP / API** | `BadRequest` (400), `Unauthorized` (401), `Forbidden` (403), `NotFound` (404), `Conflict` (409), `Accepted` (202), `NoContent` (204) | Automatically mapped by `Unio.AspNetCore` |
@@ -276,37 +309,11 @@ All value-carrying wrappers support implicit conversion from `T`, `IEquatable<T>
 | `ValidationError` | `string Message` | Validation error message | `new ValidationError("Name required")` |
 | `ValidationError<T>` | `T Value` | Typed validation error details | `new ValidationError<string[]>(errors)` |
 
-## Source Generator
+## Source generator
 
-`Unio.SourceGenerator` is a Roslyn incremental generator (`IIncrementalGenerator`) that turns a minimal `partial class` declaration into a `sealed` named union inheriting from `UnioBase<...>`.
+The analyzer supplies typed constructors, valid implicit operators, and structural equality. The base class supplies matching, accessors, formatting, and slot transformations. With C# 15 on .NET 11, the generated `IUnionMembers` provider defines native union cases. A custom constructor may initialize an existing case.
 
-```csharp
-[GenerateUnio]
-public partial class Result : UnioBase<User, NotFound, ValidationError>;
-```
-
-Generated code stays minimal because all union members (`Index`, `IsT#`, `AsT#`, `TryGetT#`, `Match`, `Switch`, `MapT#`, `ValueOrT#`, formatting) are inherited from `UnioBase<...>`:
-
-```csharp
-public sealed partial class Result : IEquatable<Result>
-{
-    private Result(Unio<User, NotFound, ValidationError> union) : base(union) { }
-
-    public Result(User value) : base((Unio<User, NotFound, ValidationError>)value) { }
-    public Result(NotFound value) : base((Unio<User, NotFound, ValidationError>)value) { }
-    public Result(ValidationError value) : base((Unio<User, NotFound, ValidationError>)value) { }
-
-    public static implicit operator Result(User value);
-    public static implicit operator Result(NotFound value);
-    public static implicit operator Result(ValidationError value);
-
-    public bool Equals(Result? other);
-    public override bool Equals(object? obj);
-    public override int GetHashCode();
-    public static bool operator ==(Result? left, Result? right);
-    public static bool operator !=(Result? left, Result? right);
-}
-```
+The constructor takes a value of the declared case type. Use it for interfaces, `dynamic`, and base types for which C# disallows user-defined conversions. See [generator requirements](src/Unio.SourceGenerator/readme.md).
 
 ### Diagnostics
 
@@ -318,7 +325,7 @@ public sealed partial class Result : IEquatable<Result>
 | `UNIO005` | Error | Nested, generic, abstract, static, or file-local union declaration |
 | `UNIO006` | Error | Union class is not `partial` |
 
-Use top-level, non-generic `partial` classes; `UNIO004` is reserved.
+`UNIO004` is reserved.
 
 ## Real-World Examples
 
@@ -346,9 +353,6 @@ public Unio<Created<int>, ValidationError, Conflict> CreateProduct(ProductDto dt
 using Unio;
 using Unio.Types;
 
-[GenerateUnio]
-public partial class JobState : UnioBase<Pending, Success<JobResult>, Error<string>, Cancelled, Timeout>;
-
 JobState state = new Pending();
 state = new Success<JobResult>(result);
 
@@ -358,11 +362,15 @@ string status = state.Match(
     error   => $"Failed: {error.Value}",
     _       => "Cancelled",
     _       => "Timed out");
+
+[GenerateUnio]
+public partial class JobState : UnioBase<Pending, Success<JobResult>, Error<string>, Cancelled, Unio.Types.Timeout>;
 ```
 
 ### Error Handling & Option Pattern
 
 ```csharp
+using System.Globalization;
 using Unio;
 using Unio.Types;
 
@@ -381,19 +389,11 @@ Unio<string, None> FindName(int id) =>
 
 ## Native AOT and trimming
 
-All runtime packages declare `<IsAotCompatible>true</IsAotCompatible>`, enabling AOT, trimming, and single-file analyzers on every build:
+Runtime packages enable AOT and trimming analyzers. `Unio`, `Unio.Types`, and `Unio.Extensions` also verify reference AOT metadata on .NET 10 and later. `Unio.AspNetCore` keeps code analysis enabled and uses native execution tests for its framework references.
 
-| Package | Native AOT / trimming | Reference metadata verification |
-| --- | --- | --- |
-| `Unio` | Supported across all arities 2–20 and `UnioBase<...>` | Enabled for .NET 10+ |
-| `Unio.Types` | Supported | Enabled for .NET 10+ |
-| `Unio.Extensions` | Supported | Enabled for .NET 10+ |
-| `Unio.SourceGenerator` | Generated code is supported; generator runs at build time | Not a runtime assembly |
-| `Unio.AspNetCore` | Supported with source-generated `JsonSerializerContext` | Disabled for `Microsoft.AspNetCore.App` |
+For Minimal API response bodies, pass a source-generated context to `ToHttpResult(ApiJsonContext.Default)` or register it with `ConfigureHttpJsonOptions`. Register the **response body types**, including concrete derived types. [ASP.NET Core JSON configuration](src/Unio.AspNetCore/readme.md)
 
-`VerifyReferenceAotCompatibility` (IL3058) is enabled on .NET 10+ where framework references include AOT metadata. `Microsoft.AspNetCore.App` contains assemblies without this metadata, so `Unio.AspNetCore` keeps code analysis enabled and verifies native execution via `samples/Unio.AspNetCore.NativeAot`.
-
-Publish and run the native smoke apps and full-API rooting check:
+CI publishes and runs the [console smoke test](samples/Unio.NativeAot/), the [HTTP smoke test](samples/Unio.AspNetCore.NativeAot/), and the [full API analysis app](tests/Unio.AotCompatibility/) on Linux and Windows. With the [Native AOT toolchain](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites) installed, publish and run the checks as follows.
 
 ```shell
 dotnet publish samples/Unio.NativeAot -c Release -f net11.0 -r linux-x64 -o artifacts/aot/core
@@ -406,159 +406,71 @@ dotnet publish tests/Unio.AotCompatibility -c Release -f net11.0 -r linux-x64 -o
 ./artifacts/aot/analysis/Unio.AotCompatibility
 ```
 
-On Windows use `-r win-x64` and the `.exe` binaries. Publishing with Native AOT requires the [platform toolchain](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites). For ASP.NET Core response bodies, pass `result.ToHttpResult(ApiJsonContext.Default)` or configure `ConfigureHttpJsonOptions` with a source-generated `JsonSerializerContext` (see [Unio.AspNetCore documentation](src/Unio.AspNetCore/readme.md)).
+On Windows use `win-x64` and run the `.exe`.
 
 ## Build and test
 
-Use the .NET 11 SDK (`11.0.100`) pinned in `global.json` and install the .NET 8, .NET 9, and .NET 10 runtimes to run the full multi-targeted test suite.
+Install the .NET 11 SDK pinned in [global.json](global.json). To run all targets, also install the .NET 8, 9, and 10 runtimes, including ASP.NET Core.
 
 ```shell
 dotnet build -c Release
 dotnet test -c Release --no-build
 ```
 
-Line and branch coverage of all five packages must stay at **100 %**. CI collects coverage on every build and fails below this threshold. Run the same check locally with `just test-cov`, or call `./eng/Assert-CodeCoverage.ps1 -ResultsDirectory TestResults -Threshold 100` after `dotnet test --coverlet --results-directory TestResults`.
+CI requires 100% aggregate line and branch coverage. Run the same check in PowerShell:
 
-| Target | C# version | Notes |
-| --- | --- | --- |
-| `net8.0` | 12 | Runtime packages & unit tests |
-| `net9.0` | 13 | Runtime packages & unit tests |
-| `net10.0` | 14 | Runtime packages, `VerifyReferenceAotCompatibility`, & unit tests |
-| `net11.0` | 15 | Runtime packages, benchmarks, & unit tests |
-| `netstandard2.0` | Latest | `Unio.SourceGenerator` (Roslyn 5.0.0 for .NET 10+ SDK compatibility) |
+```powershell
+dotnet test -c Release --coverlet --results-directory TestResults
+./eng/Assert-CodeCoverage.ps1 -ResultsDirectory TestResults -Threshold 100
+```
 
-Checked-in union arities (`Unio2`..`Unio20` and `UnioBase`) are generated from `tools/Unio.CodeGen`:
+After updating the code generator, regenerate the checked-in union types:
 
 ```shell
 dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio
 ```
 
+| Target | Default C# version | Used for |
+| --- | --- | --- |
+| `net8.0` | 12 | Runtime packages and tests |
+| `net9.0` | 13 | Runtime packages and tests |
+| `net10.0` | 14 | Runtime packages and tests |
+| `net11.0` | 15 | Runtime packages, tests, and C# 15 benchmarks |
+| `netstandard2.0` | Repository compiler setting | Build-time source generator |
+
 ## Release
 
-Every push to `main` builds, tests, validates Native AOT on Linux and Windows, and creates a draft GitHub release with the NuGet (`.nupkg`) and symbol (`.snupkg`) packages. Publishing that release triggers `.github/workflows/release-publish.yml`, which pushes all packages to NuGet.org via [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) using short-lived OIDC tokens instead of stored API keys.
+The [main workflow](.github/workflows/main-build.yml) builds, tests, and attaches NuGet packages to a draft release. [Publishing the release](.github/workflows/release-publish.yml) sends the packages to NuGet.org through Trusted Publishing.
 
-## Benchmark
+## Benchmarks
 
-Run the BenchmarkDotNet suite on .NET 11:
+Run all benchmarks or select a comparison.
 
 ```shell
-dotnet run -c Release --project perf/Unio.Benchmarks/Unio.Benchmarks.csproj --framework net11.0
+dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --filter "*"
 ```
 
-| Method | Mean | Error | Ratio | Allocated |
-| --- | ---: | ---: | ---: | ---: |
-| `Unio_Match_2Arity` | 0.7800 ns | 0.8268 ns | 1.00 | 0 B |
-| `OneOf_Match_2Arity` | 0.7415 ns | 0.2101 ns | 0.95 | 0 B |
-| `Unio_Match_5Arity` | 1.0782 ns | 1.2554 ns | 1.00 | 0 B |
-| `OneOf_Match_5Arity` | 1.0814 ns | 0.1313 ns | 1.01 | 0 B |
-| `Unio_Match_WithState_2Arity` | 4.8533 ns | 1.1143 ns | 1.00 | 48 B |
-| `OneOf_Match_CapturingLambda_2Arity` | 5.6056 ns | 0.2197 ns | 1.16 | 72 B |
-| `Unio_Match_WithState_5Arity` | 5.0281 ns | 0.6369 ns | 1.00 | 48 B |
-| `OneOf_Match_CapturingLambda_5Arity` | 5.7137 ns | 0.2740 ns | 1.14 | 72 B |
-| `Unio_Switch_WithState_2Arity` | 0.6918 ns | 0.0947 ns | 1.00 | 0 B |
-| `OneOf_Switch_CapturingLambda_2Arity` | 1.9457 ns | 0.5249 ns | 2.81 | 32 B |
-| `Unio_Switch_WithState_5Arity` | 1.1188 ns | 0.1413 ns | 1.00 | 0 B |
-| `OneOf_Switch_CapturingLambda_5Arity` | 1.9274 ns | 0.0991 ns | 1.72 | 32 B |
-| `Unio_ToString` | 0.4430 ns | 0.0746 ns | 1.00 | 0 B |
-| `OneOf_ToString` | 5.1127 ns | 0.3844 ns | 11.54 | 56 B |
-| `Unio_TryGetT0_5Arity` | 0.0014 ns | 0.0432 ns | ? | 0 B |
-| `OneOf_TryPickT0_5Arity` | 2.6490 ns | 0.1678 ns | ? | 0 B |
-| `Unio_TryGetT4_5Arity_Miss` | 0.0149 ns | 0.0103 ns | 1.00 | 0 B |
-| `OneOf_TryPickT4_5Arity_Miss` | 4.1028 ns | 0.6939 ns | 276.00 | 0 B |
-| `Unio_TryGetT1_Miss` | 0.0185 ns | 0.0697 ns | 1.03 | 0 B |
-| `OneOf_TryPickT1_Miss` | 0.1901 ns | 0.0629 ns | 10.52 | 0 B |
-
-### Design Decisions
-
-| Decision | Benefit |
+| Filter | Workload |
 | --- | --- |
-| `readonly struct` core (`Unio<...>`) | Zero heap allocation - stack-allocated storage |
-| Typed generic fields (`T0? _value0`) | Value types stored directly without `object` boxing |
-| `byte _index` discriminator + `switch` expressions | 1-byte tag compiled to jump tables by JIT / Native AOT |
-| `[MethodImpl(AggressiveInlining)]` | Hot-path inlining across accessors, equality, and matching |
-| `Match<TState, TResult>` / `Switch<TState>` | `static` lambdas avoid per-call closure allocations |
-| `UnioBase<...>` + sealed generated classes | Reference semantics for named unions with minimal generated IL |
+| `*UnioVsBuiltInUnionBenchmarks*` | Construction, matching, extraction, and equality against C# 15 `union` |
+| `*UnioPatternMatchingBenchmarks*` | Native `switch` and delegate-based `Match` at different arities and case positions |
 
-Unio was inspired by [OneOf](https://github.com/mcintyre321/OneOf), redesigned around a `readonly struct` core, typed generic storage, allocation-free state matching, and Native AOT support.
+### Storage and matching
 
-## Unio vs. C# 15 Built-in `union`
-
-C# 15 (.NET 11) introduces language-level [union types](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union) (`public union Pet(Cat, Dog, Bird);`), backed by `[Union]` and `IUnion` in `System.Runtime.CompilerServices`. While both solve the same core problem-representing a closed set of mutually exclusive types with compile-time exhaustiveness-they make fundamentally different design trade-offs.
-
-### Core Architectural Difference
-
-- **C# 15 built-in `union`** compiles a `union` declaration into a `struct` with a single `object?` field, a public constructor per case type, and a `Value` property. Reference-type cases are stored directly, while **value-type cases (`int`, `bool`, `Guid`, custom structs, etc.) are boxed on creation**. Native `switch` and `is` pattern matching unwraps the contents directly at the language level. (Custom `[Union]` structs can opt into a manual non-boxing `TryGetValue`/`HasValue` pattern, at the cost of writing the backing fields and boilerplate yourself.)
-- **`Unio<T0, ..., Tn>`** is a generic `readonly struct` with a `byte _index` discriminator and strongly typed generic fields (`T0? _value0`, `T1? _value1`, ...). **Value types are never boxed** during construction, `TryGet`, `Match`, `Switch`, or equality checks. For named unions, `[GenerateUnio]` generates a minimal `sealed class` inheriting `UnioBase<...>`.
-
-```csharp
-// C# 15 built-in union (named declaration required; value types box to object?)
-public union IntOrString(int, string);
-
-IntOrString native = 42; // boxes int (24 B on x64)
-string a = native switch
-{
-    int i    => $"int: {i}",
-    string s => $"string: {s}",
-    null     => "empty",
-};
-
-// Unio (ad-hoc generic or [GenerateUnio] named class; zero boxing)
-Unio<int, string> unio = 42; // 0 B allocated
-string b = unio.Match(
-    static i => $"int: {i}",
-    static s => $"string: {s}");
-```
-
-### Feature Comparison
-
-| Feature | Unio | C# 15 Built-in `union` |
+| Design | Unio | C# 15 `union` declaration |
 | --- | --- | --- |
-| **Target frameworks** | .NET 8, .NET 9, .NET 10, .NET 11 | .NET 11+ / C# 15 only |
-| **Ad-hoc generic unions** | Yes (`Unio<T0, T1>` .. `Unio<T0, ..., T19>`) without declaring a type | No - every union must be declared as a named `union` type |
-| **Named unions** | Yes, via `[GenerateUnio]` source generator (`sealed class : UnioBase<...>`) | Yes, first-class `union Name(T0, T1, ...);` syntax (also supports generic `union Option<T>(...)`) |
-| **Value-type storage** | Typed generic fields - **0 B allocation, no boxing** | Single `object?` field - **boxes value types** (manual custom `[Union]` required to avoid boxing) |
-| **Struct footprint** | Size of all case fields + 1-byte tag (larger for many/large structs) | Fixed pointer size (8 B on x64) regardless of arity or case struct sizes |
-| **Pattern matching** | `Match` / `Switch` methods (`TState` overloads avoid closure allocations) | Native `switch` expressions & `is` patterns (direct local variable access, nested property/positional patterns) |
-| **Exhaustiveness** | Compile-time enforced via required `Match`/`Switch` delegate parameters | Compiler warnings on `switch` expressions (note: `default` struct contains `null` and can throw `SwitchExpressionException` if `null` arm is omitted) |
-| **Async matching** | Built-in `Task`-returning `Match` and `Switch` overloads (with `TState`) | Standard `await` inside `switch` arms |
-| **Equality & hashing** | Full structural `IEquatable<T>`, `==`, `!=`, `GetHashCode()` (0 B) | Not generated - falls back to `ValueType.Equals` (boxes) unless implemented manually |
-| **Formatting** | `ToString`, `IFormattable`, `ISpanFormattable`, `IUtf8SpanFormattable` | Default `ValueType.ToString()` unless overridden manually |
-| **Functional pipeline** | `TryGet`, `TryPick`, `ValueOr`, `MapT#`, plus `Unio.Extensions` (`Map`, `Bind`, `Tap`, `Ensure`, `Recover`) | Not included |
-| **Custom members in body** | Possible on `[GenerateUnio]` `partial class` | Supported directly in `union` body (methods, properties, delegating constructors) |
-| **Ecosystem packages** | `Unio.Types` (39 markers/wrappers), `Unio.AspNetCore` (`ToHttpResult()`), `Unio.Extensions` | Language primitive only |
-| **Native AOT & trimming** | Fully compatible and CI-verified | Fully compatible (built into compiler/runtime) |
+| Declaration | Generic struct or source-generated class | Named language declaration |
+| Storage | One typed field per case and a discriminator | One object reference in the default compiler-generated struct |
+| Struct size | Grows with the case fields and alignment | Size of one object reference |
+| Value-type creation | Typed storage requires no boxing | Stores a boxed copy |
+| Matching | `Match` and `Switch` on all Unio targets, native patterns on .NET 11 | Native patterns on .NET 11 |
+| Equality and formatting | Typed equality, hashing, and span formatting | Default struct behavior unless the declaration supplies members |
 
-### Pros & Cons
+### C# 15 built-in union results
 
-✅ advantage · ⚖️ trade-off · ❌ disadvantage
+This snapshot measures the listed methods on one machine. The pre-existing-instance rows compare delegate-based Unio `Match` with C# `switch`. Run the pattern-matching suite to measure native `switch` on Unio.
 
-| Aspect | Unio | C# 15 Built-in `union` |
-| --- | --- | --- |
-| **Value types** | ✅ No boxing, 0 B | ❌ Boxed, 24 B per `int` |
-| **Ad-hoc generic unions** | ✅ `Unio<User, NotFound, Forbidden>` | ❌ Named declaration required |
-| **Syntax** | ⚖️ Library type / `[GenerateUnio]` | ✅ `public union Pet(Cat, Dog, Bird);` |
-| **Pattern matching** | ⚖️ `Match` / `Switch` delegates | ✅ Native `switch` / `is`, nested patterns |
-| **Matching existing instances** | ⚖️ 1.1–1.5 ns | ✅ ~0.9 ns |
-| **Equality & formatting** | ✅ Generated, 0 B | ❌ Boxing `ValueType.Equals`, ~20× slower |
-| **Helper API & ecosystem** | ✅ `Extensions`, `Types`, `AspNetCore` | ❌ None |
-| **Struct size** | ⚖️ Grows with arity | ✅ Fixed 8 B |
-| **Dependencies** | ⚖️ NuGet package | ✅ Built into the language |
-| **Target frameworks** | ✅ .NET 8, 9, 10, 11 | ⚖️ .NET 11+ only |
-
-#### When to Choose Which
-
-- **Choose Unio** if you target .NET 8, 9 or 10, store value types on hot paths, want ad-hoc generic return types, or use `Unio.Types` / `Unio.Extensions` / `Unio.AspNetCore`.
-- **Choose the built-in `union`** if you target .NET 11+ only, mostly wrap reference types (classes/records), and prefer native `switch`/`is` patterns with zero dependencies.
-
-### Benchmark Comparison (Unio vs. C# 15 Built-in `union`)
-
-Run the dedicated .NET 11 comparison benchmark:
-
-```shell
-dotnet run -c Release --project perf/Unio.Benchmarks/Unio.Benchmarks.csproj --framework net11.0 -- --filter "*UnioVsBuiltInUnionBenchmarks*"
-```
-
-Measured with BenchmarkDotNet (`ShortRun`, .NET 11.0.0, X64 RyuJIT x86-64-v4, AMD Ryzen 9 9950X):
+The run used BenchmarkDotNet `ShortRun`, .NET 11.0.0, X64 RyuJIT x86-64-v4, and an AMD Ryzen 9 9950X.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/unio-vs-builtin-union-net11-dark.svg">
@@ -588,41 +500,6 @@ Measured with BenchmarkDotNet (`ShortRun`, .NET 11.0.0, X64 RyuJIT x86-64-v4, AM
 | **Equality** | `Unio_Equals` | 0.94 ns | 1.00 | 0 B |
 | | `BuiltIn_Equals` | 18.49 ns | 19.77 | 80 B |
 
-**Key takeaways:**
-- **Value-type creation & round-trips**: `Unio` is ~2× faster and allocates **0 B**, whereas C# 15's default `union` boxes `int` into `object?` (**24 B** per creation).
-- **Reference-type creation**: Identical performance and **0 B** allocation for both.
-- **Matching pre-existing instances**: C# 15's native `switch` expression is faster (especially at higher arities: 0.93 ns vs. 1.53 ns at 5-arity) because it avoids passing delegate arguments. With local state, `Unio`'s `Match<TState, TResult>` matches native `switch` performance (1.49 ns vs. 1.47 ns, both 0 B).
-- **Equality**: `Unio`'s generated `IEquatable<T>` runs in 0.94 ns with **0 B**, whereas the built-in `union` falls back to `ValueType.Equals` (18.49 ns, **80 B**).
-
-## Samples
-
-- [Native AOT Console Sample](./samples/Unio.NativeAot/)
-- [ASP.NET Core Minimal API Native AOT Sample](./samples/Unio.AspNetCore.NativeAot/)
-
-## Maintained
-
-by [@BenjaminAbt](https://github.com/BenjaminAbt) ([benjamin-abt.com](https://benjamin-abt.com))
-
 ## License
 
-MIT License
-
-Copyright (c) 2025-2026 BEN ABT (https://benjamin-abt.com)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+[MIT](LICENSE) · Maintained by [Benjamin Abt](https://github.com/BenjaminAbt). Unio was inspired by [OneOf](https://github.com/mcintyre321/OneOf).

@@ -49,8 +49,19 @@ internal static class CodeGenerator
             sb.AppendLine($"/// <typeparam name=\"T{i}\">The type at index {i}.</typeparam>");
         }
 
+        sb.AppendLine("/// <remarks>");
+        sb.AppendLine("/// On .NET 11 and later this type is a C# 15 union type: <c>switch</c> expressions and <c>is</c> patterns");
+        sb.AppendLine("/// match the stored value directly, the compiler reports missing cases (CS8509) and value types are matched");
+        sb.AppendLine("/// without boxing through the <c>HasValue</c> / <c>TryGetValue</c> access pattern.");
+        sb.AppendLine("/// </remarks>");
+        sb.AppendLine("#if NET11_0_OR_GREATER");
+        sb.AppendLine("[System.Runtime.CompilerServices.Union]");
+        sb.AppendLine("#endif");
         sb.AppendLine($"public readonly struct {structName} : IEquatable<{structName}>,");
         sb.AppendLine($"    IFormattable, ISpanFormattable, IUtf8SpanFormattable");
+        sb.AppendLine("#if NET11_0_OR_GREATER");
+        sb.AppendLine("    , System.Runtime.CompilerServices.IUnion");
+        sb.AppendLine("#endif");
         sb.AppendLine("{");
 
         // Fields
@@ -81,6 +92,18 @@ internal static class CodeGenerator
         sb.AppendLine("    }");
 
         sb.AppendLine();
+
+        // Public typed constructors on every target framework. On .NET 11 they are the union creation members
+        // of the C# 15 union type; everywhere they also work for case types without implicit conversion (interfaces).
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"    /// <summary>Initializes a new union holding a value of type <typeparamref name=\"T{i}\"/>.</summary>");
+            sb.AppendLine("    /// <param name=\"value\">The value to store.</param>");
+            sb.AppendLine($"    /// <remarks>Equivalent to the implicit conversion from <typeparamref name=\"T{i}\"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>");
+            sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+            sb.AppendLine($"    public Unio(T{i} value) : this({i}, value{i}: value) {{ }}");
+            sb.AppendLine();
+        }
 
         // Index
         sb.AppendLine("    /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>");
@@ -146,6 +169,81 @@ internal static class CodeGenerator
             sb.AppendLine("    }");
             sb.AppendLine();
         }
+
+        // C# 15 non-boxing union access pattern (.NET 11+): HasValue + one TryGetValue overload per case type.
+        // Semantics follow the language rules for union patterns: a stored null is not a value of any case type.
+        sb.AppendLine("#if NET11_0_OR_GREATER");
+        sb.AppendLine("    /// <summary>Gets a value indicating whether the union holds a non-<see langword=\"null\"/> value.</summary>");
+        sb.AppendLine("    /// <remarks>Part of the C# 15 non-boxing union access pattern; the compiler uses it for <c>null</c> and <c>not null</c> patterns.</remarks>");
+        sb.AppendLine("    public bool HasValue");
+        sb.AppendLine("    {");
+        sb.AppendLine("        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+        sb.AppendLine("        get => _index switch");
+        sb.AppendLine("        {");
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"            {i} => _value{i} is not null,");
+        }
+
+        sb.AppendLine("            _ => false");
+        sb.AppendLine("        };");
+        sb.AppendLine("    }");
+        sb.AppendLine();
+
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"    /// <summary>Attempts to get the stored value as <typeparamref name=\"T{i}\"/>.</summary>");
+            sb.AppendLine($"    /// <param name=\"value\">When this method returns <see langword=\"true\"/>, the stored <typeparamref name=\"T{i}\"/> value; otherwise the default value.</param>");
+            sb.AppendLine($"    /// <returns><see langword=\"true\"/> if the union holds a non-<see langword=\"null\"/> value of type <typeparamref name=\"T{i}\"/>; otherwise <see langword=\"false\"/>.</returns>");
+            sb.AppendLine($"    /// <remarks>Part of the C# 15 non-boxing union access pattern used by type patterns such as <c>union is T{i} x</c>. Unlike <see cref=\"TryGetT{i}\"/>, a stored <see langword=\"null\"/> is not a match.</remarks>");
+            sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+            sb.AppendLine($"    public bool TryGetValue([System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T{i} value)");
+            sb.AppendLine("    {");
+            sb.AppendLine($"        if (_index == {i})");
+            sb.AppendLine("        {");
+            sb.AppendLine($"            if (_value{i} is not null) {{ value = _value{i}; return true; }}");
+            sb.AppendLine("            value = default; return false;");
+            sb.AppendLine("        }");
+            sb.AppendLine();
+            sb.AppendLine($"        if (OtherSlots.CanHold{i}) return TryGetStoredValue(out value);");
+            sb.AppendLine("        value = default; return false;");
+            sb.AppendLine("    }");
+            sb.AppendLine();
+        }
+
+        // Per case type: can a value stored in another slot match it (e.g. a string stored in an object slot)?
+        // For value-type case types this is usually false and folds to a constant, so a miss costs one index compare.
+        sb.AppendLine("    private static class OtherSlots");
+        sb.AppendLine("    {");
+        sb.Append("        private static readonly Type[] s_caseTypes = [");
+        for (int i = 0; i < arity; i++)
+        {
+            sb.Append(i == 0 ? $"typeof(T{i})" : $", typeof(T{i})");
+        }
+
+        sb.AppendLine("];");
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"        internal static readonly bool CanHold{i} = UnionValue.CanMatchOtherSlot(s_caseTypes, {i});");
+        }
+
+        sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    // A value stored in another slot can still match the requested type.");
+        sb.AppendLine("    private bool TryGetStoredValue<T>([System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T value)");
+        sb.AppendLine("    {");
+        sb.AppendLine("        switch (_index)");
+        sb.AppendLine("        {");
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"            case {i}: return UnionValue.TryGet(_value{i}, out value);");
+        }
+
+        sb.AppendLine("            default: value = default; return false;");
+        sb.AppendLine("        }");
+        sb.AppendLine("    }");
+        sb.AppendLine("#endif");
+        sb.AppendLine();
 
         // TryPickT# methods
         for (int i = 0; i < arity; i++)
@@ -550,8 +648,16 @@ internal static class CodeGenerator
                 sb.AppendLine($"/// <typeparam name=\"T{i}\">The type at index {i}.</typeparam>");
             }
 
+            sb.AppendLine("/// <remarks>");
+            sb.AppendLine("/// On .NET 11 and later this class provides the C# 15 union access members (<c>Value</c>, <c>HasValue</c>,");
+            sb.AppendLine("/// <c>TryGetValue</c>). Named unions generated by <c>[GenerateUnio]</c> with C# 15 are marked as union types,");
+            sb.AppendLine("/// so <c>switch</c> expressions and <c>is</c> patterns on them are checked for exhaustiveness.");
+            sb.AppendLine("/// </remarks>");
             sb.AppendLine($"public abstract class {baseName} : IEquatable<{baseName}>,");
             sb.AppendLine($"    IFormattable, ISpanFormattable, IUtf8SpanFormattable");
+            sb.AppendLine("#if NET11_0_OR_GREATER");
+            sb.AppendLine("    , System.Runtime.CompilerServices.IUnion");
+            sb.AppendLine("#endif");
             sb.AppendLine("{");
 
             // Protected union field
@@ -579,8 +685,36 @@ internal static class CodeGenerator
             sb.AppendLine("    public object Value");
             sb.AppendLine("    {");
             sb.AppendLine("        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            sb.AppendLine("        get => _union.Value;");
+            sb.AppendLine("        get => _union.Value!;");
             sb.AppendLine("    }");
+            sb.AppendLine();
+
+            // C# 15 non-boxing union access pattern (.NET 11+), forwarded to the wrapped struct
+            sb.AppendLine("#if NET11_0_OR_GREATER");
+            sb.AppendLine("    /// <summary>Gets a value indicating whether the union holds a non-<see langword=\"null\"/> value.</summary>");
+            sb.AppendLine("    /// <remarks>Part of the C# 15 non-boxing union access pattern; the compiler uses it for <c>null</c> and <c>not null</c> patterns.</remarks>");
+            sb.AppendLine("    public bool HasValue");
+            sb.AppendLine("    {");
+            sb.AppendLine("        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+            sb.AppendLine("        get => _union.HasValue;");
+            sb.AppendLine("    }");
+            sb.AppendLine();
+
+            for (int i = 0; i < arity; i++)
+            {
+                sb.AppendLine($"    /// <summary>Attempts to get the stored value as <typeparamref name=\"T{i}\"/>.</summary>");
+                sb.AppendLine($"    /// <param name=\"value\">When this method returns <see langword=\"true\"/>, the stored <typeparamref name=\"T{i}\"/> value; otherwise the default value.</param>");
+                sb.AppendLine($"    /// <returns><see langword=\"true\"/> if the union holds a non-<see langword=\"null\"/> value of type <typeparamref name=\"T{i}\"/>; otherwise <see langword=\"false\"/>.</returns>");
+                sb.AppendLine($"    /// <remarks>Part of the C# 15 non-boxing union access pattern used by type patterns such as <c>union is T{i} x</c>. Unlike <see cref=\"TryGetT{i}\"/>, a stored <see langword=\"null\"/> is not a match.</remarks>");
+                sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+                sb.AppendLine($"    public bool TryGetValue([System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T{i} value) => _union.TryGetValue(out value);");
+                if (i < arity - 1)
+                {
+                    sb.AppendLine();
+                }
+            }
+
+            sb.AppendLine("#endif");
             sb.AppendLine();
 
             // IsT# / AsT# / TryGetT# per type
