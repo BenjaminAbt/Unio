@@ -26,7 +26,7 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 - **Integrations:** [Pre-built types](#pre-built-types-uniotypes) · [ASP.NET Core](#aspnet-core-minimal-apis-unioaspnetcore) · [Functional extensions](#functional-extensions-unioextensions)
 - **Language and serialization:** [Pattern matching](#pattern-matching) · [.NET 11 behavior changes](#behavior-changes-on-net-11) · [System.Text.Json](#systemtextjson-net-11)
 - **Reference:** [Union API](#api-reference) · [Unio.Types](#uniotypes) · [Source generator and diagnostics](#source-generator)
-- **More:** [Real-world examples](#real-world-examples) · [Native AOT and trimming](#native-aot) · [Benchmarks](#benchmarks) · [Build and test](#build-and-test) · [Release](#release) · [License](#license)
+- **More:** [Real-world examples](#real-world-examples) · [Native AOT and trimming](#native-aot-and-trimming) · [Benchmarks](#benchmarks) · [Build and test](#build-and-test) · [Release](#release) · [License](#license)
 
 ## Install
 
