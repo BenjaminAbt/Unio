@@ -121,19 +121,6 @@ public class GeneratorDiagnosticsTests
         Assert.DoesNotContain(compilation.GetDiagnostics(TestContext.Current.CancellationToken), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 
-    private static GeneratorDriverRunResult Run(string source, out Compilation output)
-    {
-        string[] assemblyPaths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
-        IEnumerable<MetadataReference> references = assemblyPaths.Select(static path => MetadataReference.CreateFromFile(path))
-            .Append(MetadataReference.CreateFromFile(typeof(GenerateUnioAttribute).Assembly.Location));
-        CSharpParseOptions parseOptions = new(LanguageVersion.Preview);
-        CSharpCompilation compilation = CSharpCompilation.Create(
-            "GeneratorTest",
-            [CSharpSyntaxTree.ParseText(source, parseOptions, cancellationToken: TestContext.Current.CancellationToken)],
-            references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
-        GeneratorDriver driver = CSharpGeneratorDriver.Create([new UnioGenerator().AsSourceGenerator()], parseOptions: parseOptions);
-        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out output, out _, TestContext.Current.CancellationToken);
-        return driver.GetRunResult();
-    }
+    private static GeneratorDriverRunResult Run(string source, out Compilation output) =>
+        TestCompilation.Run(source, out output);
 }

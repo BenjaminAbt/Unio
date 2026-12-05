@@ -39,6 +39,9 @@ internal static class Program
         Check(named.AsT0 == 42 && named == (NumberOrError)42, "Source-generated union");
         Check(string.Equals(named.ToString("X", CultureInfo.InvariantCulture), "2A", StringComparison.Ordinal), "Named formatting");
         CheckFormatting();
+#if NET11_0_OR_GREATER
+        CheckUnionPatterns(number, named);
+#endif
         ArityChecks.Run();
 
         Console.WriteLine("NativeAOT smoke tests passed: core, generated unions, types and extensions.");
@@ -53,6 +56,24 @@ internal static class Program
         Check(union.TryFormat(bytes, out written, "F2", CultureInfo.InvariantCulture) && string.Equals(Encoding.UTF8.GetString(bytes[..written]), "12.50", StringComparison.Ordinal), "UTF-8 fallback");
         Check(!union.TryFormat(chars[..2], out written, "F2", CultureInfo.InvariantCulture) && written == 0, "Small formatting buffer");
     }
+
+#if NET11_0_OR_GREATER
+    /// <summary>C# 15 union pattern matching on generic and source-generated unions (.NET 11+).</summary>
+    private static void CheckUnionPatterns(Unio<int, string> number, NumberOrError named)
+    {
+        Check(number switch { int n => n == 42, string => false }, "Union switch");
+        Check(number is int value && value == 42 && number is not string, "Union is pattern");
+        Check(named switch { int n => n == 42, string => false }, "Named union switch");
+        Unio<string, int> nullValue = (string)null!;
+        Check(nullValue is null && new Unio<int, string>("x") is string { Length: 1 }, "Union null and nested patterns");
+
+        // Cross-slot matching decides with Type.IsAssignableFrom at runtime; verify it under Native AOT.
+        Unio<object, string> objectSlot = new((object)"text");
+        Unio<IComparable, int> boxedSlot = new((IComparable)7);
+        Unio<string, int> disjoint = "7";
+        Check(objectSlot is string { Length: 4 } && boxedSlot is int seven && seven == 7 && !disjoint.TryGetValue(out int _), "Union cross-slot matching");
+    }
+#endif
 
     internal static void Check(bool condition, string operation)
     {

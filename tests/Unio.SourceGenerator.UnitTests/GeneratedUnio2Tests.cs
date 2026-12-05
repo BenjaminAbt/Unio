@@ -267,4 +267,21 @@ public class GeneratedUnio2Tests
 
         Assert.Equal(fromImplicit, fromCtor);
     }
+
+    [Fact]
+    public void Equality_WithStoredNullValue_ComparesInstancesNotStoredValue()
+    {
+        // Regression: on .NET 11 named unions are C# 15 union types where `x is null` tests the stored value;
+        // the generated equality members must still compare references for null.
+        StringOrInt first = (string)null!;
+        StringOrInt second = (string)null!;
+        StringOrInt? missing = null;
+
+        Assert.True(first.Equals(second));
+        Assert.True(first == second);
+        Assert.False(first == missing);
+        Assert.False(missing == first);
+        Assert.True(first != missing);
+        Assert.False(first.Equals(missing));
+    }
 }

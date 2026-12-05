@@ -19,6 +19,8 @@ public readonly union BuiltInFiveUnion(int, string, bool, double, long);
 /// <summary>
 /// Comparison of <see cref="Unio{T0,T1}"/> (zero-allocation <c>readonly struct</c> with typed fields)
 /// vs. C# 15 built-in <c>union</c> (<c>struct</c> backed by <c>object?</c>).
+/// <c>Unio_NativeSwitch_*</c> / <c>Unio_IsPattern_*</c> use C# 15 union pattern matching on <see cref="Unio{T0,T1}"/>,
+/// which the compiler lowers to the non-boxing <c>TryGetValue</c> members.
 /// </summary>
 [MemoryDiagnoser]
 [ShortRunJob]
@@ -96,6 +98,10 @@ public class UnioVsBuiltInUnionBenchmarks
     public int BuiltIn_IsPattern_Hit()
         => _builtIn2 is int v ? v : 0;
 
+    [BenchmarkCategory("TryGet_Hit"), Benchmark]
+    public int Unio_IsPattern_Hit()
+        => _unio2 is int v ? v : 0;
+
     // ──────────────────────────────────────────────
     //  Type Check & Extract – Miss (string)
     // ──────────────────────────────────────────────
@@ -107,6 +113,10 @@ public class UnioVsBuiltInUnionBenchmarks
     [BenchmarkCategory("TryGet_Miss"), Benchmark]
     public int BuiltIn_IsPattern_Miss()
         => _builtIn2 is string s ? s.Length : 0;
+
+    [BenchmarkCategory("TryGet_Miss"), Benchmark]
+    public int Unio_IsPattern_Miss()
+        => _unio2 is string s ? s.Length : 0;
 
     // ──────────────────────────────────────────────
     //  Match – 2-Arity (no state)
@@ -125,6 +135,14 @@ public class UnioVsBuiltInUnionBenchmarks
             int i => i + 1,
             string s => s.Length,
             null => 0,
+        };
+
+    [BenchmarkCategory("Match_2Arity"), Benchmark]
+    public int Unio_NativeSwitch_2Arity()
+        => _unio2 switch
+        {
+            int i => i + 1,
+            string s => s.Length,
         };
 
     // ──────────────────────────────────────────────
@@ -149,6 +167,17 @@ public class UnioVsBuiltInUnionBenchmarks
             int i => i + offset,
             string s => s.Length + offset,
             null => 0,
+        };
+    }
+
+    [BenchmarkCategory("Match_State_2Arity"), Benchmark]
+    public int Unio_NativeSwitch_WithLocal_2Arity()
+    {
+        int offset = _iteration++;
+        return _unio2 switch
+        {
+            int i => i + offset,
+            string s => s.Length + offset,
         };
     }
 
@@ -177,6 +206,17 @@ public class UnioVsBuiltInUnionBenchmarks
             null => 0,
         };
 
+    [BenchmarkCategory("Match_5Arity"), Benchmark]
+    public int Unio_NativeSwitch_5Arity()
+        => _unio5 switch
+        {
+            int i => i + 1,
+            string s => s.Length,
+            bool b => b ? 1 : 0,
+            double d => (int)d,
+            long l => (int)l,
+        };
+
     // ──────────────────────────────────────────────
     //  Round-trip: Create (int) + Match
     // ──────────────────────────────────────────────
@@ -199,6 +239,17 @@ public class UnioVsBuiltInUnionBenchmarks
             int i => i + 1,
             string s => s.Length,
             null => 0,
+        };
+    }
+
+    [BenchmarkCategory("RoundTrip_ValueType"), Benchmark]
+    public int Unio_CreateAndSwitch_Int()
+    {
+        Unio<int, string> union = _iteration++;
+        return union switch
+        {
+            int i => i + 1,
+            string s => s.Length,
         };
     }
 

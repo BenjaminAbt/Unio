@@ -2,6 +2,9 @@
 
 using System.Globalization;
 using System.Reflection;
+#if NET11_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 using System.Text;
 
 namespace Unio.UnitTests;
@@ -189,7 +192,135 @@ public class UnioAllAritiesTests
 
         // Corrupt discriminator (_index = 255) to verify all defensive InvalidOperationException / fallback arms
         ExerciseCorruptedState(unioType, branchTypes, arity);
+
+        ExerciseTypedConstructors(unioType, branchTypes, arity, CreateUnion);
+
+#if NET11_0_OR_GREATER
+        ExerciseUnionAccessPattern(unioType, abstractBaseType, branchTypes, arity, CreateUnion, CreateBase);
+#endif
     }
+
+    /// <summary>
+    /// Verifies on every target framework that each public single-value constructor stores the value in its own slot,
+    /// exactly like the implicit conversion, including a <see langword="null"/> reference.
+    /// </summary>
+    private static void ExerciseTypedConstructors(Type unioType, Type[] branchTypes, int arity, Func<int, object?, object> createUnion)
+    {
+        ConstructorInfo[] publicConstructors = unioType.GetConstructors();
+        Assert.Equal(arity, publicConstructors.Length);
+
+        for (int slot = 0; slot < arity; slot++)
+        {
+            ConstructorInfo constructor = unioType.GetConstructor([branchTypes[slot]])!;
+            BranchBase value = CreatePlainBranch(slot, id: 30 + slot, nullText: false);
+
+            object viaConstructor = constructor.Invoke([value]);
+            object nullViaConstructor = constructor.Invoke([null]);
+
+            Assert.Equal(createUnion(slot, value), viaConstructor);
+            Assert.Equal(slot, (int)unioType.GetProperty("Index")!.GetValue(viaConstructor)!);
+            Assert.Same(value, unioType.GetProperty("Value")!.GetValue(viaConstructor));
+            Assert.Equal(createUnion(slot, null), nullViaConstructor);
+            Assert.Equal(slot, (int)unioType.GetProperty("Index")!.GetValue(nullViaConstructor)!);
+        }
+    }
+
+#if NET11_0_OR_GREATER
+    /// <summary>
+    /// Verifies the C# 15 union members (.NET 11+): <c>[Union]</c>/<c>IUnion</c>, the public typed constructors
+    /// (union creation members) and the non-boxing access pattern (<c>HasValue</c>, <c>TryGetValue</c>) on
+    /// <c>Unio&lt;...&gt;</c> and its <c>UnioBase&lt;...&gt;</c> forwarders, including stored <see langword="null"/> values.
+    /// </summary>
+    private static void ExerciseUnionAccessPattern(
+        Type unioType,
+        Type abstractBaseType,
+        Type[] branchTypes,
+        int arity,
+        Func<int, object?, object> createUnion,
+        Func<object, object> createBase)
+    {
+        Assert.True(unioType.IsDefined(typeof(UnionAttribute), inherit: false));
+        Assert.False(abstractBaseType.IsDefined(typeof(UnionAttribute), inherit: false));
+        Assert.True(typeof(IUnion).IsAssignableFrom(unioType));
+        Assert.True(typeof(IUnion).IsAssignableFrom(abstractBaseType));
+
+        PropertyInfo unioHasValue = unioType.GetProperty("HasValue")!;
+        PropertyInfo baseHasValue = abstractBaseType.GetProperty("HasValue")!;
+
+        for (int active = 0; active < arity; active++)
+        {
+            BranchBase value = CreatePlainBranch(active, id: 10 + active, nullText: false);
+            object viaOperator = createUnion(active, value);
+            object viaConstructor = unioType.GetConstructor([branchTypes[active]])!.Invoke([value]);
+            object nullUnion = createUnion(active, null);
+            object baseObj = createBase(viaOperator);
+            object nullBase = createBase(nullUnion);
+
+            // The public constructor creates the same union as the implicit conversion.
+            Assert.Equal(viaOperator, viaConstructor);
+            Assert.Equal(active, (int)unioType.GetProperty("Index")!.GetValue(viaConstructor)!);
+            Assert.Same(value, ((IUnion)viaConstructor).Value);
+            Assert.Same(value, ((IUnion)baseObj).Value);
+
+            // HasValue mirrors "Value is not null".
+            Assert.True((bool)unioHasValue.GetValue(viaOperator)!);
+            Assert.False((bool)unioHasValue.GetValue(nullUnion)!);
+            Assert.True((bool)baseHasValue.GetValue(baseObj)!);
+            Assert.False((bool)baseHasValue.GetValue(nullBase)!);
+
+            for (int target = 0; target < arity; target++)
+            {
+                Type[] signature = [branchTypes[target].MakeByRefType()];
+                MethodInfo unioTryGetValue = unioType.GetMethod("TryGetValue", signature)!;
+                MethodInfo baseTryGetValue = abstractBaseType.GetMethod("TryGetValue", signature)!;
+                BranchBase? expected = active == target ? value : null;
+
+                AssertTryGetValue(unioTryGetValue, viaOperator, expected);
+                AssertTryGetValue(baseTryGetValue, baseObj, expected);
+
+                // A stored null is not a value of any case type, not even of the active slot.
+                AssertTryGetValue(unioTryGetValue, nullUnion, expected: null);
+                AssertTryGetValue(baseTryGetValue, nullBase, expected: null);
+            }
+        }
+
+        // Corrupt discriminator: no value and no case matches.
+        FieldInfo indexField = unioType.GetField("_index", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        object corrupt = Activator.CreateInstance(unioType)!;
+        indexField.SetValue(corrupt, (byte)255);
+        Assert.False((bool)unioHasValue.GetValue(corrupt)!);
+        for (int target = 0; target < arity; target++)
+        {
+            AssertTryGetValue(unioType.GetMethod("TryGetValue", [branchTypes[target].MakeByRefType()])!, corrupt, expected: null);
+        }
+
+        // Distinct value types cannot match another slot. Reference-only cases above
+        // exercise the runtime type test, since a stored object may have a more specific type.
+        Type[] disjointTypes = branchTypes.Select(static type => typeof(DisjointCase<>).MakeGenericType(type)).ToArray();
+        Type disjointUnion = unioType.GetGenericTypeDefinition().MakeGenericType(disjointTypes);
+        object first = Activator.CreateInstance(disjointUnion)!;
+        object second = disjointUnion.GetConstructor([disjointTypes[1]])!.Invoke([Activator.CreateInstance(disjointTypes[1])]);
+        for (int target = 0; target < arity; target++)
+        {
+            Type caseType = disjointTypes[target];
+            MethodInfo tryGet = disjointUnion.GetMethod("TryGetValue", [caseType.MakeByRefType()])!;
+            object?[] args = [null];
+            Assert.False((bool)tryGet.Invoke(target == 0 ? second : first, args)!);
+            Assert.Equal(Activator.CreateInstance(caseType), args[0]);
+        }
+    }
+
+    private readonly struct DisjointCase<T>;
+
+    private static void AssertTryGetValue(MethodInfo tryGetValue, object instance, BranchBase? expected)
+    {
+        object?[] args = [null];
+        bool found = (bool)tryGetValue.Invoke(instance, args)!;
+
+        Assert.Equal(expected is not null, found);
+        Assert.Same(expected, args[0]);
+    }
+#endif
 
     private static async Task ExerciseCommonOperationsAsync(
         Type targetType,

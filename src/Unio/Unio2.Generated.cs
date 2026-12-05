@@ -12,8 +12,19 @@ namespace Unio;
 /// </summary>
 /// <typeparam name="T0">The type at index 0.</typeparam>
 /// <typeparam name="T1">The type at index 1.</typeparam>
+/// <remarks>
+/// On .NET 11 and later this type is a C# 15 union type: <c>switch</c> expressions and <c>is</c> patterns
+/// match the stored value directly, the compiler reports missing cases (CS8509) and value types are matched
+/// without boxing through the <c>HasValue</c> / <c>TryGetValue</c> access pattern.
+/// </remarks>
+#if NET11_0_OR_GREATER
+[System.Runtime.CompilerServices.Union]
+#endif
 public readonly struct Unio<T0, T1> : IEquatable<Unio<T0, T1>>,
     IFormattable, ISpanFormattable, IUtf8SpanFormattable
+#if NET11_0_OR_GREATER
+    , System.Runtime.CompilerServices.IUnion
+#endif
 {
     private readonly byte _index;
     private readonly T0? _value0;
@@ -25,6 +36,18 @@ public readonly struct Unio<T0, T1> : IEquatable<Unio<T0, T1>>,
         _value0 = value0;
         _value1 = value1;
     }
+
+    /// <summary>Initializes a new union holding a value of type <typeparamref name="T0"/>.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T0"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public Unio(T0 value) : this(0, value0: value) { }
+
+    /// <summary>Initializes a new union holding a value of type <typeparamref name="T1"/>.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T1"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public Unio(T1 value) : this(1, value1: value) { }
 
     /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>
     public int Index
@@ -88,6 +111,73 @@ public readonly struct Unio<T0, T1> : IEquatable<Unio<T0, T1>>,
         if (_index == 1) { value = _value1!; return true; }
         value = default!; return false;
     }
+
+#if NET11_0_OR_GREATER
+    /// <summary>Gets a value indicating whether the union holds a non-<see langword="null"/> value.</summary>
+    /// <remarks>Part of the C# 15 non-boxing union access pattern; the compiler uses it for <c>null</c> and <c>not null</c> patterns.</remarks>
+    public bool HasValue
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        get => _index switch
+        {
+            0 => _value0 is not null,
+            1 => _value1 is not null,
+            _ => false
+        };
+    }
+
+    /// <summary>Attempts to get the stored value as <typeparamref name="T0"/>.</summary>
+    /// <param name="value">When this method returns <see langword="true"/>, the stored <typeparamref name="T0"/> value; otherwise the default value.</param>
+    /// <returns><see langword="true"/> if the union holds a non-<see langword="null"/> value of type <typeparamref name="T0"/>; otherwise <see langword="false"/>.</returns>
+    /// <remarks>Part of the C# 15 non-boxing union access pattern used by type patterns such as <c>union is T0 x</c>. Unlike <see cref="TryGetT0"/>, a stored <see langword="null"/> is not a match.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public bool TryGetValue([System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T0 value)
+    {
+        if (_index == 0)
+        {
+            if (_value0 is not null) { value = _value0; return true; }
+            value = default; return false;
+        }
+
+        if (OtherSlots.CanHold0) return TryGetStoredValue(out value);
+        value = default; return false;
+    }
+
+    /// <summary>Attempts to get the stored value as <typeparamref name="T1"/>.</summary>
+    /// <param name="value">When this method returns <see langword="true"/>, the stored <typeparamref name="T1"/> value; otherwise the default value.</param>
+    /// <returns><see langword="true"/> if the union holds a non-<see langword="null"/> value of type <typeparamref name="T1"/>; otherwise <see langword="false"/>.</returns>
+    /// <remarks>Part of the C# 15 non-boxing union access pattern used by type patterns such as <c>union is T1 x</c>. Unlike <see cref="TryGetT1"/>, a stored <see langword="null"/> is not a match.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public bool TryGetValue([System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T1 value)
+    {
+        if (_index == 1)
+        {
+            if (_value1 is not null) { value = _value1; return true; }
+            value = default; return false;
+        }
+
+        if (OtherSlots.CanHold1) return TryGetStoredValue(out value);
+        value = default; return false;
+    }
+
+    private static class OtherSlots
+    {
+        private static readonly Type[] s_caseTypes = [typeof(T0), typeof(T1)];
+        internal static readonly bool CanHold0 = UnionValue.CanMatchOtherSlot(s_caseTypes, 0);
+        internal static readonly bool CanHold1 = UnionValue.CanMatchOtherSlot(s_caseTypes, 1);
+    }
+
+    // A value stored in another slot can still match the requested type.
+    private bool TryGetStoredValue<T>([System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T value)
+    {
+        switch (_index)
+        {
+            case 0: return UnionValue.TryGet(_value0, out value);
+            case 1: return UnionValue.TryGet(_value1, out value);
+            default: value = default; return false;
+        }
+    }
+#endif
 
     /// <summary>Attempts to pick the value as <typeparamref name="T0"/> and returns the other value as remainder when it does not match.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]

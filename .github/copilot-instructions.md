@@ -109,6 +109,28 @@ await result.Switch(
     async s => await HandleStringAsync(s));
 ```
 
+### C# 15 Union Pattern Matching (.NET 11)
+
+On `NET11_0_OR_GREATER`, `Unio<...>` is a C# 15 custom union type: `[System.Runtime.CompilerServices.Union]`, `IUnion`, one public constructor per case type (union creation members; available on all target frameworks), and the non-boxing access pattern `HasValue` + `TryGetValue(out Tn)`. `UnioBase<...>` implements `IUnion` and forwards `HasValue`/`TryGetValue`. The source generator adds `[Union]` to named unions when `UnionAttribute` exists and the language version is C# 15 or later.
+
+```csharp
+Unio<int, string> result = 42;
+
+// Exhaustive without a discard arm; a missing case is warning CS8509
+string output = result switch
+{
+    int i => $"int: {i}",
+    string s => $"string: {s}",
+};
+```
+
+- `TryGetValue`/`HasValue` follow the language semantics for union patterns: a stored `null` is no value and matches only the `null` pattern. `TryGetT#`, `Match` and `Switch` keep the index-based semantics.
+- Inside generated code or library code, never use `x is null` / `x is not null` on a value whose static type is a union type to check the reference; cast to `object?` first. On a union type, these patterns test the stored value.
+- `TryGetValue(out Tn)` checks the active slot first. Other slots are only inspected when the nested `OtherSlots.CanHoldN` flag (computed by `UnionValue.CanMatchOtherSlot`) says a value stored there can match `Tn`, for example a string in an `object` slot; for disjoint value types the flag folds to a constant and a miss costs one index compare. Keep `UnionValue.CanMatch` conservative: return `true` whenever a match cannot be ruled out.
+- Keep `[Union]`, `IUnion`, `HasValue`, `TryGetValue` and `UnionValue` behind `#if NET11_0_OR_GREATER`; the types do not exist on .NET 8–10. The public single-value constructors are not conditional.
+- System.Text.Json on .NET 11 serializes union types by their stored value and picks the case from the JSON token kind; `UnioJsonTests` pin this behavior.
+- Unio 3.0 introduced these semantics for the .NET 11 build; behavior changes for consumers belong in the README section "Behavior changes on .NET 11".
+
 ### Allocation-Free Matching with State
 
 When a lambda captures a local variable the compiler generates a new closure object per call. Use the `Match<TState, TResult>`, `Switch<TState>` overloads with `static` lambdas to avoid this:
@@ -186,6 +208,8 @@ The generator produces a `sealed partial class` that **inherits** `UnioBase<...>
 - Typed `IEquatable<T>`: `Equals(T?)`, `Equals(object?)`, `GetHashCode()`
 - `==` and `!=` operators
 - `[MethodImpl(AggressiveInlining)]` on all generated methods
+- `[Union]` on the class when `System.Runtime.CompilerServices.UnionAttribute` exists (.NET 11) and the language version is C# 15+, unless the user declared it
+- No implicit operator for case types C# forbids in user-defined conversions (interfaces, `dynamic`, `object` and other base types of the class); the public constructors call `new Unio<...>(value)` and fall back to an implicit conversion for Unio versions without public constructors
 
 All other members (`Index`, `IsT0..IsTn`, `AsT0..AsTn`, `TryGetT0..TryGetTn`, `Match<TResult>`, `Match<TState,TResult>`, `Switch`, `Switch<TState>`, `ValueOrT0..ValueOrTn`, `ToString`, `IFormattable`, `ISpanFormattable`, `IUtf8SpanFormattable`) are **inherited from `UnioBase<...>`**. Async operations use the Task-returning `Match` and `Switch` overloads.
 
@@ -339,7 +363,7 @@ just ci              # Full CI: clean → restore → format-check → build →
 2. **`UnioBase<...>` abstract classes** - Named unions (source-generated) inherit from these to get class semantics and reference identity while reusing all union logic
 3. **Sealed Named Unions** - Source-generated classes are `sealed` to prevent unintended subclassing and ensure correct union semantics
 3. **Implicit Operators** - Ergonomic union creation (`Unio<int, string> x = 42;`) is a core design goal
-4. **Exhaustive Matching** - `Match` and `Switch` require handlers for all types, ensuring compile-time safety
+4. **Exhaustive Matching** - `Match` and `Switch` require handlers for all types, ensuring compile-time safety; on .NET 11 the types are C# 15 union types, so native `switch` expressions are checked for exhaustiveness too
 5. **TryGet Pattern** - Safe access without exceptions via `TryGetT0(out T value)`
 6. **Source Generator over Inheritance** - Named unions wrap `Unio<...>` via delegation, preserving class semantics
 7. **AggressiveInlining** - All public methods use `[MethodImpl(AggressiveInlining)]` for performance
