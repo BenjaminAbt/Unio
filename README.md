@@ -4,13 +4,29 @@
 
 # Unio
 
-Discriminated unions with 2–20 cases for .NET. `Unio<T0, T1, ...>` stores each case in a typed field and provides exhaustive `Match` and `Switch` methods. On .NET 11, C# 15 can also match the stored value with `switch` expressions and `is` patterns.
+Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, handle every case, and avoid boxing when constructing or matching values through their declared case types.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/BenjaminAbt/Unio/main-build.yml?branch=main)](https://github.com/BenjaminAbt/Unio/actions/workflows/main-build.yml)
 [![NuGet](https://img.shields.io/nuget/v/Unio)](https://www.nuget.org/packages/Unio)
 [![MIT license](https://img.shields.io/github/license/BenjaminAbt/Unio)](LICENSE)
 
-[Install](#install) · [Usage](#usage) · [Pattern matching](#pattern-matching) · [JSON](#systemtextjson-net-11) · [API reference](#api-reference) · [Examples](#real-world-examples) · [Benchmarks](#benchmarks) · [Native AOT](#native-aot) · [Build and test](#build-and-test)
+[Get started](#install) · [Usage](#usage) · [API reference](#api-reference) · [Examples](#real-world-examples) · [Benchmarks](#benchmarks) · [Contributing](#build-and-test)
+
+## Why Unio?
+
+- **Explicit alternatives:** represent success, errors, states, and other outcomes with 2–20 case types.
+- **Exhaustive handling:** `Match` and `Switch` require a handler for every case.
+- **Typed storage:** generic unions are `readonly struct` values with a typed field for each case. Named unions are generated classes.
+- **Native patterns:** on .NET 11 with C# 15, use `switch` expressions and `is` patterns on stored values.
+- **Practical integrations:** optional packages provide named unions, result types, functional extensions, and ASP.NET Core Minimal API results.
+
+## Contents
+
+- **Getting started:** [Install](#install) · [Generic unions](#generic-unions) · [Named unions](#named-unions)
+- **Integrations:** [Pre-built types](#pre-built-types-uniotypes) · [ASP.NET Core](#aspnet-core-minimal-apis-unioaspnetcore) · [Functional extensions](#functional-extensions-unioextensions)
+- **Language and serialization:** [Pattern matching](#pattern-matching) · [.NET 11 behavior changes](#behavior-changes-on-net-11) · [System.Text.Json](#systemtextjson-net-11)
+- **Reference:** [Union API](#api-reference) · [Unio.Types](#uniotypes) · [Source generator and diagnostics](#source-generator)
+- **More:** [Real-world examples](#real-world-examples) · [Native AOT and trimming](#native-aot) · [Benchmarks](#benchmarks) · [Build and test](#build-and-test) · [Release](#release) · [License](#license)
 
 ## Install
 
@@ -27,6 +43,8 @@ Runtime packages target .NET 8, 9, 10, and 11. .NET 8 and 9 are compatibility ta
 ## Usage
 
 ### Generic unions
+
+Install `Unio`, then create a union from any of its case types:
 
 ```csharp
 using Unio;
@@ -84,14 +102,14 @@ using Unio.Types;
 Unio<User, NotFound, Forbidden> GetUser(int id)
 {
     if (!IsAuthorized()) return new Forbidden();
-    var user = _repo.Find(id);
+    User? user = _repo.Find(id);
     return user is not null ? user : new NotFound();
 }
 
 // Rich results with value-carrying types
 Unio<Success<Order>, ValidationError, Conflict> CreateOrder(OrderRequest req)
 {
-    if (!Validate(req, out var errors)) return new ValidationError(errors);
+    if (!Validate(req, out string errors)) return new ValidationError(errors);
     if (HasConflict(req)) return new Conflict();
     return new Success<Order>(ProcessOrder(req));
 }
@@ -352,6 +370,7 @@ public partial class JobState : UnioBase<Pending, Success<JobResult>, Error<stri
 ### Error Handling & Option Pattern
 
 ```csharp
+using System.Globalization;
 using Unio;
 using Unio.Types;
 
@@ -433,7 +452,6 @@ dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --fi
 
 | Filter | Workload |
 | --- | --- |
-| `*UnioVsOneOfBenchmarks*` | Matching, state passing, formatting, and case access |
 | `*UnioVsBuiltInUnionBenchmarks*` | Construction, matching, extraction, and equality against C# 15 `union` |
 | `*UnioPatternMatchingBenchmarks*` | Native `switch` and delegate-based `Match` at different arities and case positions |
 
@@ -481,33 +499,6 @@ The run used BenchmarkDotNet `ShortRun`, .NET 11.0.0, X64 RyuJIT x86-64-v4, and 
 | | `BuiltIn_Switch_WithLocal_2Arity` | 1.47 ns | 0.99 | 0 B |
 | **Equality** | `Unio_Equals` | 0.94 ns | 1.00 | 0 B |
 | | `BuiltIn_Equals` | 18.49 ns | 19.77 | 80 B |
-
-### OneOf results
-
-The `TryGet` rows read a case. `TryPick` also returns a remainder. Very small means relative to their error are near the measurement floor.
-
-| Method | Mean | Error | Ratio | Allocated |
-| --- | ---: | ---: | ---: | ---: |
-| `Unio_Match_2Arity` | 0.7800 ns | 0.8268 ns | 1.00 | 0 B |
-| `OneOf_Match_2Arity` | 0.7415 ns | 0.2101 ns | 0.95 | 0 B |
-| `Unio_Match_5Arity` | 1.0782 ns | 1.2554 ns | 1.00 | 0 B |
-| `OneOf_Match_5Arity` | 1.0814 ns | 0.1313 ns | 1.01 | 0 B |
-| `Unio_Match_WithState_2Arity` | 4.8533 ns | 1.1143 ns | 1.00 | 48 B |
-| `OneOf_Match_CapturingLambda_2Arity` | 5.6056 ns | 0.2197 ns | 1.16 | 72 B |
-| `Unio_Match_WithState_5Arity` | 5.0281 ns | 0.6369 ns | 1.00 | 48 B |
-| `OneOf_Match_CapturingLambda_5Arity` | 5.7137 ns | 0.2740 ns | 1.14 | 72 B |
-| `Unio_Switch_WithState_2Arity` | 0.6918 ns | 0.0947 ns | 1.00 | 0 B |
-| `OneOf_Switch_CapturingLambda_2Arity` | 1.9457 ns | 0.5249 ns | 2.81 | 32 B |
-| `Unio_Switch_WithState_5Arity` | 1.1188 ns | 0.1413 ns | 1.00 | 0 B |
-| `OneOf_Switch_CapturingLambda_5Arity` | 1.9274 ns | 0.0991 ns | 1.72 | 32 B |
-| `Unio_ToString` | 0.4430 ns | 0.0746 ns | 1.00 | 0 B |
-| `OneOf_ToString` | 5.1127 ns | 0.3844 ns | 11.54 | 56 B |
-| `Unio_TryGetT0_5Arity` | 0.0014 ns | 0.0432 ns | ? | 0 B |
-| `OneOf_TryPickT0_5Arity` | 2.6490 ns | 0.1678 ns | ? | 0 B |
-| `Unio_TryGetT4_5Arity_Miss` | 0.0149 ns | 0.0103 ns | 1.00 | 0 B |
-| `OneOf_TryPickT4_5Arity_Miss` | 4.1028 ns | 0.6939 ns | 276.00 | 0 B |
-| `Unio_TryGetT1_Miss` | 0.0185 ns | 0.0697 ns | 1.03 | 0 B |
-| `OneOf_TryPickT1_Miss` | 0.1901 ns | 0.0629 ns | 10.52 | 0 B |
 
 ## License
 
