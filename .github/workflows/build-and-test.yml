@@ -38,6 +38,7 @@ jobs:
         uses: actions/setup-dotnet@v6.0.0
         with:
           dotnet-version: |
+            8.0.x
             9.0.x
             10.0.x
 
@@ -93,7 +94,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        framework: [net9.0, net10.0, net11.0]
+        framework: [net8.0, net9.0, net10.0, net11.0]
         include:
           - os: ubuntu-latest
             rid: linux-x64
@@ -108,6 +109,7 @@ jobs:
         uses: actions/setup-dotnet@v6.0.0
         with:
           dotnet-version: |
+            8.0.x
             9.0.x
             10.0.x
       - name: Setup .NET 11

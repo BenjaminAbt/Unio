@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup Label="Dependencies">
     <!-- Keep the shipped generator loadable by Roslyn 5.0 (.NET 10 SDK).
-         Tests use the compiler shipped with .NET 11, including its netstandard2.0 assets on net9.0. -->
+         Tests use the compiler shipped with .NET 11, including its netstandard2.0 assets on net8.0 and net9.0. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" Condition="'$(MSBuildProjectName)' == 'Unio.SourceGenerator'" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(MSBuildProjectName)' != 'Unio.SourceGenerator'" />
   </ItemGroup>
