@@ -1,6 +1,8 @@
 // Copyright © BEN ABT (https://benjamin-abt.com) - all rights reserved
 
 using System.Globalization;
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.FlowAnalysis;
@@ -11,32 +13,48 @@ namespace Unio.Analyzers;
 /// <summary>Tracks the possible active slots of a local or parameter at a particular read.</summary>
 internal static class SlotFlow
 {
+    // One fixed point per graph and receiver. Weak keys release completed compilations.
+    private static readonly ConditionalWeakTable<ControlFlowGraph, ConcurrentDictionary<ISymbol, Dictionary<SyntaxNode, int>>> s_graphs = new();
+
     internal static int KnownSlot(OperationAnalysisContext context, IPropertyReferenceOperation access)
     {
         ISymbol? receiver = Receiver(access.Instance);
         if (receiver is null) return -1;
 
         ControlFlowGraph graph = context.GetControlFlowGraph();
+        var cache = s_graphs.GetValue(graph, static _ => new(SymbolEqualityComparer.Default));
+        int arity = access.Property.ContainingType.Arity;
+        var facts = cache.GetOrAdd(receiver, key => Analyze(graph, key, arity, context.CancellationToken));
+        facts.TryGetValue(access.Syntax, out int possible);
+        for (int i = 0; i < arity; i++)
+        {
+            if (possible == (1 << i)) return i;
+        }
+        return -1;
+    }
+
+    private static Dictionary<SyntaxNode, int> Analyze(ControlFlowGraph graph, ISymbol receiver, int arity, CancellationToken token)
+    {
+        Dictionary<SyntaxNode, int> facts = new();
         // Captured writes, ref aliases and exception handlers may change the receiver
         // without an ordinary edge from the write to the read in this graph.
         foreach (IOperation operation in graph.OriginalOperation.DescendantsAndSelf())
         {
             if (operation is IVariableDeclaratorOperation declaration && declaration.Symbol.RefKind != RefKind.None &&
-                References(declaration, receiver)) return -1;
+                References(declaration, receiver)) return facts;
             if (operation is ISimpleAssignmentOperation { IsRef: true } alias &&
-                References(alias.Value, receiver)) return -1;
+                References(alias.Value, receiver)) return facts;
             if (operation is IAnonymousFunctionOperation or ILocalFunctionOperation or ITryOperation &&
-                operation.Descendants().Any(n => Writes(n, receiver))) return -1;
+                operation.Descendants().Any(n => Writes(n, receiver))) return facts;
         }
 
-        int all = (1 << access.Property.ContainingType.Arity) - 1;
+        int all = (1 << arity) - 1;
         int[] entry = new int[graph.Blocks.Length];
         Queue<BasicBlock> pending = new();
         Propagate(graph.Blocks[0], all);
-        int possible = 0;
         while (pending.Count != 0)
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             BasicBlock block = pending.Dequeue();
             int slots = entry[block.Ordinal];
             foreach (IOperation operation in block.Operations) Inspect(operation);
@@ -58,17 +76,17 @@ internal static class SlotFlow
             {
                 foreach (IOperation operation in root.DescendantsAndSelf())
                 {
-                    if (operation.Syntax == access.Syntax) possible |= slots;
+                    if (operation is IPropertyReferenceOperation)
+                    {
+                        facts.TryGetValue(operation.Syntax, out int previous);
+                        facts[operation.Syntax] = previous | slots;
+                    }
                     if (Writes(operation, receiver)) slots = all;
                 }
             }
         }
 
-        for (int i = 0; i < access.Property.ContainingType.Arity; i++)
-        {
-            if (possible == (1 << i)) return i;
-        }
-        return -1;
+        return facts;
 
         void Propagate(BasicBlock? target, int slots)
         {

@@ -63,7 +63,10 @@ public sealed class UnioCodeFix : CodeFixProvider
                 var union = (INamedTypeSymbol)model.GetTypeInfo(node, token).ConvertedType!;
                 string type = union.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
                 string first = union.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-                replacement = SyntaxFactory.ParseExpression($"new {type}(default({first})!)");
+                bool ambiguous = union.TypeArguments.Skip(1).Contains(union.TypeArguments[0], SymbolEqualityComparer.Default);
+                replacement = SyntaxFactory.ParseExpression(ambiguous
+                    ? $"{type}.FromT0(default({first})!)"
+                    : $"new {type}(default({first})!)");
                 title = "Construct slot zero explicitly";
                 break;
             default:

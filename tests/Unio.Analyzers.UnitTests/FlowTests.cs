@@ -117,11 +117,19 @@ public partial class AnalyzerTests
     [InlineData("var nested = u.MapT0(Next); return 42;", "UNIO103", false)]
     [InlineData("var nested = u.MapT0(Next); return nested.AsT0.Index;", "UNIO103", true)]
     [InlineData("Unio<Unio<int,string>,string> result = u.MapT0(Next); return 0;", "UNIO103", true)]
-    [InlineData("Unio<int,int> duplicate = default; return 0;", "UNIO108", true)]
     public async Task FixRejectsUnsafeRewrites(string input, string id, bool extensions)
     {
         using AdhocWorkspace workspace = new();
         Assert.Empty(await Fixes(Source(workspace, input, extensions), id, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task DuplicateDefaultUsesOnlyAnAvailableExplicitFactory()
+    {
+        using AdhocWorkspace workspace = new();
+        var doc = Source(workspace, "Unio<int,int> duplicate = default; return duplicate.Index;");
+        var actions = await Fixes(doc, "UNIO108", TestContext.Current.CancellationToken);
+        Assert.Equal(typeof(Unio<int, int>).GetMethod("FromT0") is null ? 0 : 1, actions.Count);
     }
 
     [Fact]
@@ -139,7 +147,8 @@ public partial class AnalyzerTests
         using AdhocWorkspace workspace = new();
         var document = workspace.AddProject("Ref", LanguageNames.CSharp).WithMetadataReferences(s_references)
             .AddDocument("Source.cs", SourceText.From(input));
-        Assert.Equal("UNIO101", Assert.Single(await Analyze(document, TestContext.Current.CancellationToken)).Id);
+        var results = await Analyze(document, TestContext.Current.CancellationToken);
+        Assert.Equal(new[] { "UNIO101", "UNIO111" }, results.Select(static d => d.Id).Order(StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
     [Fact]
