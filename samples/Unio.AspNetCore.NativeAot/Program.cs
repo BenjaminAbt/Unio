@@ -27,7 +27,7 @@ internal static class Program
         builder.Services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.TypeInfoResolverChain.Insert(0, ApiJsonContext.Default));
         WebApplication app = builder.Build();
-        app.MapGet("/users/{id:int}", (int id) => FindUser(id).ToHttpResult(ApiJsonContext.Default));
+        app.MapGet("/users/{id:int}", (int id) => FindUser(id).ToHttpResult(ApiJsonContext.Default)).ProducesUnio<User, NotFound>();
         await app.RunAsync().ConfigureAwait(false);
     }
 
@@ -45,6 +45,8 @@ internal static class Program
         await CheckResponseAsync(FindUser(1).ToHttpResult(ApiJsonContext.Default), provider, 200, """{"id":1,"name":"Ada"}""").ConfigureAwait(false);
         await CheckResponseAsync(FindUser(1).ToHttpResult(), provider, 200, """{"id":1,"name":"Ada"}""").ConfigureAwait(false);
         await CheckResponseAsync(FindUser(0).ToHttpResult(ApiJsonContext.Default), provider, 404, "").ConfigureAwait(false);
+        Unio<Created<User>, ValidationError> created = new Created<User>(new User(1, "Ada"));
+        await CheckResponseAsync(created.ToMappedHttpResult(jsonContext: ApiJsonContext.Default), provider, 201, """{"id":1,"name":"Ada"}""").ConfigureAwait(false);
         Unio<User?, NotFound> empty = (User?)null;
         await CheckResponseAsync(empty.ToHttpResult(ApiJsonContext.Default), provider, 200, "").ConfigureAwait(false);
         Console.WriteLine("NativeAOT HTTP smoke tests passed: explicit metadata, configured metadata, marker and null.");

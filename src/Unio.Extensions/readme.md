@@ -1,6 +1,6 @@
 # Unio.Extensions
 
-Functional and fluent extensions for `Unio<T0, T1>` with allocation-conscious APIs and `Task`-based async composition.
+Functional and fluent extensions for `Unio<T0, T1>` with allocation-conscious APIs and `Task` or `ValueTask` composition.
 
 Targets .NET 8, .NET 9, .NET 10 and .NET 11. Compatible with Native AOT and trimming; reference AOT metadata is verified on .NET 10 and newer.
 
@@ -74,3 +74,25 @@ Unio<int, string> value = 42;
 Unio<Result<int>, Error<string>> wrapped = value.ToResult();
 Unio<int, string> roundtrip = wrapped.FromResult();
 ```
+
+## Fallible steps and collections
+
+```csharp
+static Unio<int, string> Parse(string s)
+    => int.TryParse(s, out int n) ? n : "invalid";
+
+static Unio<long, string> Positive(int n)
+    => n > 0 ? (long)n : "expected a positive value";
+
+var result = Parse("42").FlatMapT0(Positive);
+var values = new[] { "42", "7" }.Traverse(Parse);
+var inputs = new[] { Parse("bad"), Parse("42") };
+var firstError = inputs.Sequence();
+var (numbers, errors) = inputs.Partition();
+```
+
+- `FlatMapT0` and `FlatMapT1` compose union-returning functions. Existing `BindT0` and `BindT1` map ordinary return values. `Flatten` removes one nested success layer with the same error type.
+- `Zip` pairs successes or returns the leftmost error. `WhereT0` replaces a rejected success. `GetT0OrThrow` converts an error into a caller-selected exception.
+- `MatchOr` uses a shared fallback for omitted handlers. `MapAll` transforms either case. `OfT0` lazily enumerates successes.
+- `Sequence` and `Traverse` enumerate once and stop at the first failure. `Partition` consumes all items, preserving relative order.
+- `BindT0ValueAsync`, `BindT1ValueAsync`, `TapT0ValueAsync`, `TapT1ValueAsync`, `FoldValueAsync` and `SwitchValueAsync` take ValueTask callbacks. Await each result once. A skipped branch invokes no callback.

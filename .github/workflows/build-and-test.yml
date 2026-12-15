@@ -57,8 +57,19 @@ jobs:
         run: |
           echo "Calculated version: ${{ steps.nbgv.outputs.SemVer2 }}"
 
-      - name: Build and Test
-        run: dotnet test --configuration ${{ inputs.configuration }} --results-directory TestResults --report-trx --coverlet -p:Version=${{ steps.nbgv.outputs.SemVer2 }}
+      - name: Build solution including code generator and benchmarks
+        run: dotnet build --configuration ${{ inputs.configuration }} -p:Version=${{ steps.nbgv.outputs.SemVer2 }}
+
+      - name: Run tests
+        run: dotnet test --no-build --configuration ${{ inputs.configuration }} --results-directory TestResults --report-trx --coverlet -p:Version=${{ steps.nbgv.outputs.SemVer2 }}
+
+      - name: Verify generated sources
+        run: |
+          dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project tools/Unio.CodeGen -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs
+          git diff --exit-code -- src/Unio src/Unio.AspNetCore/MinimalApi src/Unio.SystemTextJson
+
+      - name: Verify steady-state allocations
+        run: dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project perf/Unio.Benchmarks -- --verify-allocations
 
       - name: Check code coverage
         shell: pwsh
@@ -129,5 +140,8 @@ jobs:
         run: ./artifacts/aot/core/Unio.NativeAot${{ matrix.extension }}
       - name: Publish HTTP example with Native AOT
         run: dotnet publish samples/Unio.AspNetCore.NativeAot -c Release -f ${{ matrix.framework }} -r ${{ matrix.rid }} -o artifacts/aot/http
+      - name: Measure native binary sizes and process startup
+        shell: pwsh
+        run: ./eng/Measure-NativeAot.ps1 -OutputDirectory artifacts/aot | Out-File -Append $env:GITHUB_STEP_SUMMARY
       - name: Execute native HTTP smoke tests
         run: ./artifacts/aot/http/Unio.AspNetCore.NativeAot${{ matrix.extension }} --smoke

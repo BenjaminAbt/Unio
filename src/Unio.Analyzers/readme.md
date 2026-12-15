@@ -1,0 +1,32 @@
+# Unio.Analyzers
+
+Optional Roslyn 5.0+ diagnostics for generic unions. Install as a development dependency. All rules default to informational severity. Set individual severities in `.editorconfig`, for example `dotnet_diagnostic.UNIO104.severity = warning`.
+
+| Rule | Review |
+| --- | --- |
+| UNIO101 | An `AsTn` access where the active slot is uncertain |
+| UNIO102 | Reading `Value` on a union with value-type slots |
+| UNIO103 | A nested generic union declaration or a compatible two-case `MapT0` or `MapT1` result inferred with `var` |
+| UNIO104 | Repeated case types |
+| UNIO105 | Implicit reference or boxing conversions between case types |
+| UNIO106 | A single captured state value in simple `Match` or `Switch` callbacks |
+| UNIO107 | A one-argument JSON deserialization call with potentially ambiguous token kinds |
+| UNIO108 | Explicit default initialization selecting slot zero |
+
+## Control flow
+
+UNIO101 and UNIO102 follow local variables and parameters through branches, early exits and loops. Checks using `IsTn`, `TryGetTn` and comparisons of `Index` with integer constants narrow the possible cases. Assignment and passing a value by `ref` or `out` invalidate a previous check. Fields, ref aliases, captured writes and writes in exception handling regions are treated conservatively. A valid access can still produce a suggestion when its guard is in another method.
+
+## IDE fixes
+
+| Rule | Available change |
+| --- | --- |
+| UNIO101 | Expand a direct return into a `TryGetTn` check with the same exception on failure. |
+| UNIO102 | Replace an explicit cast of `Value` with typed access when the slot and target type are known. |
+| UNIO103 | Compose compatible nested results with `FlatMapT0` or `FlatMapT1` when Unio.Extensions is available. Review the intended result type. |
+| UNIO106 | Pass captured state to static callbacks. Review whether the shared variable can change during execution. |
+| UNIO108 | Construct the first slot explicitly when the constructor is unambiguous. |
+
+The IDE checks the edited document for compiler errors before offering a change. UNIO104 and UNIO105 require a choice of domain types. UNIO107 uses common token categories and cannot infer application converters or select a wire contract. These three diagnostics provide guidance only.
+
+The compiler analyzer and IDE code fixes ship as separate assemblies in the same package.

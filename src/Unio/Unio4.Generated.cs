@@ -34,38 +34,29 @@ public readonly struct Unio<T0, T1, T2, T3> : IEquatable<Unio<T0, T1, T2, T3>>,
     private readonly T2? _value2;
     private readonly T3? _value3;
 
-    private Unio(byte index, T0? value0 = default, T1? value1 = default, T2? value2 = default, T3? value3 = default)
-    {
-        _index = index;
-        _value0 = value0;
-        _value1 = value1;
-        _value2 = value2;
-        _value3 = value3;
-    }
-
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T0"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T0"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T0 value) : this(0, value0: value) { }
+    public Unio(T0 value) { this = default; _index = 0; _value0 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T1"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T1"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T1 value) : this(1, value1: value) { }
+    public Unio(T1 value) { this = default; _index = 1; _value1 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T2"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T2"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T2 value) : this(2, value2: value) { }
+    public Unio(T2 value) { this = default; _index = 2; _value2 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T3"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T3"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T3 value) : this(3, value3: value) { }
+    public Unio(T3 value) { this = default; _index = 3; _value3 = value; }
 
     /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>
     public int Index
@@ -106,28 +97,28 @@ public readonly struct Unio<T0, T1, T2, T3> : IEquatable<Unio<T0, T1, T2, T3>>,
     public T0 AsT0
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 0 ? _value0! : throw new InvalidOperationException($"Cannot access T0 when the union holds T{_index}.");
+        get => _index == 0 ? _value0! : throw UnionErrors.InactiveSlot(0, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T1"/>. Throws if the union does not hold this type.</summary>
     public T1 AsT1
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 1 ? _value1! : throw new InvalidOperationException($"Cannot access T1 when the union holds T{_index}.");
+        get => _index == 1 ? _value1! : throw UnionErrors.InactiveSlot(1, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T2"/>. Throws if the union does not hold this type.</summary>
     public T2 AsT2
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 2 ? _value2! : throw new InvalidOperationException($"Cannot access T2 when the union holds T{_index}.");
+        get => _index == 2 ? _value2! : throw UnionErrors.InactiveSlot(2, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T3"/>. Throws if the union does not hold this type.</summary>
     public T3 AsT3
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 3 ? _value3! : throw new InvalidOperationException($"Cannot access T3 when the union holds T{_index}.");
+        get => _index == 3 ? _value3! : throw UnionErrors.InactiveSlot(3, _index);
     }
 
     /// <summary>Gets the currently stored value as an object.</summary>
@@ -445,63 +436,71 @@ public readonly struct Unio<T0, T1, T2, T3> : IEquatable<Unio<T0, T1, T2, T3>>,
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T0"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3>(T0 value) => new(0, value0: value);
+    public static implicit operator Unio<T0, T1, T2, T3>(T0 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T1"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3>(T1 value) => new(1, value1: value);
+    public static implicit operator Unio<T0, T1, T2, T3>(T1 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T2"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3>(T2 value) => new(2, value2: value);
+    public static implicit operator Unio<T0, T1, T2, T3>(T2 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T3"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3>(T3 value) => new(3, value3: value);
+    public static implicit operator Unio<T0, T1, T2, T3>(T3 value) => new(value);
 
     /// <summary>Transforms the value at index 0 using the specified mapping function, returning a new union.</summary>
-    public Unio<TNew, T1, T2, T3> MapT0<TNew>(Func<T0, TNew> map) =>
-        _index switch
+    public Unio<TNew, T1, T2, T3> MapT0<TNew>(Func<T0, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<TNew, T1, T2, T3>)map(_value0!),
-            1 => (Unio<TNew, T1, T2, T3>)_value1!,
-            2 => (Unio<TNew, T1, T2, T3>)_value2!,
-            3 => (Unio<TNew, T1, T2, T3>)_value3!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(map(_value0!));
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 1 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, TNew, T2, T3> MapT1<TNew>(Func<T1, TNew> map) =>
-        _index switch
+    public Unio<T0, TNew, T2, T3> MapT1<TNew>(Func<T1, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, TNew, T2, T3>)_value0!,
-            1 => (Unio<T0, TNew, T2, T3>)map(_value1!),
-            2 => (Unio<T0, TNew, T2, T3>)_value2!,
-            3 => (Unio<T0, TNew, T2, T3>)_value3!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(map(_value1!));
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 2 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, TNew, T3> MapT2<TNew>(Func<T2, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, TNew, T3> MapT2<TNew>(Func<T2, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, TNew, T3>)_value0!,
-            1 => (Unio<T0, T1, TNew, T3>)_value1!,
-            2 => (Unio<T0, T1, TNew, T3>)map(_value2!),
-            3 => (Unio<T0, T1, TNew, T3>)_value3!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(map(_value2!));
+            case 3: return new(_value3!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 3 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, TNew> MapT3<TNew>(Func<T3, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, TNew> MapT3<TNew>(Func<T3, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, TNew>)_value0!,
-            1 => (Unio<T0, T1, T2, TNew>)_value1!,
-            2 => (Unio<T0, T1, T2, TNew>)_value2!,
-            3 => (Unio<T0, T1, T2, TNew>)map(_value3!),
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(map(_value3!));
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Gets the value at index 0 or returns the specified fallback.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -615,22 +614,26 @@ public readonly struct Unio<T0, T1, T2, T3> : IEquatable<Unio<T0, T1, T2, T3>>,
     /// <inheritdoc/>
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
+        string s = string.Empty;
         switch (_index)
         {
             case 0:
                 if (_value0 is ISpanFormattable sf0) return sf0.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value0, format, provider);
                 break;
             case 1:
                 if (_value1 is ISpanFormattable sf1) return sf1.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value1, format, provider);
                 break;
             case 2:
                 if (_value2 is ISpanFormattable sf2) return sf2.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value2, format, provider);
                 break;
             case 3:
                 if (_value3 is ISpanFormattable sf3) return sf3.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value3, format, provider);
                 break;
         }
-        string s = ToString(format.IsEmpty ? null : new string(format), provider);
         if (s.AsSpan().TryCopyTo(destination)) { charsWritten = s.Length; return true; }
         charsWritten = 0; return false;
     }
@@ -638,22 +641,26 @@ public readonly struct Unio<T0, T1, T2, T3> : IEquatable<Unio<T0, T1, T2, T3>>,
     /// <inheritdoc/>
     public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
+        string s = string.Empty;
         switch (_index)
         {
             case 0:
                 if (_value0 is IUtf8SpanFormattable uf0) return uf0.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value0, format, provider);
                 break;
             case 1:
                 if (_value1 is IUtf8SpanFormattable uf1) return uf1.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value1, format, provider);
                 break;
             case 2:
                 if (_value2 is IUtf8SpanFormattable uf2) return uf2.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value2, format, provider);
                 break;
             case 3:
                 if (_value3 is IUtf8SpanFormattable uf3) return uf3.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value3, format, provider);
                 break;
         }
-        string s = ToString(format.IsEmpty ? null : new string(format), provider);
         int byteCount = System.Text.Encoding.UTF8.GetByteCount(s);
         if (byteCount <= utf8Destination.Length) { bytesWritten = System.Text.Encoding.UTF8.GetBytes(s, utf8Destination); return true; }
         bytesWritten = 0; return false;

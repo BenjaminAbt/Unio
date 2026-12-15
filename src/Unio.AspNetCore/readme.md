@@ -2,7 +2,7 @@
 
 ASP.NET Core integration for Unio discriminated unions.
 
-Targets .NET 8, .NET 9, .NET 10 and .NET 11. Supports unions with 2–9 branches.
+Targets .NET 8, .NET 9, .NET 10 and .NET 11. Supports generic unions and named classes with 2–20 branches. For generated structs, call `AsUnion()` before invoking these extensions.
 
 ## Native AOT
 
@@ -62,3 +62,37 @@ app.MapGet("/users/{id}", (int id, IUserService svc) =>
 | `Accepted`     | 202         |
 | `NoContent`    | 204         |
 | *(other)*      | 200 OK      |
+
+## Extended mapping and OpenAPI
+
+Existing `ToHttpResult()` calls retain the table above, including the 200 response for payload wrappers. Opt in with `ToMappedHttpResult()`. It selects the declared slot, unwraps the built-in result wrappers, and maps errors to ProblemDetails. Custom rules take precedence.
+
+| Case | Default extended result |
+| --- | --- |
+| `Created<T>` | 201 with the wrapped value |
+| `Success<T>`, `Updated<T>`, `Result<T>` | 200 with the wrapped value |
+| `NotFound<T>` | 404 |
+| `ValidationError`, `ValidationError<T>` | 400 |
+| `RateLimited` | 429 |
+| `Error<T>` | 500 with private details omitted |
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddUnio(options =>
+{
+    options.Map<NotFound>(410);
+    options.Map<Conflict>(409, typeof(string), static _ => Results.Conflict("Already exists"));
+});
+
+var app = builder.Build();
+var options = app.Services.GetRequiredService<UnioHttpOptions>();
+app.MapGet("/users/{id:int}", (int id) =>
+{
+    Unio<User, NotFound, Conflict> user = FindUser(id);
+    return user.ToMappedHttpResult(options);
+}).ProducesUnio<User, NotFound, Conflict>(options);
+```
+
+Pass the same options instance to the endpoint and metadata builder. For the original conventions, omit options on `ProducesUnio`. A parameterless `ToMappedHttpResult()` uses the built-in extended rules. Pass `new UnioHttpOptions()` to describe those rules. The optional JSON context covers the unwrapped response types. Custom handlers supply their own serialization and must match the declared status and body type.
+
+Set `UseProblemDetails = false` for empty marker errors and raw validation or missing-key payloads. Treat the plain `ValidationError.Message` as client-visible text. Configure options during startup before processing requests.

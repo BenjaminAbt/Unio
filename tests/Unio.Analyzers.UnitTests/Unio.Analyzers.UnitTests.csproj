@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Unio.Extensions/Unio.Extensions.csproj" />
+    <ProjectReference Include="../../src/Unio.CodeFixes/Unio.CodeFixes.csproj" />
+    <ProjectReference Include="../../src/Unio/Unio.csproj" />
+    <ProjectReference Include="../../src/Unio.Analyzers/Unio.Analyzers.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+  </ItemGroup>
+</Project>

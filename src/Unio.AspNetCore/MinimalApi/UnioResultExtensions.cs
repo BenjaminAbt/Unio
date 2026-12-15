@@ -2,146 +2,167 @@
 
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Unio.Types;
 
 namespace Unio.AspNetCore.MinimalApi;
 
-/// <summary>
-/// Extension methods for converting <c>Unio&lt;...&gt;</c> discriminated unions
-/// to <see cref="IResult"/> for ASP.NET Core Minimal APIs.
-/// Known marker types from <c>Unio.Types</c> are automatically mapped to HTTP status codes;
-/// all other types are wrapped in <see cref="Results.Ok{TValue}(TValue)"/>.
-/// </summary>
-/// <remarks>
-/// For Native AOT, pass a source-generated <see cref="JsonSerializerContext"/> or register
-/// one with the application's HTTP JSON options. Every response body type needs metadata.
-/// </remarks>
-public static class UnioResultExtensions
+/// <summary>Extended HTTP conventions. Configure once before handling requests.</summary>
+public sealed class UnioHttpOptions
 {
-    /// <summary>Converts a 2-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1>(this Unio<T0, T1> union)
-        => MapValueToResult(union.Value);
+    internal static readonly UnioHttpOptions Default = new();
+    internal readonly Dictionary<Type, (int Status, Type? Body, Func<object?, IResult>? Handler)> Rules = [];
 
-    /// <summary>Converts a 3-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2>(this Unio<T0, T1, T2> union)
-        => MapValueToResult(union.Value);
+    /// <summary>Returns ProblemDetails for error responses unless a custom handler is supplied.</summary>
+    public bool UseProblemDetails { get; set; } = true;
 
-    /// <summary>Converts a 4-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2, T3>(this Unio<T0, T1, T2, T3> union)
-        => MapValueToResult(union.Value);
+    /// <summary>Maps a case to an empty status response or a problem response for errors.</summary>
+    public void Map<T>(int statusCode) => Rules[typeof(T)] = (statusCode, null, null);
 
-    /// <summary>Converts a 5-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4>(this Unio<T0, T1, T2, T3, T4> union)
-        => MapValueToResult(union.Value);
-
-    /// <summary>Converts a 6-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5>(this Unio<T0, T1, T2, T3, T4, T5> union)
-        => MapValueToResult(union.Value);
-
-    /// <summary>Converts a 7-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5, T6>(this Unio<T0, T1, T2, T3, T4, T5, T6> union)
-        => MapValueToResult(union.Value);
-
-    /// <summary>Converts an 8-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5, T6, T7>(this Unio<T0, T1, T2, T3, T4, T5, T6, T7> union)
-        => MapValueToResult(union.Value);
-
-    /// <summary>Converts a 9-type union to an <see cref="IResult"/> using convention-based HTTP status mapping.</summary>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5, T6, T7, T8>(this Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8> union)
-        => MapValueToResult(union.Value);
-
-    /// <summary>
-    /// Maps a union value to an <see cref="IResult"/> based on its runtime type.
-    /// Sentinel marker types from <c>Unio.Types</c> are mapped to their conventional HTTP status codes.
-    /// All other types produce <c>200 OK</c> with the value as the response body.
-    /// </summary>
-    internal static IResult MapValueToResult(object? value)
-        => MapMarkerToResult(value) ?? Results.Ok(value);
-
-    /// <summary>Converts a 2-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1>(this Unio<T0, T1> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 3-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2>(this Unio<T0, T1, T2> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 4-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2, T3>(this Unio<T0, T1, T2, T3> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 5-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4>(this Unio<T0, T1, T2, T3, T4> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 6-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5>(this Unio<T0, T1, T2, T3, T4, T5> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 7-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5, T6>(this Unio<T0, T1, T2, T3, T4, T5, T6> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 8-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5, T6, T7>(this Unio<T0, T1, T2, T3, T4, T5, T6, T7> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    /// <summary>Converts a 9-type union to an HTTP result using explicit JSON metadata for Native AOT.</summary>
-    /// <param name="union">The union to convert.</param>
-    /// <param name="jsonContext">A source-generated context containing every possible response body type.</param>
-    public static IResult ToHttpResult<T0, T1, T2, T3, T4, T5, T6, T7, T8>(this Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8> union, JsonSerializerContext jsonContext)
-        => MapValueToResult(union.Value, jsonContext);
-
-    private static IResult MapValueToResult(object? value, JsonSerializerContext jsonContext)
+    /// <summary>Supplies a custom result factory and describes its response for OpenAPI.</summary>
+    public void Map<T>(int statusCode, Type? bodyType, Func<T, IResult> handler)
     {
-        ArgumentNullException.ThrowIfNull(jsonContext);
+        ArgumentNullException.ThrowIfNull(handler);
+        Rules[typeof(T)] = (statusCode, bodyType, value => handler((T)value!));
+    }
+}
 
-        IResult? markerResult = MapMarkerToResult(value);
-        if (markerResult is not null)
-        {
-            return markerResult;
-        }
-
-        // Preserve the parameterless overload's empty 200 response for a null value.
-        if (value is null)
-        {
-            return Results.Ok();
-        }
-
-        JsonTypeInfo typeInfo = jsonContext.GetTypeInfo(value.GetType())
-            ?? throw new NotSupportedException($"No JSON metadata for '{value.GetType()}'. Add the response body type to the source-generated JsonSerializerContext.");
-        return Results.Json(value, typeInfo, statusCode: StatusCodes.Status200OK);
+public static partial class UnioResultExtensions
+{
+    /// <summary>Registers a singleton configuration for injection into Minimal API handlers.</summary>
+    public static IServiceCollection AddUnio(this IServiceCollection services, Action<UnioHttpOptions> configure)
+    {
+        UnioHttpOptions options = new();
+        configure(options);
+        return services.AddSingleton(options);
     }
 
-    private static IResult? MapMarkerToResult(object? value) => value switch
+    private readonly record struct Mapping(UnioHttpOptions? Options, JsonSerializerContext? Context)
     {
-        // 4xx Client Errors
-        BadRequest      => Results.BadRequest(),
-        Unauthorized    => Results.StatusCode(StatusCodes.Status401Unauthorized),
-        Forbidden       => Results.StatusCode(StatusCodes.Status403Forbidden),
-        NotFound        => Results.NotFound(),
-        Conflict        => Results.Conflict(),
+        internal static Mapping WithContext(JsonSerializerContext context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            return new(null, context);
+        }
+    }
 
-        // 2xx Success (non-OK)
-        Created         => Results.StatusCode(StatusCodes.Status201Created),
-        Accepted        => Results.Accepted(),
-        NoContent       => Results.NoContent(),
+    private static class Marker<T>
+    {
+        internal static readonly IResult? Result = GetMarker(typeof(T));
+    }
 
-        _               => null
-    };
+    private static IResult? GetMarker(Type type)
+    {
+        if (type == typeof(BadRequest)) return Results.BadRequest();
+        if (type == typeof(Unauthorized)) return Results.StatusCode(401);
+        if (type == typeof(Forbidden)) return Results.StatusCode(403);
+        if (type == typeof(NotFound)) return Results.NotFound();
+        if (type == typeof(Conflict)) return Results.Conflict();
+        if (type == typeof(Created)) return Results.StatusCode(201);
+        if (type == typeof(Accepted)) return Results.Accepted();
+        if (type == typeof(NoContent)) return Results.NoContent();
+        return null;
+    }
+
+    private static IResult Map<T>(Mapping mapping, T value)
+    {
+        if (mapping.Options is null)
+        {
+            if (Marker<T>.Result is { } result) return result;
+            // Keep runtime marker detection for object, interface and nullable slots.
+            if (value is not null && value.GetType() != typeof(T) && GetMarker(value.GetType()) is { } boxed) return boxed;
+            return Body(value, 200, mapping.Context);
+        }
+
+        var rule = Resolve(typeof(T), mapping.Options);
+        if (rule.Handler is not null) return rule.Handler(value);
+        if (rule.Problem)
+        {
+            return Results.Problem(statusCode: rule.Status, detail: value is ValidationError error ? error.Message : null);
+        }
+
+        if (rule.Body is null) return Results.StatusCode(rule.Status);
+        return Body(value is IUnioPayload payload ? payload.Payload : value, rule.Status, mapping.Context);
+    }
+
+    private static IResult Body<T>(T value, int status, JsonSerializerContext? context)
+    {
+        if (value is null) return Results.StatusCode(status);
+        if (context is null)
+        {
+            return status switch
+            {
+                201 => Results.Created((string?)null, value),
+                400 => Results.BadRequest(value),
+                404 => Results.NotFound(value),
+                _ => Results.Ok(value)
+            };
+        }
+        JsonTypeInfo info = context.GetTypeInfo(value.GetType())
+            ?? throw new NotSupportedException($"No JSON metadata for '{value.GetType()}'. Add the response body type to the source-generated JsonSerializerContext.");
+        return Results.Json(value, info, statusCode: status);
+    }
+
+    private readonly record struct Rule(int Status, Type? Body, bool Problem = false, Func<object?, IResult>? Handler = null);
+
+    private static Rule Resolve(Type type, UnioHttpOptions? options)
+    {
+        int status = 200;
+        Type? body = type;
+        if (options is not null && options.Rules.TryGetValue(type, out var custom))
+        {
+            if (custom.Handler is not null) return new(custom.Status, custom.Body, Handler: custom.Handler);
+            status = custom.Status;
+            body = null;
+        }
+        else if (GetMarker(type) is IStatusCodeHttpResult marker)
+        {
+            status = marker.StatusCode!.Value;
+            body = null;
+        }
+        else if (options is not null)
+        {
+            if (type == typeof(RateLimited))
+            {
+                status = 429;
+                body = null;
+            }
+            else if (type == typeof(ValidationError))
+            {
+                status = 400;
+            }
+            else if (type.IsGenericType && typeof(IUnioPayload).IsAssignableFrom(type))
+            {
+                Type definition = type.GetGenericTypeDefinition();
+                body = type.GetGenericArguments()[0];
+                if (definition == typeof(Created<>)) status = 201;
+                if (definition == typeof(NotFound<>)) status = 404;
+                if (definition == typeof(ValidationError<>)) status = 400;
+                if (definition == typeof(Error<>))
+                {
+                    status = 500;
+                    body = null;
+                }
+            }
+        }
+
+        return status >= 400 && options?.UseProblemDetails == true
+            ? new(status, typeof(ProblemDetails), Problem: true)
+            : new(status, body);
+    }
+
+    private static RouteHandlerBuilder Describe(RouteHandlerBuilder builder, UnioHttpOptions? options, Type[] cases)
+    {
+        foreach (Type type in cases)
+        {
+            Rule rule = Resolve(type, options);
+            if (rule.Problem) builder.ProducesProblem(rule.Status);
+            else builder.Produces(rule.Status, rule.Body);
+        }
+
+        return builder;
+    }
 }

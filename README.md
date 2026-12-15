@@ -16,7 +16,7 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 
 - **Explicit alternatives:** represent success, errors, states, and other outcomes with 2–20 case types.
 - **Exhaustive handling:** `Match` and `Switch` require a handler for every case.
-- **Typed storage:** generic unions are `readonly struct` values with a typed field for each case. Named unions are generated classes.
+- **Typed storage:** generic unions are `readonly struct` values with a typed field for each case. Named unions can be generated classes or readonly structs.
 - **Native patterns:** on .NET 11 with C# 15, use `switch` expressions and `is` patterns on stored values.
 - **Practical integrations:** optional packages provide named unions, result types, functional extensions, and ASP.NET Core Minimal API results.
 
@@ -33,9 +33,11 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 | Package | Purpose | Command |
 | --- | --- | --- |
 | [Unio](https://www.nuget.org/packages/Unio) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
-| [Unio.SourceGenerator](https://www.nuget.org/packages/Unio.SourceGenerator) | Generates named union classes | `dotnet add package Unio.SourceGenerator` |
+| [Unio.SourceGenerator](https://www.nuget.org/packages/Unio.SourceGenerator) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
+| [Unio.SystemTextJson](src/Unio.SystemTextJson/readme.md) | Explicit case names and AOT-compatible JSON contracts | `dotnet add package Unio.SystemTextJson` |
+| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Eight optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
 | [Unio.Types](https://www.nuget.org/packages/Unio.Types) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
-| [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Converts generic unions with 2–9 cases to Minimal API results | `dotnet add package Unio.AspNetCore` |
+| [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Minimal API results and OpenAPI metadata for 2–20 cases | `dotnet add package Unio.AspNetCore` |
 | [Unio.Extensions](https://www.nuget.org/packages/Unio.Extensions) | Functional helpers and task extensions | `dotnet add package Unio.Extensions` |
 
 Runtime packages target .NET 8, 9, 10, and 11. .NET 8 and 9 are compatibility targets for existing apps. The source generator runs at build time and requires Roslyn 5.0 or later (.NET 10 SDK or later), including when the app targets .NET 8 or 9. Native C# union patterns require both .NET 11 and C# 15.
@@ -90,6 +92,13 @@ StringOrInt another = new(42);
 bool equal = one == another; // true
 ```
 
+For a named value type, list the ordered case types in the attribute. The generated struct forwards the typed operations and exposes `AsUnion()` for extensions. It has the same storage costs and default slot as the underlying generic union.
+
+```csharp
+[GenerateUnio(typeof(string), typeof(int))]
+public readonly partial struct TextOrCount;
+```
+
 ### Pre-built Types (`Unio.Types`)
 
 Use marker structs for cases without data and wrappers for cases with data. [Included types](#uniotypes)
@@ -117,7 +126,7 @@ Unio<Success<Order>, ValidationError, Conflict> CreateOrder(OrderRequest req)
 
 ### ASP.NET Core Minimal APIs (`Unio.AspNetCore`)
 
-Map generic unions with 2–9 cases to `IResult` with `ToHttpResult()`. [ASP.NET Core configuration](src/Unio.AspNetCore/readme.md)
+Map generic unions and named classes with 2–20 cases to `IResult` with `ToHttpResult()`. Use `ToMappedHttpResult()` to opt into payload unwrapping, validation errors, rate limits and ProblemDetails. Use `ProducesUnio<...>()` to describe the possible responses. [ASP.NET Core configuration](src/Unio.AspNetCore/readme.md)
 
 ```csharp
 using Unio;
@@ -149,6 +158,8 @@ int normalized = value
 Unio<double, string> asyncMapped = await ((Unio<int, string>)21)
     .BindT0Async(static i => Task.FromResult(i * 2.0));
 ```
+
+Use `FlatMapT0` for operations that can themselves return errors. `Sequence` and `Traverse` stop at the first error. `Partition` retains both lists. The `ValueAsync` extensions support synchronously completed callbacks without a per-call task allocation. [Composition examples](src/Unio.Extensions/readme.md)
 
 ## Pattern matching
 
@@ -195,6 +206,8 @@ Unio 3.0 marks generic unions and C# 15-generated named unions as C# union types
 | `LangVersion` below 15 | Type patterns on generic unions can report CS9327. The source generator leaves named unions unmarked. |
 
 ### System.Text.Json (.NET 11)
+
+For stable case names across .NET 8–11, use the optional [Unio.SystemTextJson package](src/Unio.SystemTextJson/readme.md). It supports generic and generated named unions with 2–20 cases. A discriminator such as `{"type":"large","value":7}` distinguishes two numeric cases even when both accept the same JSON number.
 
 The built-in union contract writes the stored value without a wrapper or discriminator. Reading selects a case by JSON token kind. A token kind with no matching case or multiple matching cases throws `JsonException`. Examples include a boolean for `Unio<int, string>` and a number for `Unio<int, long>`. For ambiguous payloads, configure a type classifier or a custom converter. [System.Text.Json union contracts](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types)
 
@@ -323,7 +336,9 @@ The constructor takes a value of the declared case type. Use it for interfaces, 
 | `UNIO002` | Error | `UnioBase<...>` has unsupported arity (must be 2–20) |
 | `UNIO003` | Error | Duplicate type arguments in `UnioBase<...>` |
 | `UNIO005` | Error | Nested, generic, abstract, static, or file-local union declaration |
-| `UNIO006` | Error | Union class is not `partial` |
+| `UNIO006` | Error | Union declaration is missing `partial` |
+| `UNIO007` | Error | JSON case names are incomplete, empty, duplicated or assigned to an unknown type |
+| `UNIO008` | Error | Explicit case types require a readonly struct with closed, storable, non-recursive types |
 
 `UNIO004` is reserved.
 
@@ -427,7 +442,7 @@ dotnet test -c Release --coverlet --results-directory TestResults
 After updating the code generator, regenerate the checked-in union types:
 
 ```shell
-dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio
+dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs
 ```
 
 | Target | Default C# version | Used for |
@@ -454,6 +469,14 @@ dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --fi
 | --- | --- |
 | `*UnioVsBuiltInUnionBenchmarks*` | Construction, matching, extraction, and equality against C# 15 `union` |
 | `*UnioPatternMatchingBenchmarks*` | Native `switch` and delegate-based `Match` at different arities and case positions |
+| `*PipelineBenchmarks*` | HTTP, async completion and suspension, large structs, formatting and randomized cases |
+| `*WideUnionBenchmarks*` | Construction of 2-, 8- and 20-case unions, mapping, picking, equality, hashing and typed reads |
+| `*GeneratorBenchmarks*` | First generation and unrelated edits with 10, 100 and 1,000 declarations |
+| `*ColdStartBenchmarks*` | First type miss including JIT and static initialization in a fresh process |
+
+See [measurements and JIT analysis](docs/benchmarks/README.md) for all four new suites. Run `./eng/Measure-Jit.ps1` after building the benchmarks in Release for .NET 11.
+
+Use `--verify-allocations` in place of the benchmark filter for the CI allocation check. The Native AOT job reports binary sizes and median process times including smoke checks and shutdown.
 
 ### Storage and matching
 
