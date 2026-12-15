@@ -65,8 +65,8 @@ jobs:
 
       - name: Verify generated sources
         run: |
-          dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project tools/Unio.CodeGen -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs
-          git diff --exit-code -- src/Unio src/Unio.AspNetCore/MinimalApi src/Unio.SystemTextJson
+          dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project tools/Unio.CodeGen -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs src/Unio.Extensions/WidePipelineExtensions.Generated.cs
+          git diff --exit-code -- src/Unio src/Unio.AspNetCore/MinimalApi src/Unio.SystemTextJson src/Unio.Extensions
 
       - name: Verify steady-state allocations
         run: dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project perf/Unio.Benchmarks -- --verify-allocations
