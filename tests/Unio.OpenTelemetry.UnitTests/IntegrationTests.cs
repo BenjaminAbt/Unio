@@ -9,6 +9,28 @@ namespace Unio.OpenTelemetry.UnitTests;
 
 public class IntegrationTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CallbackFailuresAlwaysSurfaceThroughTheValueTask(bool observe)
+    {
+        using ActivityListener listener = new()
+        {
+            ShouldListenTo = static source => source.Name == UnionTelemetry.SourceName,
+            Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData
+        };
+        if (observe) ActivitySource.AddActivityListener(listener);
+        var token = TestContext.Current.CancellationToken;
+        var error = new InvalidOperationException();
+        var thrown = UnionTelemetry.TraceAsync<int, string>(_ => throw error, token);
+        var faulted = UnionTelemetry.TraceAsync<int, string>(_ => ValueTask.FromException<Outcome>(error), token);
+        var cancelled = UnionTelemetry.TraceAsync<int, string>(static _ => throw new OperationCanceledException(), token);
+        Assert.Same(error, await Assert.ThrowsAsync<InvalidOperationException>(thrown.AsTask));
+        Assert.Same(error, await Assert.ThrowsAsync<InvalidOperationException>(faulted.AsTask));
+        Assert.True(cancelled.IsCanceled);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(cancelled.AsTask);
+    }
+
     [Fact]
     public async Task RecordsOnlyBoundedOutcomes()
     {

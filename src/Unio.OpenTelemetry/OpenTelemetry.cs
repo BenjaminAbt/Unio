@@ -21,14 +21,16 @@ public static class UnionTelemetry
     {
         ArgumentNullException.ThrowIfNull(operation);
         cancellationToken.ThrowIfCancellationRequested();
-        return s_source.HasListeners() || s_calls.Enabled
-            ? ObserveAsync(operation, cancellationToken)
-            : operation(cancellationToken);
+        return ObserveAsync(operation, cancellationToken);
     }
 
     private static async ValueTask<Unio<T, E>> ObserveAsync<T, E>(
         Func<CancellationToken, ValueTask<Unio<T, E>>> operation, CancellationToken token)
     {
+        // Keep callback exceptions and cancellation on the returned ValueTask in both modes.
+        if (!s_source.HasListeners() && !s_calls.Enabled)
+            return await operation(token).ConfigureAwait(false);
+
         using Activity? span = s_source.StartActivity("unio.pipeline");
         string outcome = "exception";
         try
