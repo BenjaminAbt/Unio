@@ -20,6 +20,8 @@ public sealed partial class UnioGenerator
         if (custom && (names.IsNull || names.Values.Length != args.Length)) return null;
 
         var occupied = new HashSet<string>(symbol.MemberNames.Concat(storage.MemberNames), StringComparer.Ordinal) { symbol.Name };
+        // The struct wrapper adds its own conversion before emitting the aliases.
+        if (symbol.IsValueType) occupied.Add("AsUnion");
         StringBuilder text = new();
         for (int i = 0; i < args.Length; i++)
         {

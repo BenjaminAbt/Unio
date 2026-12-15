@@ -44,6 +44,28 @@ public class AliasTests
         Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
     }
 
+    [Fact]
+    public void WrapperConversionIsReserved()
+    {
+        const string input = """
+            public sealed class Union {}
+            [Unio.GenerateUnio(typeof(Union), typeof(int))]
+            public readonly partial struct Choice;
+            """;
+        var result = TestCompilation.Run(input, out var output);
+        var text = Assert.Single(result.GeneratedTrees).ToString();
+        Assert.Contains("AsUnion()", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("FromUnion(", text, StringComparison.Ordinal);
+        Assert.Contains("FromInt32(", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+
+        var explicitName = TestCompilation.Run("""
+            [Unio.GenerateUnio(typeof(int), typeof(string), CaseNames = new[] { "Union", "Other" })]
+            public readonly partial struct Choice;
+            """, out _);
+        Assert.Equal("UNIO009", Assert.Single(explicitName.Diagnostics).Id);
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("new[] { \"Only\" }")]
