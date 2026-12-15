@@ -9,6 +9,8 @@
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Unio.SystemTextJson/Unio.SystemTextJson.csproj" />
+    <TrimmerRootAssembly Include="Unio.SystemTextJson" />
     <ProjectReference Include="../../src/Unio.AspNetCore/Unio.AspNetCore.csproj" />
     <ProjectReference Include="../../src/Unio.Extensions/Unio.Extensions.csproj" />
     <!-- Keep every library API for analysis, independently of application usage.

@@ -572,16 +572,17 @@ internal static class CodeGenerator
         sb.AppendLine("    /// <inheritdoc/>");
         sb.AppendLine("    public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)");
         sb.AppendLine("    {");
+        sb.AppendLine("        string s = string.Empty;");
         sb.AppendLine("        switch (_index)");
         sb.AppendLine("        {");
         for (int i = 0; i < arity; i++)
         {
             sb.AppendLine($"            case {i}:");
             sb.AppendLine($"                if (_value{i} is ISpanFormattable sf{i}) return sf{i}.TryFormat(destination, out charsWritten, format, provider);");
+            sb.AppendLine($"                s = UnionFormat.Fallback(_value{i}, format, provider);");
             sb.AppendLine("                break;");
         }
         sb.AppendLine("        }");
-        sb.AppendLine("        string s = ToString(format.IsEmpty ? null : new string(format), provider);");
         sb.AppendLine("        if (s.AsSpan().TryCopyTo(destination)) { charsWritten = s.Length; return true; }");
         sb.AppendLine("        charsWritten = 0; return false;");
         sb.AppendLine("    }");
@@ -592,16 +593,17 @@ internal static class CodeGenerator
         sb.AppendLine("    /// <inheritdoc/>");
         sb.AppendLine("    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)");
         sb.AppendLine("    {");
+        sb.AppendLine("        string s = string.Empty;");
         sb.AppendLine("        switch (_index)");
         sb.AppendLine("        {");
         for (int i = 0; i < arity; i++)
         {
             sb.AppendLine($"            case {i}:");
             sb.AppendLine($"                if (_value{i} is IUtf8SpanFormattable uf{i}) return uf{i}.TryFormat(utf8Destination, out bytesWritten, format, provider);");
+            sb.AppendLine($"                s = UnionFormat.Fallback(_value{i}, format, provider);");
             sb.AppendLine("                break;");
         }
         sb.AppendLine("        }");
-        sb.AppendLine("        string s = ToString(format.IsEmpty ? null : new string(format), provider);");
         sb.AppendLine("        int byteCount = System.Text.Encoding.UTF8.GetByteCount(s);");
         sb.AppendLine("        if (byteCount <= utf8Destination.Length) { bytesWritten = System.Text.Encoding.UTF8.GetBytes(s, utf8Destination); return true; }");
         sb.AppendLine("        bytesWritten = 0; return false;");

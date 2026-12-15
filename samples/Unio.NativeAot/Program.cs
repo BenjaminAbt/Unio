@@ -3,6 +3,9 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Unio.SystemTextJson;
 using Unio;
 using Unio.Extensions;
 using Unio.Types;
@@ -39,6 +42,11 @@ internal static class Program
         Check(named.AsT0 == 42 && named == (NumberOrError)42, "Source-generated union");
         Check(string.Equals(named.ToString("X", CultureInfo.InvariantCulture), "2A", StringComparison.Ordinal), "Named formatting");
         CheckFormatting();
+        Check((await number.TapT0ValueAsync(static _ => ValueTask.CompletedTask).ConfigureAwait(false)).AsT0 == 42, "ValueTask");
+        Check(number.FlatMapT0(static i => (Unio<long, string>)(long)i).AsT0 == 42L, "FlatMap");
+        var metadata = new NativeNumber.Converter(PayloadContext.Default).CreateTypeInfo();
+        string json = JsonSerializer.Serialize(new NativeNumber(42L), metadata);
+        Check(JsonSerializer.Deserialize(json, metadata).IsT1, "Named struct JSON slot");
 #if NET11_0_OR_GREATER
         CheckUnionPatterns(number, named);
 #endif
@@ -92,3 +100,12 @@ internal static class Program
 
 [GenerateUnio]
 internal partial class NumberOrError : UnioBase<int, string>;
+
+[GenerateUnio(typeof(int), typeof(long))]
+[UnioCase(typeof(int), "int")]
+[UnioCase(typeof(long), "long")]
+internal readonly partial struct NativeNumber;
+
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(long))]
+internal partial class PayloadContext : JsonSerializerContext;

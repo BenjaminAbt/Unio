@@ -2790,67 +2790,86 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
     /// <inheritdoc/>
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
+        string s = string.Empty;
         switch (_index)
         {
             case 0:
                 if (_value0 is ISpanFormattable sf0) return sf0.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value0, format, provider);
                 break;
             case 1:
                 if (_value1 is ISpanFormattable sf1) return sf1.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value1, format, provider);
                 break;
             case 2:
                 if (_value2 is ISpanFormattable sf2) return sf2.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value2, format, provider);
                 break;
             case 3:
                 if (_value3 is ISpanFormattable sf3) return sf3.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value3, format, provider);
                 break;
             case 4:
                 if (_value4 is ISpanFormattable sf4) return sf4.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value4, format, provider);
                 break;
             case 5:
                 if (_value5 is ISpanFormattable sf5) return sf5.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value5, format, provider);
                 break;
             case 6:
                 if (_value6 is ISpanFormattable sf6) return sf6.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value6, format, provider);
                 break;
             case 7:
                 if (_value7 is ISpanFormattable sf7) return sf7.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value7, format, provider);
                 break;
             case 8:
                 if (_value8 is ISpanFormattable sf8) return sf8.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value8, format, provider);
                 break;
             case 9:
                 if (_value9 is ISpanFormattable sf9) return sf9.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value9, format, provider);
                 break;
             case 10:
                 if (_value10 is ISpanFormattable sf10) return sf10.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value10, format, provider);
                 break;
             case 11:
                 if (_value11 is ISpanFormattable sf11) return sf11.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value11, format, provider);
                 break;
             case 12:
                 if (_value12 is ISpanFormattable sf12) return sf12.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value12, format, provider);
                 break;
             case 13:
                 if (_value13 is ISpanFormattable sf13) return sf13.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value13, format, provider);
                 break;
             case 14:
                 if (_value14 is ISpanFormattable sf14) return sf14.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value14, format, provider);
                 break;
             case 15:
                 if (_value15 is ISpanFormattable sf15) return sf15.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value15, format, provider);
                 break;
             case 16:
                 if (_value16 is ISpanFormattable sf16) return sf16.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value16, format, provider);
                 break;
             case 17:
                 if (_value17 is ISpanFormattable sf17) return sf17.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value17, format, provider);
                 break;
             case 18:
                 if (_value18 is ISpanFormattable sf18) return sf18.TryFormat(destination, out charsWritten, format, provider);
+                s = UnionFormat.Fallback(_value18, format, provider);
                 break;
         }
-        string s = ToString(format.IsEmpty ? null : new string(format), provider);
         if (s.AsSpan().TryCopyTo(destination)) { charsWritten = s.Length; return true; }
         charsWritten = 0; return false;
     }
@@ -2858,67 +2877,86 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
     /// <inheritdoc/>
     public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
+        string s = string.Empty;
         switch (_index)
         {
             case 0:
                 if (_value0 is IUtf8SpanFormattable uf0) return uf0.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value0, format, provider);
                 break;
             case 1:
                 if (_value1 is IUtf8SpanFormattable uf1) return uf1.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value1, format, provider);
                 break;
             case 2:
                 if (_value2 is IUtf8SpanFormattable uf2) return uf2.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value2, format, provider);
                 break;
             case 3:
                 if (_value3 is IUtf8SpanFormattable uf3) return uf3.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value3, format, provider);
                 break;
             case 4:
                 if (_value4 is IUtf8SpanFormattable uf4) return uf4.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value4, format, provider);
                 break;
             case 5:
                 if (_value5 is IUtf8SpanFormattable uf5) return uf5.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value5, format, provider);
                 break;
             case 6:
                 if (_value6 is IUtf8SpanFormattable uf6) return uf6.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value6, format, provider);
                 break;
             case 7:
                 if (_value7 is IUtf8SpanFormattable uf7) return uf7.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value7, format, provider);
                 break;
             case 8:
                 if (_value8 is IUtf8SpanFormattable uf8) return uf8.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value8, format, provider);
                 break;
             case 9:
                 if (_value9 is IUtf8SpanFormattable uf9) return uf9.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value9, format, provider);
                 break;
             case 10:
                 if (_value10 is IUtf8SpanFormattable uf10) return uf10.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value10, format, provider);
                 break;
             case 11:
                 if (_value11 is IUtf8SpanFormattable uf11) return uf11.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value11, format, provider);
                 break;
             case 12:
                 if (_value12 is IUtf8SpanFormattable uf12) return uf12.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value12, format, provider);
                 break;
             case 13:
                 if (_value13 is IUtf8SpanFormattable uf13) return uf13.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value13, format, provider);
                 break;
             case 14:
                 if (_value14 is IUtf8SpanFormattable uf14) return uf14.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value14, format, provider);
                 break;
             case 15:
                 if (_value15 is IUtf8SpanFormattable uf15) return uf15.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value15, format, provider);
                 break;
             case 16:
                 if (_value16 is IUtf8SpanFormattable uf16) return uf16.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value16, format, provider);
                 break;
             case 17:
                 if (_value17 is IUtf8SpanFormattable uf17) return uf17.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value17, format, provider);
                 break;
             case 18:
                 if (_value18 is IUtf8SpanFormattable uf18) return uf18.TryFormat(utf8Destination, out bytesWritten, format, provider);
+                s = UnionFormat.Fallback(_value18, format, provider);
                 break;
         }
-        string s = ToString(format.IsEmpty ? null : new string(format), provider);
         int byteCount = System.Text.Encoding.UTF8.GetByteCount(s);
         if (byteCount <= utf8Destination.Length) { bytesWritten = System.Text.Encoding.UTF8.GetBytes(s, utf8Destination); return true; }
         bytesWritten = 0; return false;

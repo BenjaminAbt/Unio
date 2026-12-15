@@ -3,4 +3,10 @@
 
 using BenchmarkDotNet.Running;
 
+if (args.Contains("--verify-allocations", StringComparer.Ordinal))
+{
+    new Unio.Benchmarks.PipelineBenchmarks().VerifyAllocations();
+    return;
+}
+
 BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);

@@ -67,6 +67,8 @@ jobs:
               "Unio.Extensions",
               "Unio.AspNetCore",
               "Unio.SourceGenerator",
+              "Unio.Analyzers",
+              "Unio.SystemTextJson",
           }
 
           nupkgs = sorted(glob.glob("./artifacts/*.nupkg"))

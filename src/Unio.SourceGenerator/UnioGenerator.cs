@@ -12,7 +12,7 @@ namespace Unio.SourceGenerator;
 
 /// <summary>
 /// Incremental source generator that generates named discriminated union types
-/// from partial classes marked with [GenerateUnio] inheriting from <c>UnioBase&lt;...&gt;</c>.
+/// from attributed partial classes and readonly structs.
 /// </summary>
 [Generator]
 public sealed class UnioGenerator : IIncrementalGenerator
@@ -30,42 +30,158 @@ public sealed class UnioGenerator : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // Filter for class declarations with [GenerateUnio] attribute
-        IncrementalValuesProvider<ClassDeclarationSyntax> typeDeclarations = context.SyntaxProvider
-            .CreateSyntaxProvider(
-                predicate: static (node, _) => IsCandidate(node),
-                transform: static (ctx, ct) => GetSemanticTarget(ctx, ct))
-            .Where(static s => s is not null)!;
+        var declarations = context.SyntaxProvider.ForAttributeWithMetadataName(
+            GenerateUnioAttributeFullName,
+            static (node, _) => node is ClassDeclarationSyntax or StructDeclarationSyntax,
+            static (ctx, ct) => Describe(ctx, ct))
+            .Where(static item => item is not null)
+            .WithTrackingName("UnioModel");
 
-        // Combine with compilation
-        IncrementalValueProvider<(Compilation, ImmutableArray<ClassDeclarationSyntax>)> compilationAndTypes =
-            context.CompilationProvider.Combine(typeDeclarations.Collect());
+        context.RegisterSourceOutput(declarations, static (output, item) =>
+        {
+            if (item!.Error is { } error)
+            {
+                output.ReportDiagnostic(error);
+                return;
+            }
 
-        // Generate source
-        context.RegisterSourceOutput(compilationAndTypes,
-            static (spc, source) => Execute(source.Item1, source.Item2, spc));
+            Model model = item.Union!;
+            output.AddSource(model.Hint + ".g.cs", SourceText.From(GenerateUnion(model), Encoding.UTF8));
+        });
     }
 
-    /// <summary>Inspect attributed classes so invalid declarations also receive diagnostics.</summary>
-    private static bool IsCandidate(SyntaxNode node) =>
-        node is ClassDeclarationSyntax cds
-        && cds.AttributeLists.Count > 0;
-
-    /// <summary>Semantic filter: returns the class syntax node if it carries the <c>[GenerateUnio]</c> attribute; otherwise <c>null</c>.</summary>
-    private static ClassDeclarationSyntax? GetSemanticTarget(GeneratorSyntaxContext context, CancellationToken cancellationToken)
+    private sealed record Candidate(Model? Union, Diagnostic? Error);
+    private sealed record Case(string Type, string ShortName, bool Convert, bool Dynamic, string? Discriminator);
+    // Linked records provide structural equality for up to 20 ordered cases.
+    private sealed record CaseNode(Case Value, CaseNode? Next);
+    private sealed record Model(string Hint, string? Namespace, string Name, string Accessibility, bool Struct,
+        bool Mark, bool Members, bool TypedAccess, bool Constructors, string Forwarders, CaseNode First)
     {
-        ClassDeclarationSyntax classSyntax = (ClassDeclarationSyntax)context.Node;
-        INamedTypeSymbol symbol = context.SemanticModel.GetDeclaredSymbol(classSyntax, cancellationToken)!;
+        public IEnumerable<Case> EnumerateCases()
+        {
+            for (CaseNode? node = First; node is not null; node = node.Next) yield return node.Value;
+        }
+    }
 
+    private static readonly SymbolDisplayFormat s_global = SymbolDisplayFormat.FullyQualifiedFormat
+        .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+
+    private static Candidate? Describe(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
+    {
+        TypeDeclarationSyntax declaration = (TypeDeclarationSyntax)context.TargetNode;
+        INamedTypeSymbol symbol = (INamedTypeSymbol)context.TargetSymbol;
+        Compilation compilation = context.SemanticModel.Compilation;
+        AttributeData attribute = symbol.GetAttributes().First(static a =>
+            string.Equals(a.AttributeClass?.ToDisplayString(), GenerateUnioAttributeFullName, StringComparison.Ordinal));
+        if (attribute.ApplicationSyntaxReference!.GetSyntax(cancellationToken).FirstAncestorOrSelf<TypeDeclarationSyntax>() != declaration)
+            return null;
+
+        Candidate Invalid(DiagnosticDescriptor diagnostic, object? detail = null)
+            => new(null, Diagnostic.Create(diagnostic, declaration.Identifier.GetLocation(), symbol.Name, detail));
+
+        if (!declaration.Modifiers.Any(SyntaxKind.PartialKeyword)) return Invalid(Diagnostics.MustBePartial);
+        bool isStruct = symbol.TypeKind == TypeKind.Struct;
+        if (symbol.ContainingType is not null || symbol.Arity != 0 || symbol.IsStatic || symbol.IsAbstract || symbol.IsFileLocal
+            || (isStruct && (!symbol.IsReadOnly || symbol.IsRefLikeType)))
+            return Invalid(Diagnostics.UnsupportedDeclaration);
+
+        ImmutableArray<ITypeSymbol> args;
+        INamedTypeSymbol storage;
+        bool typed;
+        if (isStruct)
+        {
+            var supplied = attribute.ConstructorArguments.FirstOrDefault() is { Kind: TypedConstantKind.Array, IsNull: false } types
+                ? types.Values : ImmutableArray<TypedConstant>.Empty;
+            if (supplied.Length is < 2 or > 20) return Invalid(Diagnostics.InvalidArity, supplied.Length);
+            var arguments = ImmutableArray.CreateBuilder<ITypeSymbol>(supplied.Length);
+            foreach (TypedConstant argument in supplied)
+            {
+                if (argument.Value is not ITypeSymbol type || type.SpecialType == SpecialType.System_Void ||
+                    type is INamedTypeSymbol { IsUnboundGenericType: true } || type.IsRefLikeType ||
+                    SymbolEqualityComparer.Default.Equals(type, symbol))
+                    return Invalid(Diagnostics.InvalidCase);
+                arguments.Add(type);
+            }
+
+            args = arguments.MoveToImmutable();
+            storage = compilation.GetTypeByMetadataName($"Unio.Unio`{args.Length}")!.Construct(args.ToArray());
+            typed = !storage.GetMembers("HasValue").IsEmpty;
+        }
+        else
+        {
+            if (!attribute.ConstructorArguments.IsEmpty) return Invalid(Diagnostics.InvalidCase);
+            INamedTypeSymbol? parent = symbol.BaseType;
+            if (parent is { Name: "UnioBase", Arity: < 2 or > 20 }) return Invalid(Diagnostics.InvalidArity, parent.Arity);
+            if (parent is null || !SymbolEqualityComparer.Default.Equals(parent.OriginalDefinition,
+                compilation.GetTypeByMetadataName($"Unio.UnioBase`{parent.Arity}"))) return Invalid(Diagnostics.MissingUnioBase);
+
+            args = parent.TypeArguments;
+            storage = (INamedTypeSymbol)parent.GetMembers("_union").OfType<IFieldSymbol>().First().Type;
+            typed = !parent.GetMembers("HasValue").IsEmpty;
+        }
+
+        ITypeSymbol LabelType(ITypeSymbol type) => type.TypeKind == TypeKind.Dynamic ? compilation.ObjectType : type;
+        Dictionary<ITypeSymbol, string> labels = new(SymbolEqualityComparer.Default);
+        HashSet<string> names = new(StringComparer.Ordinal);
         foreach (AttributeData attr in symbol.GetAttributes())
         {
-            if (string.Equals(attr.AttributeClass!.ToDisplayString(), GenerateUnioAttributeFullName, StringComparison.Ordinal))
+            if (!string.Equals(attr.AttributeClass!.ToDisplayString(), "Unio.SystemTextJson.UnioCaseAttribute", StringComparison.Ordinal)) continue;
+            if (attr.ConstructorArguments.FirstOrDefault().Value is not ITypeSymbol type || attr.ConstructorArguments.LastOrDefault().Value is not string name ||
+                string.IsNullOrWhiteSpace(name) || !names.Add(name) || labels.ContainsKey(type))
+                return Invalid(Diagnostics.InvalidDiscriminator);
+            labels.Add(type, name);
+        }
+
+        if (labels.Count != 0 && (labels.Count != args.Length || !args.All(type => labels.ContainsKey(LabelType(type)))))
+            return Invalid(Diagnostics.InvalidDiscriminator);
+
+        HashSet<ITypeSymbol> seen = new(SymbolEqualityComparer.Default);
+        CaseNode? cases = null;
+        for (int i = args.Length - 1; i >= 0; i--)
+        {
+            ITypeSymbol type = args[i];
+            if (!seen.Add(type)) return Invalid(Diagnostics.DuplicateTypeArguments, type.ToDisplayString());
+            labels.TryGetValue(LabelType(type), out string? label);
+            cases = new(new Case(type.ToDisplayString(s_global),
+                SecurityElement.Escape(type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)),
+                CanDeclareConversionFrom(type, symbol), type.TypeKind == TypeKind.Dynamic, label), cases);
+        }
+
+        INamedTypeSymbol? union = compilation.GetTypeByMetadataName(UnionAttributeMetadataName);
+        bool native = union is not null && (int)((CSharpCompilation)compilation).LanguageVersion >= CSharp15LanguageVersion;
+        string hint = symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat
+            .WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted)
+            .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.None));
+        return new(new Model(hint, symbol.ContainingNamespace.IsGlobalNamespace ? null : symbol.ContainingNamespace.ToDisplayString(),
+            "@" + symbol.Name, symbol.DeclaredAccessibility == Accessibility.Public ? "public" : "internal", isStruct,
+            native && !HasAttribute(symbol, union!), native && symbol.GetTypeMembers("IUnionMembers").IsEmpty,
+            typed, HasPublicSingleValueConstructors(storage), isStruct ? Forward(storage) : "", cases!), null);
+    }
+
+    // Mirror public instance operations using the constructed types, including all state and Task overloads.
+    private static string Forward(INamedTypeSymbol storage)
+    {
+        StringBuilder code = new();
+        foreach (ISymbol member in storage.GetMembers().Where(static candidate => candidate.DeclaredAccessibility == Accessibility.Public))
+        {
+            if (member is IPropertySymbol property)
             {
-                return classSyntax;
+                code.AppendLine($"    public {property.Type.ToDisplayString(s_global)} {property.Name} => _union.{property.Name};");
+            }
+            else if (member is IMethodSymbol { MethodKind: MethodKind.Ordinary } method &&
+                method.Name is not ("Equals" or "GetHashCode"))
+            {
+                string generic = method.Arity == 0 ? "" : $"<{string.Join(", ", method.TypeParameters.Select(static p => p.Name))}>";
+                string attributes = method.Name is "TryGetValue" ? "[global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] " : "";
+                string parameters = attributes + string.Join(", ", method.Parameters.Select(static p =>
+                    $"{(p.RefKind == RefKind.Out ? "out " : "")}{p.Type.ToDisplayString(s_global)} @{p.Name}"));
+                string arguments = string.Join(", ", method.Parameters.Select(static p => (p.RefKind == RefKind.Out ? "out @" : "@") + p.Name));
+                string modifier = method.IsOverride ? "override " : "";
+                code.AppendLine($"    public {modifier}{method.ReturnType.ToDisplayString(s_global)} {method.Name}{generic}({parameters}) => _union.{method.Name}{generic}({arguments});");
             }
         }
 
-        return null;
+        return code.ToString();
     }
 
     /// <summary>Returns <see langword="true"/> if <paramref name="symbol"/> declares the given attribute on any of its partial declarations.</summary>
@@ -122,157 +238,17 @@ public sealed class UnioGenerator : IIncrementalGenerator
         return true;
     }
 
-    /// <summary>
-    /// Iterates over all candidate classes, resolves their <c>UnioBase&lt;...&gt;</c> base type,
-    /// validates arity and emits the generated source for each valid union type.
-    /// </summary>
-    private static void Execute(Compilation compilation, ImmutableArray<ClassDeclarationSyntax> types, SourceProductionContext context)
+    private static string GenerateUnion(Model model)
     {
-        if (types.IsDefaultOrEmpty)
-        {
-            return;
-        }
-
-        // Named unions become C# 15 union types when the runtime provides [Union] (.NET 11+) and the
-        // project compiles with C# 15 or later. Older language versions reject union semantics on
-        // existing `is null` / type patterns (CS9327), so the attribute is only emitted when usable.
-        INamedTypeSymbol? unionAttribute = compilation.GetTypeByMetadataName(UnionAttributeMetadataName);
-        bool supportsUnionTypes = unionAttribute is not null
-            && (int)((CSharpCompilation)compilation).LanguageVersion >= CSharp15LanguageVersion;
-
-        HashSet<ISymbol> processed = new(SymbolEqualityComparer.Default);
-        foreach (ClassDeclarationSyntax classSyntax in types)
-        {
-            SemanticModel semanticModel = compilation.GetSemanticModel(classSyntax.SyntaxTree);
-            INamedTypeSymbol structSymbol = semanticModel.GetDeclaredSymbol(classSyntax, context.CancellationToken)!;
-            if (!processed.Add(structSymbol))
-            {
-                continue;
-            }
-
-            if (!classSyntax.Modifiers.Any(SyntaxKind.PartialKeyword))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(Diagnostics.MustBePartial, classSyntax.Identifier.GetLocation(), structSymbol.Name));
-                continue;
-            }
-
-            // Nested and generic declarations require a different generated type shape.
-            if (structSymbol.ContainingType is not null || structSymbol.Arity != 0
-                || structSymbol.IsStatic || structSymbol.IsAbstract || structSymbol.IsFileLocal)
-            {
-                context.ReportDiagnostic(Diagnostic.Create(Diagnostics.UnsupportedDeclaration, classSyntax.Identifier.GetLocation(), structSymbol.Name));
-                continue;
-            }
-
-            INamedTypeSymbol? unioBase = structSymbol.BaseType;
-            if (unioBase is not null
-                && string.Equals(unioBase.Name, "UnioBase", StringComparison.Ordinal)
-                && (unioBase.TypeArguments.Length < 2 || unioBase.TypeArguments.Length > 20))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    Diagnostics.InvalidArity,
-                    classSyntax.Identifier.GetLocation(),
-                    structSymbol.Name,
-                    unioBase.TypeArguments.Length));
-                continue;
-            }
-
-            // Match the actual base symbol, not a name prefix (e.g. UnioBaseImpostor).
-            if (unioBase is null || !SymbolEqualityComparer.Default.Equals(
-                unioBase.OriginalDefinition, compilation.GetTypeByMetadataName($"Unio.UnioBase`{unioBase.Arity}")))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    Diagnostics.MissingUnioBase,
-                    classSyntax.Identifier.GetLocation(),
-                    structSymbol.Name));
-                continue;
-            }
-
-            ImmutableArray<ITypeSymbol> typeArgs = unioBase.TypeArguments;
-
-            // Check for duplicate type arguments
-            HashSet<ITypeSymbol> seenTypes = new(SymbolEqualityComparer.Default);
-            bool hasDuplicates = false;
-            foreach (ITypeSymbol typeArg in typeArgs)
-            {
-                string typeName = typeArg.ToDisplayString();
-                if (!seenTypes.Add(typeArg))
-                {
-                    hasDuplicates = true;
-                    context.ReportDiagnostic(Diagnostic.Create(
-                        Diagnostics.DuplicateTypeArguments,
-                        classSyntax.Identifier.GetLocation(),
-                        structSymbol.Name,
-                        typeName));
-                }
-            }
-
-            if (hasDuplicates)
-            {
-                continue;
-            }
-
-            // Skip the attribute when the user already applied [Union] to avoid a duplicate attribute (CS0579).
-            bool markAsUnion = supportsUnionTypes && !HasAttribute(structSymbol, unionAttribute!);
-
-            bool generateUnionMembers = supportsUnionTypes && structSymbol.GetTypeMembers("IUnionMembers").IsEmpty;
-            bool hasTypedAccess = !unioBase.GetMembers("HasValue").IsEmpty;
-            // Use the struct from the actual base class, even if another assembly also defines Unio.
-            IFieldSymbol storage = unioBase.GetMembers("_union").OfType<IFieldSymbol>().First();
-            bool hasTypedConstructors = HasPublicSingleValueConstructors((INamedTypeSymbol)storage.Type);
-            string source = GenerateUnionClass(structSymbol, typeArgs, markAsUnion, generateUnionMembers, hasTypedAccess, hasTypedConstructors);
-            string hintName = structSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat
-                .WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted)
-                .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.None));
-            context.AddSource($"{hintName}.g.cs", SourceText.From(source, Encoding.UTF8));
-        }
-    }
-
-    /// <summary>
-    /// Builds the complete C# source code for a named discriminated union class.
-    /// All union operations are inherited from <c>UnioBase&lt;...&gt;</c> (declared by the user);
-    /// the generated code only provides the constructor, implicit conversion operators and typed equality members.
-    /// </summary>
-    /// <param name="structSymbol">The symbol of the partial class to generate code for.</param>
-    /// <param name="typeArgs">The resolved type arguments from the <c>UnioBase&lt;...&gt;</c> base type.</param>
-    /// <param name="markAsUnion">
-    /// <see langword="true"/> to mark the class as a C# 15 union type (<c>[Union]</c>), enabling exhaustive
-    /// <c>switch</c> expressions and <c>is</c> patterns over its case types.
-    /// </param>
-    /// <param name="generateUnionMembers">Whether to define the union cases through an interface.</param>
-    /// <param name="hasTypedAccess">Whether the base class exposes the non-boxing access pattern.</param>
-    /// <param name="hasTypedConstructors">
-    /// Whether the <c>Unio&lt;...&gt;</c> struct has public single-value constructors; otherwise the generated
-    /// constructors convert implicitly, which does not work for interface case types.
-    /// </param>
-    /// <returns>The generated C# source code as a string.</returns>
-    private static string GenerateUnionClass(INamedTypeSymbol structSymbol, ImmutableArray<ITypeSymbol> typeArgs,
-        bool markAsUnion, bool generateUnionMembers, bool hasTypedAccess, bool hasTypedConstructors)
-    {
-        StringBuilder sb = new StringBuilder();
-        string className = "@" + structSymbol.Name;
-        string? ns = structSymbol.ContainingNamespace.IsGlobalNamespace
-            ? null
-            : structSymbol.ContainingNamespace.ToDisplayString();
-        int arity = typeArgs.Length;
-        string accessibility = structSymbol.DeclaredAccessibility == Accessibility.Public
-            ? "public"
-            : "internal";
-
-        // Fully-qualified type names to avoid ambiguity
-        string[] typeNamesGlobal = new string[arity];
-        string[] typeNamesShort = new string[arity];
-        string[] valueArguments = new string[arity];
-        for (int i = 0; i < arity; i++)
-        {
-            typeNamesGlobal[i] = typeArgs[i].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat
-                .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier));
-            typeNamesShort[i] = SecurityElement.Escape(typeArgs[i].ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat));
-
-            // A dynamic argument would bind the constructor call at runtime; object is the same case type statically.
-            valueArguments[i] = typeArgs[i].TypeKind == TypeKind.Dynamic ? "(object)value" : "value";
-        }
-
+        StringBuilder sb = new();
+        string className = model.Name;
+        string? ns = model.Namespace;
+        Case[] cases = model.EnumerateCases().ToArray();
+        int arity = cases.Length;
+        string[] typeNamesGlobal = cases.Select(static c => c.Type).ToArray();
+        string[] typeNamesShort = cases.Select(static c => c.ShortName).ToArray();
+        string[] valueArguments = cases.Select(static c => c.Dynamic ? "(object)value" : "value").ToArray();
+        string access = model.Struct ? "_union" : "base";
         string genericArgs = string.Join(", ", typeNamesGlobal);
         string unioType = $"global::Unio.Unio<{genericArgs}>";
 
@@ -287,13 +263,18 @@ public sealed class UnioGenerator : IIncrementalGenerator
         }
 
         // Class declaration - adds IEquatable<T>; UnioBase<...> is already declared in the user's partial.
-        if (markAsUnion)
+        if (model.Mark)
         {
             sb.AppendLine("[global::System.Runtime.CompilerServices.Union]");
         }
 
-        sb.Append($"{accessibility} sealed partial class {className} : global::System.IEquatable<{className}>");
-        if (generateUnionMembers)
+        string declaration = model.Struct ? "readonly partial struct" : "sealed partial class";
+        sb.Append($"{model.Accessibility} {declaration} {className} : global::System.IEquatable<{className}>");
+        if (model.Struct)
+        {
+            sb.Append(", global::System.ISpanFormattable, global::System.IUtf8SpanFormattable");
+        }
+        if (model.Members)
         {
             sb.Append($", {className}.IUnionMembers");
         }
@@ -301,7 +282,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
         sb.AppendLine();
         sb.AppendLine("{");
 
-        if (generateUnionMembers)
+        if (model.Members)
         {
             // The provider defines the case types independently of constructors in user partials.
             sb.AppendLine("    /// <summary>Defines the C# union cases and their access members.</summary>");
@@ -316,7 +297,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
 
             sb.AppendLine("        /// <summary>Gets the stored value.</summary>");
             sb.AppendLine("        object? Value { get; }");
-            if (hasTypedAccess)
+            if (model.TypedAccess)
             {
                 sb.AppendLine();
                 sb.AppendLine("        /// <summary>Gets whether the union stores a non-null value.</summary>");
@@ -331,22 +312,31 @@ public sealed class UnioGenerator : IIncrementalGenerator
 
             sb.AppendLine("    }");
             sb.AppendLine();
-            sb.AppendLine("    object? IUnionMembers.Value => base.Value;");
-            if (hasTypedAccess)
+            sb.AppendLine($"    object? IUnionMembers.Value => {access}.Value;");
+            if (model.TypedAccess)
             {
-                sb.AppendLine("    bool IUnionMembers.HasValue => base.HasValue;");
+                sb.AppendLine($"    bool IUnionMembers.HasValue => {access}.HasValue;");
                 foreach (string typeName in typeNamesGlobal)
                 {
-                    sb.AppendLine($"    bool IUnionMembers.TryGetValue([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out {typeName} value) => base.TryGetValue(out value);");
+                    sb.AppendLine($"    bool IUnionMembers.TryGetValue([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false), global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out {typeName} value) => {access}.TryGetValue(out value);");
                 }
             }
 
             sb.AppendLine();
         }
 
+        if (model.Struct)
+        {
+            sb.AppendLine($"    private readonly {unioType} _union;");
+            sb.AppendLine($"    public {unioType} AsUnion() => _union;");
+            sb.Append(model.Forwarders);
+        }
+
         // Private constructor (called by implicit operators)
         sb.AppendLine($"    [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-        sb.AppendLine($"    private {className}({unioType} union) : base(union) {{ }}");
+        sb.AppendLine(model.Struct
+            ? $"    private {className}({unioType} union) => _union = union;"
+            : $"    private {className}({unioType} union) : base(union) {{ }}");
         sb.AppendLine();
 
         // Public typed constructors - one per type argument
@@ -356,8 +346,10 @@ public sealed class UnioGenerator : IIncrementalGenerator
             string tnShort = typeNamesShort[i];
             sb.AppendLine($"    /// <summary>Initializes a new instance of <see cref=\"{className}\"/> holding a value of type <c>{tnShort}</c>.</summary>");
             sb.AppendLine($"    [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            string unioValue = hasTypedConstructors ? $"new {unioType}({valueArguments[i]})" : $"({unioType})value";
-            sb.AppendLine($"    public {className}({tn} value) : base({unioValue}) {{ }}");
+            string unioValue = model.Constructors ? $"new {unioType}({valueArguments[i]})" : $"({unioType})value";
+            sb.AppendLine(model.Struct
+                ? $"    public {className}({tn} value) => _union = {unioValue};"
+                : $"    public {className}({tn} value) : base({unioValue}) {{ }}");
             sb.AppendLine();
         }
 
@@ -365,7 +357,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
         // Interfaces and base types use the constructor instead (with C# 15 also the union conversion).
         for (int i = 0; i < arity; i++)
         {
-            if (!CanDeclareConversionFrom(typeArgs[i], structSymbol))
+            if (!cases[i].Convert)
             {
                 continue;
             }
@@ -382,7 +374,9 @@ public sealed class UnioGenerator : IIncrementalGenerator
         // Null checks cast to object: on a C# 15 union type `x is null` tests the stored value, not the reference.
         sb.AppendLine($"    /// <inheritdoc/>");
         sb.AppendLine($"    [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-        sb.AppendLine($"    public bool Equals({className}? other) => (object?)other is not null && _union.Equals(other._union);");
+        sb.AppendLine(model.Struct
+            ? $"    public bool Equals({className} other) => _union.Equals(other._union);"
+            : $"    public bool Equals({className}? other) => (object?)other is not null && _union.Equals(other._union);");
         sb.AppendLine();
 
         sb.AppendLine($"    /// <inheritdoc/>");
@@ -394,14 +388,58 @@ public sealed class UnioGenerator : IIncrementalGenerator
         sb.AppendLine();
 
         sb.AppendLine($"    /// <summary>Equality operator.</summary>");
-        sb.AppendLine($"    public static bool operator ==({className}? left, {className}? right) => (object?)left is null ? (object?)right is null : left.Equals(right);");
+        sb.AppendLine(model.Struct
+            ? $"    public static bool operator ==({className} left, {className} right) => left.Equals(right);"
+            : $"    public static bool operator ==({className}? left, {className}? right) => (object?)left is null ? (object?)right is null : left.Equals(right);");
         sb.AppendLine();
 
         sb.AppendLine($"    /// <summary>Inequality operator.</summary>");
-        sb.AppendLine($"    public static bool operator !=({className}? left, {className}? right) => !(left == right);");
+        string operand = model.Struct ? className : className + "?";
+        sb.AppendLine($"    public static bool operator !=({operand} left, {operand} right) => !(left == right);");
 
+        if (cases[0].Discriminator is not null) AppendConverter(sb, model, cases);
         sb.AppendLine("}");
 
         return sb.ToString();
+    }
+
+    private static void AppendConverter(StringBuilder sb, Model model, Case[] cases)
+    {
+        sb.AppendLine($$"""
+                /// <summary>Serializes the union with explicit stable case names.</summary>
+                public sealed class Converter : global::Unio.SystemTextJson.UnioJsonConverter<{{model.Name}}>
+                {
+                    public Converter(global::System.Text.Json.Serialization.JsonSerializerContext context) : base(context) { }
+
+                    protected override {{model.Name}} ReadCase(string name, global::System.Text.Json.JsonElement value) => name switch
+                    {
+            """);
+        foreach (Case item in cases)
+        {
+            string label = SymbolDisplay.FormatLiteral(item.Discriminator!, quote: true);
+            string type = item.Dynamic ? "object" : item.Type;
+            sb.AppendLine($"            {label} => new {model.Name}(global::System.Text.Json.JsonSerializer.Deserialize(value, Metadata<{type}>())!),");
+        }
+
+        sb.AppendLine($$"""
+                        _ => throw new global::System.Text.Json.JsonException("Unknown discriminator.")
+                    };
+
+                    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, {{model.Name}} value, global::System.Text.Json.JsonSerializerOptions options)
+                    {
+                        switch (value.Index)
+                        {
+            """);
+        for (int i = 0; i < cases.Length; i++)
+        {
+            Case item = cases[i];
+            string label = SymbolDisplay.FormatLiteral(item.Discriminator!, quote: true);
+            string cast = item.Dynamic ? "(object)" : "";
+            sb.AppendLine($"                case {i}: WriteCase(writer, {label}, {cast}value.AsT{i}); break;");
+        }
+
+        sb.AppendLine("            }");
+        sb.AppendLine("        }");
+        sb.AppendLine("    }");
     }
 }

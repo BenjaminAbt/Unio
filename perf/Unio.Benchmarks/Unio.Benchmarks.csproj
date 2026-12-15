@@ -5,6 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Unio.AspNetCore/Unio.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Unio.Extensions/Unio.Extensions.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="OneOf" />
   </ItemGroup>
@@ -12,7 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Unio\Unio.csproj" />
     <ProjectReference Include="..\..\src\Unio.SourceGenerator\Unio.SourceGenerator.csproj"
-                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
 
 </Project>

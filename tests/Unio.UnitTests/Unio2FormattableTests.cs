@@ -18,6 +18,7 @@ public class Unio2FormattableTests
         Span<char> chars = stackalloc char[32];
         Span<byte> bytes = stackalloc byte[32];
 
+        Assert.True(union.TryFormat(chars, out _, default, culture));
         Assert.True(union.TryFormat(chars, out int charsWritten, "F2", culture));
         Assert.Equal("12,50", chars[..charsWritten].ToString());
         Assert.True(union.TryFormat(bytes, out int bytesWritten, "F2", culture));

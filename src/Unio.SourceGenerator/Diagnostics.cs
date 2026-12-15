@@ -29,7 +29,7 @@ internal static class Diagnostics
     public static readonly DiagnosticDescriptor InvalidArity = new(
         id: "UNIO002",
         title: "Invalid union arity",
-        messageFormat: "Type '{0}' inherits UnioBase<...> with {1} type arguments, but only 2-20 are supported",
+        messageFormat: "Type '{0}' has {1} cases, but only 2-20 are supported",
         category: "Unio.SourceGenerator",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -41,7 +41,7 @@ internal static class Diagnostics
     public static readonly DiagnosticDescriptor DuplicateTypeArguments = new(
         id: "UNIO003",
         title: "Duplicate type arguments in union",
-        messageFormat: "Type '{0}' has duplicate type argument '{1}' in UnioBase<...> which makes the union ambiguous",
+        messageFormat: "Type '{0}' has duplicate type argument '{1}' which makes the union ambiguous",
         category: "Unio.SourceGenerator",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -61,7 +61,7 @@ internal static class Diagnostics
     public static readonly DiagnosticDescriptor UnsupportedDeclaration = new(
         id: "UNIO005",
         title: "Unsupported union declaration",
-        messageFormat: "Type '{0}' must be a non-generic, non-nested class that is not abstract, static or file-local",
+        messageFormat: "Type '{0}' must be a top-level, non-generic, non-file-local concrete class or readonly non-ref struct",
         category: "Unio.SourceGenerator",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -73,4 +73,14 @@ internal static class Diagnostics
         category: "Unio.SourceGenerator",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor InvalidCase = new(
+        "UNIO008", "Invalid explicit union case",
+        "Type '{0}' can specify case types only on a readonly struct with closed, non-recursive, storable types",
+        "Unio.SourceGenerator", DiagnosticSeverity.Error, isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor InvalidDiscriminator = new(
+        "UNIO007", "Invalid JSON discriminators",
+        "Type '{0}' needs a unique non-empty discriminator for each declared case",
+        "Unio.SourceGenerator", DiagnosticSeverity.Error, isEnabledByDefault: true);
 }

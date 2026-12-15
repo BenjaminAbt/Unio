@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Unio.SystemTextJson/Unio.SystemTextJson.csproj" />
     <ProjectReference Include="..\..\src\Unio\Unio.csproj" />
     <ProjectReference Include="..\..\src\Unio.SourceGenerator\Unio.SourceGenerator.csproj"
                       OutputItemType="Analyzer"

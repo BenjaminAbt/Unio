@@ -1,6 +1,6 @@
 # Unio.SourceGenerator
 
-Generates named union classes from `[GenerateUnio]`. Install it alongside [Unio](https://www.nuget.org/packages/Unio). The build-time analyzer targets `netstandard2.0` and requires Roslyn 5.0 or later (.NET 10 SDK or later), including for apps targeting .NET 8 or 9.
+Generates named classes and readonly structs from `[GenerateUnio]`. Install it alongside [Unio](https://www.nuget.org/packages/Unio). The build-time analyzer targets `netstandard2.0` and requires Roslyn 5.0 or later (.NET 10 SDK or later), including for apps targeting .NET 8 or 9.
 
 ## Declare a named union
 
@@ -14,6 +14,15 @@ public partial class StringOrInt : UnioBase<string, int>;
 ```
 
 The generated sealed class inherits the `UnioBase<...>` API and adds typed constructors, conversions where C# permits them, and equality. Use a typed constructor for a case declared as an interface, `dynamic`, or a base type such as `object`.
+
+## Named structs
+
+```csharp
+[GenerateUnio(typeof(int), typeof(string))]
+public readonly partial struct CountOrError;
+```
+
+The generated value type wraps a typed generic union and forwards matching, picking, mapping, formatting and equality. Use `AsUnion()` for generic extensions. A default value selects slot 0. Case types in `typeof` cannot express nullable reference annotations. The generator processes each attributed declaration independently and caches unchanged output.
 
 ## C# 15 and .NET 11
 
@@ -35,6 +44,8 @@ Type patterns match the stored value. `value is null` also matches a stored null
 
 Generated union operations support Native AOT and trimming. On .NET 11, System.Text.Json supports C# 15 named unions through reflection or a source-generated context that references the compiled union. A JSON context in the same compilation cannot see union members added by the Unio generator. Use generic `Unio<...>` or a custom converter in that scenario. [JSON behavior and examples](https://github.com/BenjaminAbt/Unio#systemtextjson-net-11)
 
+Install `Unio.SystemTextJson` to assign a stable `[UnioCase(typeof(int), "count")]` label to each case. The generator adds a nested `Converter` that accepts a source-generated payload context.
+
 ## Diagnostics
 
 | Code | Error |
@@ -43,4 +54,6 @@ Generated union operations support Native AOT and trimming. On .NET 11, System.T
 | `UNIO002` | The union must have 2–20 cases. |
 | `UNIO003` | Case types must be distinct. |
 | `UNIO005` | Nested, generic, abstract, static, or file-local classes are unsupported. |
-| `UNIO006` | The class must be declared `partial`. |
+| `UNIO006` | The declaration must be `partial`. |
+| `UNIO007` | Supply one unique nonempty JSON discriminator per case. |
+| `UNIO008` | Explicit types require a readonly struct and storable, closed, non-recursive cases. |

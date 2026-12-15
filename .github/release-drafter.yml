@@ -64,6 +64,8 @@ template: |
   |---|---|---|
   | `Unio` | $RESOLVED_VERSION | A library for working with union types in C#. |
   | `Unio.SourceGenerator` | $RESOLVED_VERSION | Source generator for Unio library. |
+  | `Unio.SystemTextJson` | $RESOLVED_VERSION | Explicit JSON discriminators and source-generated payload metadata. |
+  | `Unio.Analyzers` | $RESOLVED_VERSION | Optional Roslyn diagnostics and code fixes. |
   | `Unio.Types` | $RESOLVED_VERSION | Additional types for Unio library. |
   | `Unio.Extensions` | $RESOLVED_VERSION | Extension methods for Unio library. |
   | `Unio.AspNetCore` | $RESOLVED_VERSION | ASP.NET Core integration for Unio library. |
@@ -74,6 +76,8 @@ template: |
   ```bash
   dotnet add package Unio
   dotnet add package Unio.SourceGenerator
+  dotnet add package Unio.SystemTextJson
+  dotnet add package Unio.Analyzers
   dotnet add package Unio.Types
   dotnet add package Unio.Extensions
   dotnet add package Unio.AspNetCore

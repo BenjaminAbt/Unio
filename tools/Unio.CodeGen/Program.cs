@@ -32,5 +32,10 @@ await File.WriteAllTextAsync(Path.Combine(outputDir, "UnioBase.Generated.cs"), u
 
 Console.WriteLine("  Generated: UnioBase.Generated.cs");
 
+if (args.Length > 1)
+{
+    await File.WriteAllTextAsync(args[1], HttpGenerator.Generate()).ConfigureAwait(false);
+}
+
 Console.WriteLine("Done.");
 return 0;

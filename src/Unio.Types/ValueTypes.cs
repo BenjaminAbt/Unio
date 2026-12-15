@@ -4,6 +4,13 @@ using System.Globalization;
 
 namespace Unio.Types;
 
+/// <summary>Exposes a result payload for integrations that handle multiple wrapper types.</summary>
+public interface IUnioPayload
+{
+    /// <summary>Gets the wrapped value.</summary>
+    object? Payload { get; }
+}
+
 // =====================================================================
 // Value-Carrying Result Types
 // =====================================================================
@@ -11,8 +18,10 @@ namespace Unio.Types;
 /// <summary>Represents a success result carrying a value of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the success value.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct Success<T> : IEquatable<Success<T>>
+public readonly struct Success<T> : IEquatable<Success<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the success value.</summary>
     public T Value { get; }
 
@@ -46,8 +55,10 @@ public readonly struct Success<T> : IEquatable<Success<T>>
 /// <summary>Represents an error result carrying a value of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the error value.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct Error<T> : IEquatable<Error<T>>
+public readonly struct Error<T> : IEquatable<Error<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the error value.</summary>
     public T Value { get; }
 
@@ -81,8 +92,10 @@ public readonly struct Error<T> : IEquatable<Error<T>>
 /// <summary>Represents a result carrying a value of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the result value.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct Result<T> : IEquatable<Result<T>>
+public readonly struct Result<T> : IEquatable<Result<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the result value.</summary>
     public T Value { get; }
 
@@ -116,8 +129,10 @@ public readonly struct Result<T> : IEquatable<Result<T>>
 /// <summary>Represents a "not found" result carrying an identifier of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the identifier that was not found.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct NotFound<T> : IEquatable<NotFound<T>>
+public readonly struct NotFound<T> : IEquatable<NotFound<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the identifier that was not found.</summary>
     public T Value { get; }
 
@@ -151,8 +166,10 @@ public readonly struct NotFound<T> : IEquatable<NotFound<T>>
 /// <summary>Represents a "created" result carrying the created entity or ID of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the created value.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct Created<T> : IEquatable<Created<T>>
+public readonly struct Created<T> : IEquatable<Created<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the created value.</summary>
     public T Value { get; }
 
@@ -186,8 +203,10 @@ public readonly struct Created<T> : IEquatable<Created<T>>
 /// <summary>Represents an "updated" result carrying the updated entity of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the updated value.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct Updated<T> : IEquatable<Updated<T>>
+public readonly struct Updated<T> : IEquatable<Updated<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the updated value.</summary>
     public T Value { get; }
 
@@ -259,8 +278,10 @@ public readonly struct ValidationError : IEquatable<ValidationError>
 /// <summary>Represents a validation error carrying a value of type <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">The type of the validation error details.</typeparam>
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-public readonly struct ValidationError<T> : IEquatable<ValidationError<T>>
+public readonly struct ValidationError<T> : IEquatable<ValidationError<T>>, IUnioPayload
 {
+    object? IUnioPayload.Payload => Value;
+
     /// <summary>Gets the validation error details.</summary>
     public T Value { get; }
 
