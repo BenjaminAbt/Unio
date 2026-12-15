@@ -31,7 +31,7 @@ jobs:
             --repo "${{ github.repository }}"
 
       - name: Setup .NET 11
-        uses: actions/setup-dotnet@v6.0.0
+        uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
 
@@ -170,7 +170,7 @@ jobs:
           echo "All packages and symbol packages published successfully!"
 
       - name: Upload published packages as artifacts
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: published-nuget-packages
           path: |
