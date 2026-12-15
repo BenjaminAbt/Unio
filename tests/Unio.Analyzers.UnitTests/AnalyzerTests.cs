@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Unio.Analyzers.UnitTests;
 
-public class AnalyzerTests
+public partial class AnalyzerTests
 {
     private static readonly MetadataReference[] s_references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
         .Split(Path.PathSeparator).Select(static file => MetadataReference.CreateFromFile(file)).ToArray();
@@ -110,6 +110,7 @@ public class AnalyzerTests
     }
 
     [Theory]
+    [InlineData("((Unio<int, string>?)u)?.Match(i => i + offset, s => s.Length) ?? 0")]
     [InlineData("u.Match<int>(i => i + offset, s => s.Length)")]
     [InlineData("u.Match(i => i + offset, offset => offset.Length)")]
     public async Task UnsafeEditsAreNotOffered(string call)

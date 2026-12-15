@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Unio.Analyzers;
 
@@ -17,7 +18,7 @@ public sealed class UnioAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor s_boxing = new(
         "UNIO102", "Value may box a value type", "Value may box a value type. Prefer typed access.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor s_nested = new(
-        "UNIO103", "Nested union", "Nested union. Consider FlatMapT0 for fallible operations.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
+        "UNIO103", "Nested union", "Nested union. Consider FlatMapT0 or FlatMapT1 for fallible operations.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor s_duplicate = new(
         "UNIO104", "Duplicate union case types make construction ambiguous", "Duplicate union case types make construction ambiguous", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor s_overlap = new(
@@ -37,7 +38,7 @@ public sealed class UnioAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(InspectType, SyntaxKind.GenericName);
-        context.RegisterSyntaxNodeAction(InspectAccess, SyntaxKind.SimpleMemberAccessExpression);
+        context.RegisterOperationAction(InspectAccess, OperationKind.PropertyReference);
         context.RegisterSyntaxNodeAction(InspectCall, SyntaxKind.InvocationExpression);
         context.RegisterSyntaxNodeAction(InspectDefault, SyntaxKind.DefaultExpression, SyntaxKind.DefaultLiteralExpression);
     }
@@ -68,31 +69,27 @@ public sealed class UnioAnalyzer : DiagnosticAnalyzer
     private static bool Overlaps(Compilation compilation, ITypeSymbol source, ITypeSymbol target)
         => compilation.ClassifyConversion(source, target) is { IsImplicit: true, IsReference: true } or { IsBoxing: true };
 
-    private static void InspectAccess(SyntaxNodeAnalysisContext context)
+    private static void InspectAccess(OperationAnalysisContext context)
     {
-        MemberAccessExpressionSyntax node = (MemberAccessExpressionSyntax)context.Node;
-        if (context.SemanticModel.GetSymbolInfo(node, context.CancellationToken).Symbol is not IPropertySymbol property ||
-            !IsUnion(property.ContainingType)) return;
-
-        if (string.Equals(property.Name, "Value", StringComparison.Ordinal) && property.ContainingType.TypeArguments.Any(static t => t.IsValueType))
-            context.ReportDiagnostic(Diagnostic.Create(s_boxing, node.GetLocation()));
-        if (!property.Name.StartsWith("AsT", StringComparison.Ordinal)) return;
-
-        string guard = "Is" + property.Name.Substring(2);
-        foreach (SyntaxNode ancestor in node.Ancestors())
+        var access = (IPropertyReferenceOperation)context.Operation;
+        var property = access.Property;
+        if (!IsUnion(property.ContainingType) || access.Parent is INameOfOperation) return;
+        if (property.Name.StartsWith("AsT", StringComparison.Ordinal))
         {
-            ExpressionSyntax? condition = ancestor switch
-            {
-                IfStatementSyntax test when test.Statement.Contains(node) => test.Condition,
-                ConditionalExpressionSyntax ternary when ternary.WhenTrue.Contains(node) => ternary.Condition,
-                BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.LogicalAndExpression) && binary.Right.Contains(node) => binary.Left,
-                _ => null
-            };
-            if (condition is MemberAccessExpressionSyntax check && check.Expression.IsEquivalentTo(node.Expression) &&
-                string.Equals(check.Name.Identifier.ValueText, guard, StringComparison.Ordinal)) return;
+            int active = SlotFlow.KnownSlot(context, access);
+            if (!string.Equals(property.Name, $"AsT{active}", StringComparison.Ordinal))
+                context.ReportDiagnostic(Diagnostic.Create(s_access, access.Syntax.GetLocation()));
         }
-
-        context.ReportDiagnostic(Diagnostic.Create(s_access, node.GetLocation()));
+        else if (property.Name is "Value" && property.ContainingType.TypeArguments.Any(static t => t.IsValueType))
+        {
+            int active = SlotFlow.KnownSlot(context, access);
+            if (active >= 0 && !property.ContainingType.TypeArguments[active].IsValueType) return;
+            var properties = ImmutableDictionary<string, string?>.Empty;
+            if (active >= 0 && access.Parent is IConversionOperation { IsImplicit: false } cast &&
+                SymbolEqualityComparer.Default.Equals(cast.Type, property.ContainingType.TypeArguments[active]))
+                properties = properties.Add("accessor", $"AsT{active}");
+            context.ReportDiagnostic(Diagnostic.Create(s_boxing, access.Syntax.GetLocation(), properties));
+        }
     }
 
     private static void InspectDefault(SyntaxNodeAnalysisContext context)
@@ -105,6 +102,17 @@ public sealed class UnioAnalyzer : DiagnosticAnalyzer
     {
         InvocationExpressionSyntax node = (InvocationExpressionSyntax)context.Node;
         if (context.SemanticModel.GetSymbolInfo(node, context.CancellationToken).Symbol is not IMethodSymbol method) return;
+        if (method.Name is "MapT0" or "MapT1" && IsUnion(method.ContainingType) &&
+            method.ContainingType.Arity == 2 && IsUnion(method.TypeArguments[0]) &&
+            node.Parent is EqualsValueClauseSyntax && node.FirstAncestorOrSelf<VariableDeclarationSyntax>()?.Type.IsVar == true)
+        {
+            int mapped = method.Name is "MapT0" ? 0 : 1;
+            var result = (INamedTypeSymbol)method.TypeArguments[0];
+            if (result.Arity == 2 && SymbolEqualityComparer.Default.Equals(
+                result.TypeArguments[1 - mapped], method.ContainingType.TypeArguments[1 - mapped]))
+                context.ReportDiagnostic(Diagnostic.Create(s_nested, node.GetLocation()));
+        }
+
         if (method.Name is "Match" or "Switch" && IsUnion(method.ContainingType) &&
             node.ArgumentList.Arguments.Count == method.ContainingType.Arity)
         {

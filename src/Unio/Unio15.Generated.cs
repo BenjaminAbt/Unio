@@ -56,115 +56,95 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
     private readonly T13? _value13;
     private readonly T14? _value14;
 
-    private Unio(byte index, T0? value0 = default, T1? value1 = default, T2? value2 = default, T3? value3 = default, T4? value4 = default, T5? value5 = default, T6? value6 = default, T7? value7 = default, T8? value8 = default, T9? value9 = default, T10? value10 = default, T11? value11 = default, T12? value12 = default, T13? value13 = default, T14? value14 = default)
-    {
-        _index = index;
-        _value0 = value0;
-        _value1 = value1;
-        _value2 = value2;
-        _value3 = value3;
-        _value4 = value4;
-        _value5 = value5;
-        _value6 = value6;
-        _value7 = value7;
-        _value8 = value8;
-        _value9 = value9;
-        _value10 = value10;
-        _value11 = value11;
-        _value12 = value12;
-        _value13 = value13;
-        _value14 = value14;
-    }
-
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T0"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T0"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T0 value) : this(0, value0: value) { }
+    public Unio(T0 value) { this = default; _index = 0; _value0 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T1"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T1"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T1 value) : this(1, value1: value) { }
+    public Unio(T1 value) { this = default; _index = 1; _value1 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T2"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T2"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T2 value) : this(2, value2: value) { }
+    public Unio(T2 value) { this = default; _index = 2; _value2 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T3"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T3"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T3 value) : this(3, value3: value) { }
+    public Unio(T3 value) { this = default; _index = 3; _value3 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T4"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T4"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T4 value) : this(4, value4: value) { }
+    public Unio(T4 value) { this = default; _index = 4; _value4 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T5"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T5"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T5 value) : this(5, value5: value) { }
+    public Unio(T5 value) { this = default; _index = 5; _value5 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T6"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T6"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T6 value) : this(6, value6: value) { }
+    public Unio(T6 value) { this = default; _index = 6; _value6 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T7"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T7"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T7 value) : this(7, value7: value) { }
+    public Unio(T7 value) { this = default; _index = 7; _value7 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T8"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T8"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T8 value) : this(8, value8: value) { }
+    public Unio(T8 value) { this = default; _index = 8; _value8 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T9"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T9"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T9 value) : this(9, value9: value) { }
+    public Unio(T9 value) { this = default; _index = 9; _value9 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T10"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T10"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T10 value) : this(10, value10: value) { }
+    public Unio(T10 value) { this = default; _index = 10; _value10 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T11"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T11"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T11 value) : this(11, value11: value) { }
+    public Unio(T11 value) { this = default; _index = 11; _value11 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T12"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T12"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T12 value) : this(12, value12: value) { }
+    public Unio(T12 value) { this = default; _index = 12; _value12 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T13"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T13"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T13 value) : this(13, value13: value) { }
+    public Unio(T13 value) { this = default; _index = 13; _value13 = value; }
 
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T14"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T14"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public Unio(T14 value) : this(14, value14: value) { }
+    public Unio(T14 value) { this = default; _index = 14; _value14 = value; }
 
     /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>
     public int Index
@@ -282,105 +262,105 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
     public T0 AsT0
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 0 ? _value0! : throw new InvalidOperationException($"Cannot access T0 when the union holds T{_index}.");
+        get => _index == 0 ? _value0! : throw UnionErrors.InactiveSlot(0, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T1"/>. Throws if the union does not hold this type.</summary>
     public T1 AsT1
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 1 ? _value1! : throw new InvalidOperationException($"Cannot access T1 when the union holds T{_index}.");
+        get => _index == 1 ? _value1! : throw UnionErrors.InactiveSlot(1, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T2"/>. Throws if the union does not hold this type.</summary>
     public T2 AsT2
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 2 ? _value2! : throw new InvalidOperationException($"Cannot access T2 when the union holds T{_index}.");
+        get => _index == 2 ? _value2! : throw UnionErrors.InactiveSlot(2, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T3"/>. Throws if the union does not hold this type.</summary>
     public T3 AsT3
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 3 ? _value3! : throw new InvalidOperationException($"Cannot access T3 when the union holds T{_index}.");
+        get => _index == 3 ? _value3! : throw UnionErrors.InactiveSlot(3, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T4"/>. Throws if the union does not hold this type.</summary>
     public T4 AsT4
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 4 ? _value4! : throw new InvalidOperationException($"Cannot access T4 when the union holds T{_index}.");
+        get => _index == 4 ? _value4! : throw UnionErrors.InactiveSlot(4, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T5"/>. Throws if the union does not hold this type.</summary>
     public T5 AsT5
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 5 ? _value5! : throw new InvalidOperationException($"Cannot access T5 when the union holds T{_index}.");
+        get => _index == 5 ? _value5! : throw UnionErrors.InactiveSlot(5, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T6"/>. Throws if the union does not hold this type.</summary>
     public T6 AsT6
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 6 ? _value6! : throw new InvalidOperationException($"Cannot access T6 when the union holds T{_index}.");
+        get => _index == 6 ? _value6! : throw UnionErrors.InactiveSlot(6, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T7"/>. Throws if the union does not hold this type.</summary>
     public T7 AsT7
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 7 ? _value7! : throw new InvalidOperationException($"Cannot access T7 when the union holds T{_index}.");
+        get => _index == 7 ? _value7! : throw UnionErrors.InactiveSlot(7, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T8"/>. Throws if the union does not hold this type.</summary>
     public T8 AsT8
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 8 ? _value8! : throw new InvalidOperationException($"Cannot access T8 when the union holds T{_index}.");
+        get => _index == 8 ? _value8! : throw UnionErrors.InactiveSlot(8, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T9"/>. Throws if the union does not hold this type.</summary>
     public T9 AsT9
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 9 ? _value9! : throw new InvalidOperationException($"Cannot access T9 when the union holds T{_index}.");
+        get => _index == 9 ? _value9! : throw UnionErrors.InactiveSlot(9, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T10"/>. Throws if the union does not hold this type.</summary>
     public T10 AsT10
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 10 ? _value10! : throw new InvalidOperationException($"Cannot access T10 when the union holds T{_index}.");
+        get => _index == 10 ? _value10! : throw UnionErrors.InactiveSlot(10, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T11"/>. Throws if the union does not hold this type.</summary>
     public T11 AsT11
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 11 ? _value11! : throw new InvalidOperationException($"Cannot access T11 when the union holds T{_index}.");
+        get => _index == 11 ? _value11! : throw UnionErrors.InactiveSlot(11, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T12"/>. Throws if the union does not hold this type.</summary>
     public T12 AsT12
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 12 ? _value12! : throw new InvalidOperationException($"Cannot access T12 when the union holds T{_index}.");
+        get => _index == 12 ? _value12! : throw UnionErrors.InactiveSlot(12, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T13"/>. Throws if the union does not hold this type.</summary>
     public T13 AsT13
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 13 ? _value13! : throw new InvalidOperationException($"Cannot access T13 when the union holds T{_index}.");
+        get => _index == 13 ? _value13! : throw UnionErrors.InactiveSlot(13, _index);
     }
 
     /// <summary>Gets the value as <typeparamref name="T14"/>. Throws if the union does not hold this type.</summary>
     public T14 AsT14
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        get => _index == 14 ? _value14! : throw new InvalidOperationException($"Cannot access T14 when the union holds T{_index}.");
+        get => _index == 14 ? _value14! : throw UnionErrors.InactiveSlot(14, _index);
     }
 
     /// <summary>Gets the currently stored value as an object.</summary>
@@ -1446,393 +1426,423 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T0"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T0 value) => new(0, value0: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T0 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T1"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T1 value) => new(1, value1: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T1 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T2"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T2 value) => new(2, value2: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T2 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T3"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T3 value) => new(3, value3: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T3 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T4"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T4 value) => new(4, value4: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T4 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T5"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T5 value) => new(5, value5: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T5 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T6"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T6 value) => new(6, value6: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T6 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T7"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T7 value) => new(7, value7: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T7 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T8"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T8 value) => new(8, value8: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T8 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T9"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T9 value) => new(9, value9: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T9 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T10"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T10 value) => new(10, value10: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T10 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T11"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T11 value) => new(11, value11: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T11 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T12"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T12 value) => new(12, value12: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T12 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T13"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T13 value) => new(13, value13: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T13 value) => new(value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T14"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T14 value) => new(14, value14: value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(T14 value) => new(value);
 
     /// <summary>Transforms the value at index 0 using the specified mapping function, returning a new union.</summary>
-    public Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT0<TNew>(Func<T0, TNew> map) =>
-        _index switch
+    public Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT0<TNew>(Func<T0, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value0!),
-            1 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(map(_value0!));
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 1 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT1<TNew>(Func<T1, TNew> map) =>
-        _index switch
+    public Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT1<TNew>(Func<T1, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value1!),
-            2 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, TNew, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(map(_value1!));
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 2 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT2<TNew>(Func<T2, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT2<TNew>(Func<T2, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value2!),
-            3 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, TNew, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(map(_value2!));
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 3 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT3<TNew>(Func<T3, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT3<TNew>(Func<T3, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value3!),
-            4 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, TNew, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(map(_value3!));
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 4 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT4<TNew>(Func<T4, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT4<TNew>(Func<T4, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value4!),
-            5 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, TNew, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(map(_value4!));
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 5 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT5<TNew>(Func<T5, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14> MapT5<TNew>(Func<T5, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value5!),
-            6 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, TNew, T6, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(map(_value5!));
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 6 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14> MapT6<TNew>(Func<T6, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14> MapT6<TNew>(Func<T6, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)map(_value6!),
-            7 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, TNew, T7, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(map(_value6!));
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 7 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14> MapT7<TNew>(Func<T7, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14> MapT7<TNew>(Func<T7, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)map(_value7!),
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, TNew, T8, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(map(_value7!));
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 8 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14> MapT8<TNew>(Func<T8, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14> MapT8<TNew>(Func<T8, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)map(_value8!),
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, TNew, T9, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(map(_value8!));
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 9 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14> MapT9<TNew>(Func<T9, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14> MapT9<TNew>(Func<T9, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)map(_value9!),
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, TNew, T10, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(map(_value9!));
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 10 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14> MapT10<TNew>(Func<T10, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14> MapT10<TNew>(Func<T10, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)map(_value10!),
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, TNew, T11, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(map(_value10!));
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 11 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14> MapT11<TNew>(Func<T11, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14> MapT11<TNew>(Func<T11, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)map(_value11!),
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TNew, T12, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(map(_value11!));
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 12 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14> MapT12<TNew>(Func<T12, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14> MapT12<TNew>(Func<T12, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)map(_value12!),
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, TNew, T13, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(map(_value12!));
+            case 13: return new(_value13!);
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 13 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14> MapT13<TNew>(Func<T13, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14> MapT13<TNew>(Func<T13, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)map(_value13!),
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, TNew, T14>)_value14!,
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(map(_value13!));
+            case 14: return new(_value14!);
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Transforms the value at index 14 using the specified mapping function, returning a new union.</summary>
-    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew> MapT14<TNew>(Func<T14, TNew> map) =>
-        _index switch
+    public Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew> MapT14<TNew>(Func<T14, TNew> map)
+    {
+        switch (_index)
         {
-            0 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value0!,
-            1 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value1!,
-            2 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value2!,
-            3 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value3!,
-            4 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value4!,
-            5 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value5!,
-            6 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value6!,
-            7 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value7!,
-            8 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value8!,
-            9 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value9!,
-            10 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value10!,
-            11 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value11!,
-            12 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value12!,
-            13 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)_value13!,
-            14 => (Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, TNew>)map(_value14!),
-            _ => throw new InvalidOperationException("Invalid union state.")
-        };
+            case 0: return new(_value0!);
+            case 1: return new(_value1!);
+            case 2: return new(_value2!);
+            case 3: return new(_value3!);
+            case 4: return new(_value4!);
+            case 5: return new(_value5!);
+            case 6: return new(_value6!);
+            case 7: return new(_value7!);
+            case 8: return new(_value8!);
+            case 9: return new(_value9!);
+            case 10: return new(_value10!);
+            case 11: return new(_value11!);
+            case 12: return new(_value12!);
+            case 13: return new(_value13!);
+            case 14: return new(map(_value14!));
+            default: throw new InvalidOperationException("Invalid union state.");
+        }
+    }
 
     /// <summary>Gets the value at index 0 or returns the specified fallback.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]

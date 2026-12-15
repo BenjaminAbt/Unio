@@ -47,6 +47,10 @@ internal static class Program
         var metadata = new NativeNumber.Converter(PayloadContext.Default).CreateTypeInfo();
         string json = JsonSerializer.Serialize(new NativeNumber(42L), metadata);
         Check(JsonSerializer.Deserialize(json, metadata).IsT1, "Named struct JSON slot");
+        var generic = new UnioJsonConverter<int, long, int>(PayloadContext.Default, "a", "b", "c").CreateTypeInfo();
+        var last = JsonSerializer.Deserialize("""{"type":"c","value":42}""", generic);
+        Check(last.IsT2 && last.AsT2 == 42 && JsonSerializer.Deserialize(JsonSerializer.Serialize(last, generic), generic).IsT2,
+            "Repeated JSON slot");
 #if NET11_0_OR_GREATER
         CheckUnionPatterns(number, named);
 #endif

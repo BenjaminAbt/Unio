@@ -63,34 +63,24 @@ public abstract class UnioJsonConverter<TUnion>(JsonSerializerContext context) :
     }
 }
 
-/// <summary>Explicit discriminator converter for a generic two-case union.</summary>
-public sealed class UnioJsonConverter<T0, T1> : UnioJsonConverter<Unio<T0, T1>>
+// One immutable lookup per reusable converter. Slot names are independent of payload types.
+internal sealed class CaseNames
 {
-    private readonly string _first;
-    private readonly string _second;
+    private readonly string[] _names;
+    private readonly Dictionary<string, int> _indices;
 
-    /// <summary>Uses the supplied case names and source-generated payload context.</summary>
-    public UnioJsonConverter(JsonSerializerContext context, string first, string second) : base(context)
+    internal CaseNames(string[] names)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(first);
-        ArgumentException.ThrowIfNullOrWhiteSpace(second);
-        if (string.Equals(first, second, StringComparison.Ordinal)) throw new ArgumentException("Duplicate discriminator.", nameof(second));
-        _first = first;
-        _second = second;
+        _names = names;
+        _indices = new Dictionary<string, int>(names.Length, StringComparer.Ordinal);
+        for (int index = 0; index < names.Length; index++)
+        {
+            string label = names[index];
+            ArgumentException.ThrowIfNullOrWhiteSpace(label, nameof(names));
+            if (!_indices.TryAdd(label, index)) throw new ArgumentException($"Duplicate discriminator '{label}'.", nameof(names));
+        }
     }
 
-    /// <inheritdoc/>
-    protected override Unio<T0, T1> ReadCase(string name, JsonElement value)
-    {
-        if (string.Equals(name, _first, StringComparison.Ordinal)) return new Unio<T0, T1>(value.Deserialize(Metadata<T0>())!);
-        if (string.Equals(name, _second, StringComparison.Ordinal)) return new Unio<T0, T1>(value.Deserialize(Metadata<T1>())!);
-        throw new JsonException("Unknown discriminator.");
-    }
-
-    /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, Unio<T0, T1> value, JsonSerializerOptions options)
-    {
-        if (value.IsT0) WriteCase(writer, _first, value.AsT0);
-        else WriteCase(writer, _second, value.AsT1);
-    }
+    internal int IndexOf(string name) => _indices.GetValueOrDefault(name, -1);
+    internal string this[int index] => _names[index];
 }

@@ -35,7 +35,7 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 | [Unio](https://www.nuget.org/packages/Unio) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
 | [Unio.SourceGenerator](https://www.nuget.org/packages/Unio.SourceGenerator) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
 | [Unio.SystemTextJson](src/Unio.SystemTextJson/readme.md) | Explicit case names and AOT-compatible JSON contracts | `dotnet add package Unio.SystemTextJson` |
-| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Optional Roslyn diagnostics and IDE fix | `dotnet add package Unio.Analyzers` |
+| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Eight optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
 | [Unio.Types](https://www.nuget.org/packages/Unio.Types) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
 | [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Minimal API results and OpenAPI metadata for 2–20 cases | `dotnet add package Unio.AspNetCore` |
 | [Unio.Extensions](https://www.nuget.org/packages/Unio.Extensions) | Functional helpers and task extensions | `dotnet add package Unio.Extensions` |
@@ -207,7 +207,7 @@ Unio 3.0 marks generic unions and C# 15-generated named unions as C# union types
 
 ### System.Text.Json (.NET 11)
 
-For stable case names across .NET 8–11, use the optional [Unio.SystemTextJson package](src/Unio.SystemTextJson/readme.md). It supports generic pairs and generated named unions with 2–20 cases. A discriminator such as `{"type":"large","value":7}` distinguishes two numeric cases even when both accept the same JSON number.
+For stable case names across .NET 8–11, use the optional [Unio.SystemTextJson package](src/Unio.SystemTextJson/readme.md). It supports generic and generated named unions with 2–20 cases. A discriminator such as `{"type":"large","value":7}` distinguishes two numeric cases even when both accept the same JSON number.
 
 The built-in union contract writes the stored value without a wrapper or discriminator. Reading selects a case by JSON token kind. A token kind with no matching case or multiple matching cases throws `JsonException`. Examples include a boolean for `Unio<int, string>` and a number for `Unio<int, long>`. For ambiguous payloads, configure a type classifier or a custom converter. [System.Text.Json union contracts](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types)
 
@@ -442,7 +442,7 @@ dotnet test -c Release --coverlet --results-directory TestResults
 After updating the code generator, regenerate the checked-in union types:
 
 ```shell
-dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs
+dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs
 ```
 
 | Target | Default C# version | Used for |
@@ -470,8 +470,11 @@ dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --fi
 | `*UnioVsBuiltInUnionBenchmarks*` | Construction, matching, extraction, and equality against C# 15 `union` |
 | `*UnioPatternMatchingBenchmarks*` | Native `switch` and delegate-based `Match` at different arities and case positions |
 | `*PipelineBenchmarks*` | HTTP, async completion and suspension, large structs, formatting and randomized cases |
+| `*WideUnionBenchmarks*` | Construction of 2-, 8- and 20-case unions, mapping, picking, equality, hashing and typed reads |
 | `*GeneratorBenchmarks*` | First generation and unrelated edits with 10, 100 and 1,000 declarations |
 | `*ColdStartBenchmarks*` | First type miss including JIT and static initialization in a fresh process |
+
+See [measurements and JIT analysis](docs/benchmarks/README.md) for all four new suites. Run `./eng/Measure-Jit.ps1` after building the benchmarks in Release for .NET 11.
 
 Use `--verify-allocations` in place of the benchmark filter for the CI allocation check. The Native AOT job reports binary sizes and median process times including smoke checks and shutdown.
 

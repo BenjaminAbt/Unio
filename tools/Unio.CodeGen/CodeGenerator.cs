@@ -73,26 +73,6 @@ internal static class CodeGenerator
 
         sb.AppendLine();
 
-        // Constructor
-        StringBuilder ctorParams = new();
-        ctorParams.Append("byte index");
-        for (int i = 0; i < arity; i++)
-        {
-            ctorParams.Append($", T{i}? value{i} = default");
-        }
-
-        sb.AppendLine($"    private Unio({ctorParams})");
-        sb.AppendLine("    {");
-        sb.AppendLine("        _index = index;");
-        for (int i = 0; i < arity; i++)
-        {
-            sb.AppendLine($"        _value{i} = value{i};");
-        }
-
-        sb.AppendLine("    }");
-
-        sb.AppendLine();
-
         // Public typed constructors on every target framework. On .NET 11 they are the union creation members
         // of the C# 15 union type; everywhere they also work for case types without implicit conversion (interfaces).
         for (int i = 0; i < arity; i++)
@@ -101,7 +81,9 @@ internal static class CodeGenerator
             sb.AppendLine("    /// <param name=\"value\">The value to store.</param>");
             sb.AppendLine($"    /// <remarks>Equivalent to the implicit conversion from <typeparamref name=\"T{i}\"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>");
             sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            sb.AppendLine($"    public Unio(T{i} value) : this({i}, value{i}: value) {{ }}");
+            // Zero the destination once. Passing a default argument for every other slot
+            // makes the JIT materialize an entire argument list at high arities.
+            sb.AppendLine($"    public Unio(T{i} value) {{ this = default; _index = {i}; _value{i} = value; }}");
             sb.AppendLine();
         }
 
@@ -134,7 +116,7 @@ internal static class CodeGenerator
             sb.AppendLine($"    public T{i} AsT{i}");
             sb.AppendLine("    {");
             sb.AppendLine("        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            sb.AppendLine($"        get => _index == {i} ? _value{i}! : throw new InvalidOperationException($\"Cannot access T{i} when the union holds T{{_index}}.\");");
+            sb.AppendLine($"        get => _index == {i} ? _value{i}! : throw UnionErrors.InactiveSlot({i}, _index);");
             sb.AppendLine("    }");
             sb.AppendLine();
         }
@@ -437,7 +419,7 @@ internal static class CodeGenerator
         {
             sb.AppendLine($"    /// <summary>Creates a union holding a value of type <typeparamref name=\"T{i}\"/>.</summary>");
             sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            sb.AppendLine($"    public static implicit operator {structName}(T{i} value) => new({i}, value{i}: value);");
+            sb.AppendLine($"    public static implicit operator {structName}(T{i} value) => new(value);");
             sb.AppendLine();
         }
 
@@ -447,22 +429,18 @@ internal static class CodeGenerator
             string[] mapTypeParamsList = Enumerable.Range(0, arity).Select(j => j == i ? "TNew" : string.Create(CultureInfo.InvariantCulture, $"T{j}")).ToArray();
             string mapReturnType = $"Unio<{string.Join(", ", mapTypeParamsList)}>";
             sb.AppendLine($"    /// <summary>Transforms the value at index {i} using the specified mapping function, returning a new union.</summary>");
-            sb.AppendLine($"    public {mapReturnType} MapT{i}<TNew>(Func<T{i}, TNew> map) =>");
-            sb.AppendLine("        _index switch");
+            sb.AppendLine($"    public {mapReturnType} MapT{i}<TNew>(Func<T{i}, TNew> map)");
+            sb.AppendLine("    {");
+            sb.AppendLine("        switch (_index)");
             sb.AppendLine("        {");
             for (int j = 0; j < arity; j++)
             {
-                if (j == i)
-                {
-                    sb.AppendLine($"            {j} => ({mapReturnType})map(_value{j}!),");
-                }
-                else
-                {
-                    sb.AppendLine($"            {j} => ({mapReturnType})_value{j}!,");
-                }
+                string payload = j == i ? $"map(_value{j}!)" : $"_value{j}!";
+                sb.AppendLine($"            case {j}: return new({payload});");
             }
-            sb.AppendLine("            _ => throw new InvalidOperationException(\"Invalid union state.\")");
-            sb.AppendLine("        };");
+            sb.AppendLine("            default: throw new InvalidOperationException(\"Invalid union state.\");");
+            sb.AppendLine("        }");
+            sb.AppendLine("    }");
             sb.AppendLine();
         }
 

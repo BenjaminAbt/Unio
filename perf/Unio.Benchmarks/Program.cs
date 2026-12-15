@@ -9,4 +9,10 @@ if (args.Contains("--verify-allocations", StringComparer.Ordinal))
     return;
 }
 
+if (args.Contains("--verify-jit", StringComparer.Ordinal))
+{
+    new Unio.Benchmarks.WideUnionBenchmarks().Verify();
+    return;
+}
+
 BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);

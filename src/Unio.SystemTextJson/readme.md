@@ -2,7 +2,9 @@
 
 Use stable case names when token kinds overlap or when the wire contract must work on .NET 8–11. The package uses explicit JSON metadata and has no reflection fallback.
 
-## Generic two-case union
+## Generic unions with 2–20 cases
+
+Supply one unique, nonblank discriminator per slot in declaration order. Names are case-sensitive. Repeated payload types are supported because the converter selects the slot by name.
 
 ```csharp
 using System.Text.Json;
@@ -15,6 +17,11 @@ Unio<int, long> number = 7L;
 string json = JsonSerializer.Serialize(number, contract);
 // {"type":"large","value":7}
 Unio<int, long> copy = JsonSerializer.Deserialize(json, contract);
+
+var triple = new UnioJsonConverter<int, long, int>(
+    Payloads.Default, "count", "distance", "age").CreateTypeInfo();
+var age = JsonSerializer.Deserialize("""{"type":"age","value":7}""", triple);
+// age.Index == 2
 
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(long))]
