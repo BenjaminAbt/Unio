@@ -66,6 +66,7 @@ jobs:
               "Unio.Types",
               "Unio.Extensions",
               "Unio.AspNetCore",
+              "Unio.OpenTelemetry",
               "Unio.SourceGenerator",
               "Unio.Analyzers",
               "Unio.SystemTextJson",
