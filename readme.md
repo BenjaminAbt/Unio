@@ -30,15 +30,17 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 
 ## Install
 
+Start with `dotnet add package Unio`. Each package name below links to its usage guide. This table describes `main`. Features added since the [latest release](https://github.com/BenjaminAbt/Unio/releases/latest) may require a local build.
+
 | Package | Purpose | Command |
 | --- | --- | --- |
-| [Unio](https://www.nuget.org/packages/Unio) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
-| [Unio.SourceGenerator](https://www.nuget.org/packages/Unio.SourceGenerator) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
+| [Unio](src/Unio/readme.md) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
+| [Unio.SourceGenerator](src/Unio.SourceGenerator/readme.md) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
 | [Unio.SystemTextJson](src/Unio.SystemTextJson/readme.md) | Explicit case names and AOT-compatible JSON contracts | `dotnet add package Unio.SystemTextJson` |
 | [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Fourteen optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
-| [Unio.Types](https://www.nuget.org/packages/Unio.Types) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
-| [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Minimal API results and OpenAPI metadata for 2–20 cases | `dotnet add package Unio.AspNetCore` |
-| [Unio.Extensions](https://www.nuget.org/packages/Unio.Extensions) | Functional helpers and task extensions | `dotnet add package Unio.Extensions` |
+| [Unio.Types](src/Unio.Types/readme.md) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
+| [Unio.AspNetCore](src/Unio.AspNetCore/readme.md) | Shared HTTP policies for Minimal APIs, MVC, filters and exception handling | `dotnet add package Unio.AspNetCore` |
+| [Unio.Extensions](src/Unio.Extensions/readme.md) | Cancellable pipelines, async streams and typed operators for 2–20 cases | `dotnet add package Unio.Extensions` |
 | [Unio.Validation](src/Unio.Validation/readme.md) | Collect independent validation errors | `dotnet add package Unio.Validation` |
 | [Unio.Testing](src/Unio.Testing/readme.md) | Assert typed slots and payloads | `dotnet add package Unio.Testing` |
 | [Unio.EntityFrameworkCore](src/Unio.EntityFrameworkCore/readme.md) | Persist JSON contracts with change tracking | `dotnet add package Unio.EntityFrameworkCore` |
@@ -49,6 +51,14 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 Runtime packages target .NET 8, 9, 10, and 11. .NET 8 and 9 are compatibility targets for existing apps. The source generator runs at build time and requires Roslyn 5.0 or later (.NET 10 SDK or later), including when the app targets .NET 8 or 9. Native C# union patterns require both .NET 11 and C# 15.
 
 ## Usage
+
+| When you need to… | Start with |
+| --- | --- |
+| Distinguish two slots of the same type, including nulls | [Explicit slot selection](src/Unio/readme.md#explicit-slot-selection) |
+| Stop at the first error or collect every failure | [Sequence and Traverse](src/Unio.Extensions/readme.md#fallible-steps-and-collections) or [ValidateAll and Collect](src/Unio.Validation/readme.md) |
+| Preserve the selected case across storage and HTTP | [JSON discriminators](src/Unio.SystemTextJson/readme.md), [EF Core conversion](src/Unio.EntityFrameworkCore/readme.md) and [OpenAPI schemas](src/Unio.OpenApi/readme.md) |
+| Map the same errors in controllers and endpoints | [Shared HTTP policy](src/Unio.AspNetCore/readme.md#shared-http-policy) |
+| Track outcomes without exposing payloads | [Pipeline tracing and metrics](src/Unio.OpenTelemetry/readme.md) |
 
 ### Generic unions
 
@@ -413,7 +423,7 @@ Unio<string, None> FindName(int id) =>
 
 ## Native AOT and trimming
 
-Runtime packages enable AOT and trimming analyzers. `Unio`, `Unio.Types`, and `Unio.Extensions` also verify reference AOT metadata on .NET 10 and later. `Unio.AspNetCore` keeps code analysis enabled and uses native execution tests for its framework references.
+`Unio`, `Unio.Types`, and `Unio.Extensions` also verify reference AOT metadata on .NET 10 and later. `Unio.AspNetCore` keeps code analysis enabled and uses native execution tests for its framework references.
 
 For Minimal API response bodies, pass a source-generated context to `ToHttpResult(ApiJsonContext.Default)` or register it with `ConfigureHttpJsonOptions`. Register the **response body types**, including concrete derived types. [ASP.NET Core JSON configuration](src/Unio.AspNetCore/readme.md)
 
@@ -448,6 +458,8 @@ dotnet test -c Release --coverlet --results-directory TestResults
 ./eng/Assert-CodeCoverage.ps1 -ResultsDirectory TestResults -Threshold 100
 ```
 
+The [quality guide](docs/quality.md) covers API compatibility, isolated NuGet consumers, mutation tests and ARM64 regression checks. See [wide pipelines](docs/wide-pipelines.md) for the generated operators.
+
 After updating the code generator, regenerate the checked-in union types:
 
 ```shell
@@ -460,7 +472,7 @@ dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio
 | `net9.0` | 13 | Runtime packages and tests |
 | `net10.0` | 14 | Runtime packages and tests |
 | `net11.0` | 15 | Runtime packages, tests, and C# 15 benchmarks |
-| `netstandard2.0` | Repository compiler setting | Build-time source generator |
+| `netstandard2.0` | Repository compiler setting | Source generator, analyzers and IDE fixes |
 
 ## Release
 
@@ -481,9 +493,12 @@ dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --fi
 | `*PipelineBenchmarks*` | HTTP, async completion and suspension, large structs, formatting and randomized cases |
 | `*WideUnionBenchmarks*` | Construction of 2-, 8- and 20-case unions, mapping, picking, equality, hashing and typed reads |
 | `*GeneratorBenchmarks*` | First generation and unrelated edits with 10, 100 and 1,000 declarations |
+| `*ConstructionBenchmarks*`, `*SlotFactoryBenchmarks*` | Implicit conversions, constructors and explicit slot selection |
+| `*JsonReadBenchmarks*` | JSON document and UTF-8 reader allocations |
+| `*AnalyzerBenchmarks*` | Flow analysis for 1, 100 and 1,000 guarded reads |
 | `*ColdStartBenchmarks*` | First type miss including JIT and static initialization in a fresh process |
 
-See [measurements and JIT analysis](docs/benchmarks/README.md) for all four new suites. Run `./eng/Measure-Jit.ps1` after building the benchmarks in Release for .NET 11.
+See [measurements and JIT analysis](docs/benchmarks/readme.md) for reproduction commands and hardware details. Run `./eng/Measure-Jit.ps1` after building the benchmarks in Release for .NET 11.
 
 Use `--verify-allocations` in place of the benchmark filter for the CI allocation check. The Native AOT job reports binary sizes and median process times including smoke checks and shutdown.
 

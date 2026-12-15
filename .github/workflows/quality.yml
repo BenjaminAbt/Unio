@@ -2,8 +2,20 @@ name: Library quality
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      # Roslyn consumes these files during compilation.
+      - 'src/**/AnalyzerReleases.*.md'
   push:
     branches: [main, review/unio-combined]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      # Roslyn consumes these files during compilation.
+      - 'src/**/AnalyzerReleases.*.md'
   workflow_dispatch:
 
 permissions:
@@ -28,14 +40,14 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
           global-json-file: global.json
-      - run: dotnet tool install --global Microsoft.DotNet.ApiCompat.Tool --version 11.0.100
+      - run: dotnet tool install --global Microsoft.DotNet.ApiCompat.Tool --version 11.0.101
       - name: Compare published APIs and execute local packages
         shell: pwsh
         run: ./eng/Test-Packages.ps1
@@ -51,7 +63,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
       - name: Mutate all handwritten sources in the selected package
@@ -65,7 +77,7 @@ jobs:
           dotnet stryker --project "Unio.$project.csproj" --test-runner mtp --target-framework net11.0 `
             --reporter json --reporter ClearText --output "$env:GITHUB_WORKSPACE/artifacts/mutations" `
             --threshold-high 100 --threshold-low 90 --break-at 90
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         if: always() && hashFiles('artifacts/mutations/reports/**') != ''
         with:
           name: mutation-report-${{ matrix.project }}
@@ -84,7 +96,10 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.ref == 'refs/heads/review/unio-combined' && 'main' || github.event.pull_request.base.sha || github.event.before || github.sha }}
           path: baseline
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: baseline/global.json
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: candidate/global.json
       - run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
@@ -99,7 +114,7 @@ jobs:
       - name: Compare medians and native sizes
         shell: pwsh
         run: ./candidate/eng/Compare-Performance.ps1 -Baseline history/baseline -Candidate history/candidate | Out-File -Append $env:GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: arm64-${{ github.sha }}

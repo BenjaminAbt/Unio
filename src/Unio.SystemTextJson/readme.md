@@ -43,4 +43,22 @@ Use `new Number.Converter(Payloads.Default).CreateTypeInfo()` with the same seri
 
 The generated converter uses declared payload contracts. Configure any polymorphism on those contracts. Changing a discriminator changes the wire format. The converters are opt-in and leave native .NET 11 union serialization unchanged.
 
-Generic and generated converters validate the envelope using reader snapshots. Both field orders work with UTF-8 input. Existing element-based custom converters retain their ReadCase hook. Run the `*JsonReadBenchmarks*` filter to compare allocation costs.
+Generic and generated converters validate the envelope using reader snapshots. Both field orders work with UTF-8 input. Existing element-based custom converters retain their `ReadCase` hook. Run the `*JsonReadBenchmarks*` filter to compare allocation costs.
+
+## Read a UTF-8 envelope with the value first
+
+The converter can encounter `value` before `type`. It selects the second slot by label even though both slots accept the number 7.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Unio.SystemTextJson;
+
+var contract = new UnioJsonConverter<int, int>(
+    Payloads.Default, "low", "high").CreateTypeInfo();
+var copy = JsonSerializer.Deserialize("""{"value":7,"type":"high"}"""u8, contract);
+Console.WriteLine(copy.Index); // 1
+
+[JsonSerializable(typeof(int))]
+internal partial class Payloads : JsonSerializerContext { }
+```

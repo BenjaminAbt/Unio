@@ -2,7 +2,7 @@
 
 [Construction paths and ValueTask completion measurements](Construction-and-ValueTask.md)
 
-The [main benchmark guide](../../README.md#benchmarks) also covers comparisons with built-in C# unions.
+The [main benchmark guide](../../readme.md#benchmarks) also covers comparisons with built-in C# unions.
 
 ## Reproduction
 
@@ -13,11 +13,21 @@ dotnet build perf/Unio.Benchmarks -c Release -f net11.0
 $bench = 'perf/Unio.Benchmarks/bin/Release/net11.0/Unio.Benchmarks.dll'
 dotnet $bench --filter '*PipelineBenchmarks*' '*GeneratorBenchmarks*' '*ColdStartBenchmarks*' '*WideUnionBenchmarks*'
 dotnet $bench --filter '*WideUnionBenchmarks.Create20*' --launchCount 3 --iterationCount 12 --warmupCount 5
+dotnet $bench --filter '*ConstructionBenchmarks*' '*SlotFactoryBenchmarks*'
+dotnet $bench --filter '*JsonReadBenchmarks*' '*AnalyzerBenchmarks*'
 dotnet $bench --verify-allocations
 ./eng/Measure-Jit.ps1
 ```
 
 Local measurements used BenchmarkDotNet 0.16.0-preview.2 on Windows 10 x64, AMD Ryzen 9 9950X, SDK 11.0.100 and .NET 11.0.0 RyuJIT. ShortRun used one process with three warmups and three measurement iterations. The cold start job used eight fresh processes. Error is half the 99.9% confidence interval. A dash in the allocation column means no managed allocation was detected. Recheck on the target hardware before making latency decisions.
+
+## Choosing a comparison
+
+- Run construction and slot factory benchmarks together to compare implicit conversions, typed constructors and slot factories at 2, 8 and 20 cases.
+- Compare `Document` and `Reader` in the JSON suite using both elapsed time and allocated bytes.
+- Use the analyzer suite to measure how analysis scales from 1 to 1,000 guarded reads.
+
+For ARM64 results, open the **Library quality** workflow artifacts. Compare the base and candidate from the same run. The [quality guide](../quality.md) explains the timing and NativeAOT size thresholds.
 
 ## Wide unions
 

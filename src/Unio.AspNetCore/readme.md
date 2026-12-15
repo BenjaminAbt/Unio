@@ -61,6 +61,7 @@ app.MapGet("/users/{id}", (int id, IUserService svc) =>
 | `Created`      | 201         |
 | `Accepted`     | 202         |
 | `NoContent`    | 204         |
+| `Exception` | 500 with no body |
 | *(other)*      | 200 OK      |
 
 ## Extended mapping and OpenAPI
@@ -99,6 +100,27 @@ Set `UseProblemDetails = false` for empty marker errors and raw validation or mi
 
 ## Shared HTTP policy
 
-Register `services.AddUnio(o => o.Map<DomainError>(422))`. The nearest configured base class of the declared case supplies the fallback policy. Exact rules take precedence. Exception values use the runtime exception type and its nearest configured base class, just like the exception handler. Unmapped exceptions and mappings below 400 fall back to an empty 500 or ProblemDetails. Custom error handlers control their own bodies. Declared exception slots include configured derived exception responses in endpoint metadata. The original conventions return an empty 500 for exceptions. In MVC, return `value.ToMappedHttpResult(options).AsActionResult()`. For a generated class use `route.MapUnioResults<Lookup>((value, policy) => value.ToMappedHttpResult(policy)).ProducesNamedUnio<Lookup>(options)`. The metadata helper also supports generated structs.
+Register `services.AddUnio(o => o.Map<DomainError>(422))`. The nearest configured base class of the declared case supplies the fallback policy. Exact rules take precedence. Exception values use the runtime exception type and its nearest configured base class, just like the exception handler. Unmapped exceptions and mappings below 400 fall back to an empty 500 or ProblemDetails. Custom error handlers control their own bodies. Declared exception slots include configured derived exception responses in endpoint metadata. The original conventions return an empty 500 for exceptions.
 
-For exceptions, register explicit mappings for the exception types, `services.AddExceptionHandler<UnioExceptionHandler>()` and `services.AddProblemDetails()`, then enable `app.UseExceptionHandler()`. Only configured error responses are handled. Cancellation propagates and default ProblemDetails omit exception text.
+### MVC and endpoint filters
+
+In MVC, return `value.ToMappedHttpResult(options).AsActionResult()`. For a generated class use `route.MapUnioResults<Lookup>((value, policy) => value.ToMappedHttpResult(policy)).ProducesNamedUnio<Lookup>(options)`. The metadata helper also supports generated structs.
+
+### Exceptions thrown by an endpoint
+
+Register the handler before building the app. Place the middleware before the endpoints it should protect.
+
+```csharp
+using Unio.AspNetCore.MinimalApi;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddUnio(options => options.Map<KeyNotFoundException>(404));
+builder.Services.AddExceptionHandler<UnioExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+var app = builder.Build();
+app.UseExceptionHandler();
+app.Run();
+```
+
+The handler accepts only exceptions with a configured status of 400 or higher. It leaves cancellation and unmapped exceptions to the remaining middleware. Default ProblemDetails omit exception text.

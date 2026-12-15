@@ -1,6 +1,6 @@
 # Unio.Extensions
 
-Functional and fluent extensions for `Unio<T0, T1>` with allocation-conscious APIs and `Task` or `ValueTask` composition.
+Compose two-case results with `Task` or `ValueTask` and use typed synchronous operators for unions with up to 20 cases.
 
 Targets .NET 8, .NET 9, .NET 10 and .NET 11. Compatible with Native AOT and trimming; reference AOT metadata is verified on .NET 10 and newer.
 
@@ -102,3 +102,18 @@ var (numbers, errors) = inputs.Partition();
 Use `value.FlatMapT0Async(Validate, token).FlatMapT0Async(Save, token).TapT0Async(Notify, token)` with callbacks that take the payload and a cancellation token and return a ValueTask. Await the final result once. Recover and Ensure have synchronous and asynchronous variants. ZipAsync takes a lazy right-side factory.
 
 SequenceAsync and TraverseAsync stop at the first failure. PartitionAsync retains both groups. SequenceSpan and CopyT0To work with ReadOnlySpan inputs. Try and TryAsync take an explicit exception type and mapper. Cancellation always propagates.
+
+## Compose three to twenty cases
+
+`MatchOr` calls the active handler or the fallback if that handler is absent. `MapAll` takes one transformation per slot. `FlatMapTn` can change the selected payload type while preserving the other case types.
+
+```csharp
+using Unio;
+using Unio.Extensions;
+
+var lookup = Unio<int, string, bool>.FromT1("pending");
+string label = lookup.MatchOr(
+    static () => "unavailable",
+    whenT0: static id => $"Item {id}",
+    whenT1: static state => state); // "pending"
+```

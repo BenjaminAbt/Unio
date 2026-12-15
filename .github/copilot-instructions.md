@@ -314,7 +314,7 @@ Test coverage areas per arity:
 ## Build & Development
 
 ### Prerequisites
-- .NET 11 SDK (11.0.100) selected by `global.json`, with .NET 8, .NET 9 and .NET 10 runtimes for multi-target tests
+- .NET 11 SDK (11.0.101) selected by `global.json`, with .NET 8, .NET 9 and .NET 10 runtimes for multi-target tests
 - Just command runner (optional, for convenience commands)
 
 ### Common Commands

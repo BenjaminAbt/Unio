@@ -3,12 +3,12 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Label="Dependencies">
-    <!-- Keep the shipped generator loadable by Roslyn 5.0 (.NET 10 SDK).
-         Tests use the compiler shipped with .NET 11, including its netstandard2.0 assets on net8.0 and net9.0. -->
+    <!-- Keep the shipped generator, analyzers and fixes loadable by Roslyn 5.0 (.NET 10 SDK).
+         Tests and benchmarks use the latest stable Roslyn packages. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" Condition="'$(MSBuildProjectName)' == 'Unio.SourceGenerator' Or '$(MSBuildProjectName)' == 'Unio.Analyzers'" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(MSBuildProjectName)' != 'Unio.SourceGenerator' And '$(MSBuildProjectName)' != 'Unio.Analyzers'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" Condition="'$(MSBuildProjectName)' != 'Unio.SourceGenerator' And '$(MSBuildProjectName)' != 'Unio.Analyzers'" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" Condition="'$(MSBuildProjectName)' == 'Unio.CodeFixes'" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" Condition="'$(MSBuildProjectName)' != 'Unio.CodeFixes'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.13.0" Condition="'$(MSBuildProjectName)' != 'Unio.CodeFixes'" />
   </ItemGroup>
   <ItemGroup Label="DevOps">
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94">
@@ -16,9 +16,15 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageVersion>
   </ItemGroup>
+  <PropertyGroup Label="EntityFrameworkCore">
+    <EFCoreVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.34</EFCoreVersion>
+    <EFCoreVersion Condition="'$(TargetFramework)' == 'net9.0'">9.0.23</EFCoreVersion>
+    <EFCoreVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.16</EFCoreVersion>
+    <EFCoreVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.1</EFCoreVersion>
+  </PropertyGroup>
   <ItemGroup Label="EntityFrameworkCore">
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="8.0.34" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.34" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EFCoreVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(EFCoreVersion)" />
   </ItemGroup>
   <ItemGroup Label="Benchmarks">
     <!-- The stable release does not recognize the .NET 11 runtime. -->
@@ -30,13 +36,15 @@
     <PackageVersion Include="MemoryPack" Version="1.22.0" />
   </ItemGroup>
   <ItemGroup Label="Tests">
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
-    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.2" />
+    <!-- System.Text.Json 11 requires .NET 10 or later for supported .NET builds. -->
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" Condition="'$(TargetFramework)' == 'net10.0' Or '$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
   </ItemGroup>
   <ItemGroup Label="Analyzers">
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.341">
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.357">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageVersion>
