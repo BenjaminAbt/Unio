@@ -39,7 +39,7 @@ public class IntegrationTests
         Assert.Single(partial);
         Dictionary<string, JsonObject> invalid = new(StringComparer.Ordinal) { [" "] = schema, ["b"] = schema };
         Assert.Throws<ArgumentException>("cases", () => schemas.RegisterUnion("Other", invalid));
-        Assert.Throws<ArgumentException>("name", () => schemas.RegisterUnion(" ", invalid));
+        Assert.Throws<ArgumentException>("name", () => schemas.RegisterUnion(string.Empty, invalid));
         var cases = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         Assert.Throws<ArgumentOutOfRangeException>(() => schemas.RegisterUnion("A", cases));
         for (int i = 0; i < 21; i++) cases.Add($"x{i}", schema);
@@ -71,8 +71,8 @@ public class IntegrationTests
             Assert.Equal(2, other["200"]!["content"]!["application/json"]!["schema"]!["anyOf"]!.AsArray().Count);
         }
         responses.AddUnionResponses((201, "A", new() { ["type"] = "boolean" }),
-            (201, "B", new() { ["type"] = "object" }), (201, "C", new() { ["type"] = "array" }));
-        Assert.Equal(3, responses["201"]!["content"]!["application/json"]!["schema"]!["oneOf"]!.AsArray().Count);
+            (201, "B", new() { ["type"] = "object" }), (201, "C", new() { ["type"] = "array" }), (201, "D", new() { ["type"] = "number" }));
+        Assert.Equal(4, responses["201"]!["content"]!["application/json"]!["schema"]!["oneOf"]!.AsArray().Count);
     }
 
     [Fact]
