@@ -30,6 +30,15 @@ public class IntegrationTests
     }
 
     [Fact]
+    public void MissingConfigurationReportsTheInvalidArgument()
+    {
+        Assert.Throws<ArgumentNullException>("property", static () => UnionProperties.HasUnionJson<int>(null!, null!));
+        var model = new ModelBuilder(new Microsoft.EntityFrameworkCore.Metadata.Conventions.ConventionSet());
+        var property = model.Entity<Entry>().Property(static row => row.Payload);
+        Assert.Throws<ArgumentNullException>("contract", () => property.HasUnionJson(null!));
+    }
+
+    [Fact]
     public void RepeatedCasesRoundTripAndMutationsAreTracked()
     {
         using Store store = new();
