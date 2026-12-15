@@ -96,3 +96,9 @@ app.MapGet("/users/{id:int}", (int id) =>
 Pass the same options instance to the endpoint and metadata builder. For the original conventions, omit options on `ProducesUnio`. A parameterless `ToMappedHttpResult()` uses the built-in extended rules. Pass `new UnioHttpOptions()` to describe those rules. The optional JSON context covers the unwrapped response types. Custom handlers supply their own serialization and must match the declared status and body type.
 
 Set `UseProblemDetails = false` for empty marker errors and raw validation or missing-key payloads. Treat the plain `ValidationError.Message` as client-visible text. Configure options during startup before processing requests.
+
+## Shared HTTP policy
+
+Register `services.AddUnio(o => o.Map<DomainError>(422))`. The nearest configured base class of the declared case supplies the fallback policy. Exact rules take precedence. In MVC, return `value.ToMappedHttpResult(options).AsActionResult()`. For a generated class use `route.MapUnioResults<Lookup>((value, policy) => value.ToMappedHttpResult(policy)).ProducesNamedUnio<Lookup>(options)`. The metadata helper also supports generated structs.
+
+For exceptions, register explicit mappings for the exception types, `services.AddExceptionHandler<UnioExceptionHandler>()` and `services.AddProblemDetails()`, then enable `app.UseExceptionHandler()`. Only configured error responses are handled. Cancellation propagates and default ProblemDetails omit exception text.
