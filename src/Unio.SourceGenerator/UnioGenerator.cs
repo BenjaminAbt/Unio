@@ -162,7 +162,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
     private static string Forward(INamedTypeSymbol storage)
     {
         StringBuilder code = new();
-        foreach (ISymbol member in storage.GetMembers().Where(static candidate => candidate.DeclaredAccessibility == Accessibility.Public))
+        foreach (ISymbol member in storage.GetMembers().Where(static candidate => candidate.DeclaredAccessibility == Accessibility.Public && !candidate.IsStatic))
         {
             if (member is IPropertySymbol property)
             {

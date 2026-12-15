@@ -18,6 +18,7 @@ internal static class Program
     {
         Check(!RuntimeFeature.IsDynamicCodeSupported, "Run the published native executable.");
 
+        Check(Unio<int, int>.FromT1(42).AsT1 == 42, "Repeated slot factory");
         Unio<int, string> number = 42;
         Check(number.Match(static n => n + 1, static s => s.Length) == 43, "Match");
         Check(number.Match(8, static (state, n) => state + n, static (_, s) => s.Length) == 50, "Stateful Match");
