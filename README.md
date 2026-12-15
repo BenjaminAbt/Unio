@@ -35,7 +35,7 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 | [Unio](https://www.nuget.org/packages/Unio) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
 | [Unio.SourceGenerator](https://www.nuget.org/packages/Unio.SourceGenerator) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
 | [Unio.SystemTextJson](src/Unio.SystemTextJson/readme.md) | Explicit case names and AOT-compatible JSON contracts | `dotnet add package Unio.SystemTextJson` |
-| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Eight optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
+| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Fourteen optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
 | [Unio.Types](https://www.nuget.org/packages/Unio.Types) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
 | [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Minimal API results and OpenAPI metadata for 2–20 cases | `dotnet add package Unio.AspNetCore` |
 | [Unio.Extensions](https://www.nuget.org/packages/Unio.Extensions) | Functional helpers and task extensions | `dotnet add package Unio.Extensions` |

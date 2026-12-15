@@ -18,10 +18,10 @@ public sealed partial class UnioAnalyzer
 
     private static void InspectStatement(OperationAnalysisContext context)
     {
-        if (((IExpressionStatementOperation)context.Operation).Operation is not IInvocationOperation call) return;
-        if (IsUnion(call.Type))
-            context.ReportDiagnostic(Diagnostic.Create(s_rule109, call.Syntax.GetLocation()));
-        else if (call.TargetMethod.ContainingAssembly.Name is "Unio" or "Unio.Extensions" &&
+        var expression = ((IExpressionStatementOperation)context.Operation).Operation;
+        if (expression is IInvocationOperation or IAwaitOperation && IsUnion(expression.Type))
+            context.ReportDiagnostic(Diagnostic.Create(s_rule109, expression.Syntax.GetLocation()));
+        else if (expression is IInvocationOperation call && call.TargetMethod.ContainingAssembly.Name is "Unio" or "Unio.Extensions" &&
             call.TargetMethod.ReturnType.Name is "Task" or "ValueTask")
             context.ReportDiagnostic(Diagnostic.Create(s_rule110, call.Syntax.GetLocation()));
     }

@@ -18,7 +18,7 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor s_boxing = new(
         "UNIO102", "Value may box a value type", "Value may box a value type. Prefer typed access.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor s_nested = new(
-        "UNIO103", "Nested union", "Nested union. Consider FlatMapT0 or FlatMapT1 for fallible operations.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
+        "UNIO103", "Nested union", "Nested union. Consider the corresponding FlatMap operator for fallible operations.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor s_duplicate = new(
         "UNIO104", "Duplicate union case types make construction ambiguous", "Duplicate union case types make construction ambiguous", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor s_overlap = new(
@@ -106,15 +106,18 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
     {
         InvocationExpressionSyntax node = (InvocationExpressionSyntax)context.Node;
         if (context.SemanticModel.GetSymbolInfo(node, context.CancellationToken).Symbol is not IMethodSymbol method) return;
-        if (method.Name is "MapT0" or "MapT1" && IsUnion(method.ContainingType) &&
-            method.ContainingType.Arity == 2 && IsUnion(method.TypeArguments[0]) &&
+        if (method.Name.StartsWith("MapT", StringComparison.Ordinal) && IsUnion(method.ContainingType) &&
+            IsUnion(method.TypeArguments[0]) &&
             node.Parent is EqualsValueClauseSyntax && node.FirstAncestorOrSelf<VariableDeclarationSyntax>()?.Type.IsVar == true)
         {
-            int mapped = method.Name is "MapT0" ? 0 : 1;
             var result = (INamedTypeSymbol)method.TypeArguments[0];
-            if (result.Arity == 2 && SymbolEqualityComparer.Default.Equals(
-                result.TypeArguments[1 - mapped], method.ContainingType.TypeArguments[1 - mapped]))
-                context.ReportDiagnostic(Diagnostic.Create(s_nested, node.GetLocation()));
+            if (result.Arity != method.ContainingType.Arity) return;
+            for (int i = 0; i < result.Arity; i++)
+            {
+                if (method.Name != $"MapT{i}" && !SymbolEqualityComparer.Default.Equals(
+                    result.TypeArguments[i], method.ContainingType.TypeArguments[i])) return;
+            }
+            context.ReportDiagnostic(Diagnostic.Create(s_nested, node.GetLocation()));
         }
 
         if (method.Name is "Match" or "Switch" && IsUnion(method.ContainingType) &&
