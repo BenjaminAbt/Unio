@@ -9,6 +9,35 @@ namespace Unio.Analyzers.UnitTests;
 public partial class AnalyzerTests
 {
     [Fact]
+    public async Task DetectsDiscardedAwaitsAndCompatibleWideMaps()
+    {
+        const string input = """
+            using Unio;
+            using System.Threading.Tasks;
+            class C
+            {
+                static async Task M(Task<Unio<int,string>> load, Unio<int,string,bool> u)
+                {
+                    await load;
+                    await load.ConfigureAwait(false);
+                    _ = await load;
+                    await Task.CompletedTask;
+                    var first = u.MapT0(n => new Unio<long,string,bool>((long)n));
+                    var last = u.MapT2(b => new Unio<int,string,long>(1L));
+                    var incompatible = u.MapT2(b => new Unio<decimal,string,long>(1L));
+                }
+            }
+            """;
+        using AdhocWorkspace workspace = new();
+        var doc = workspace.AddProject("Usage", LanguageNames.CSharp).WithMetadataReferences(s_references)
+            .AddDocument("Example.cs", SourceText.From(input));
+        var diagnostics = await Analyze(doc, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(diagnostics, static d => d.Id is "AD0001");
+        Assert.Equal(2, diagnostics.Count(static d => d.Id is "UNIO109"));
+        Assert.Equal(2, diagnostics.Count(static d => d.Id is "UNIO103"));
+    }
+
+    [Fact]
     public async Task ReportsUsageWithConservativeExclusions()
     {
         const string input = """

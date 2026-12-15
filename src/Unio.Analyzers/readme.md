@@ -6,7 +6,7 @@ Optional Roslyn 5.0+ diagnostics for generic unions. Install as a development de
 | --- | --- |
 | UNIO101 | An `AsTn` access where the active slot is uncertain |
 | UNIO102 | Reading `Value` on a union with value-type slots |
-| UNIO103 | A nested generic union declaration or a compatible two-case `MapT0` or `MapT1` result inferred with `var` |
+| UNIO103 | A nested generic union declaration or a compatible `MapTn` result for any supported arity inferred with `var` |
 | UNIO104 | Repeated case types |
 | UNIO105 | Implicit reference or boxing conversions between case types |
 | UNIO106 | A single captured state value in simple `Match` or `Switch` callbacks |
@@ -23,7 +23,7 @@ UNIO101 and UNIO102 follow local variables and parameters through branches, earl
 | --- | --- |
 | UNIO101 | Expand a direct return into a `TryGetTn` check with the same exception on failure. |
 | UNIO102 | Replace an explicit cast of `Value` with typed access when the slot and target type are known. |
-| UNIO103 | Compose compatible nested results with `FlatMapT0` or `FlatMapT1` when Unio.Extensions is available. Review the intended result type. |
+| UNIO103 | Compose compatible nested results with the matching `FlatMapTn` when Unio.Extensions is available. Review the intended result type. |
 | UNIO106 | Pass captured state to static callbacks. Review whether the shared variable can change during execution. |
 | UNIO108 | Construct the first slot explicitly when the constructor is unambiguous. |
 
@@ -33,7 +33,7 @@ The compiler analyzer and IDE code fixes ship as separate assemblies in the same
 
 ## Usage and performance diagnostics
 
-- UNIO109 — Use the returned union or explicitly discard it.
+- UNIO109 — Use the returned union, including after `await`, or explicitly discard it.
 - UNIO110 — Await the returned operation or explicitly retain it.
 - UNIO111 — Passing this union as a reference type boxes it.
 - UNIO112 — Consider passing this wide union by readonly reference.
