@@ -82,13 +82,15 @@ public static partial class UnioResultExtensions
     {
         if (mapping.Options is null)
         {
+            if (value is Exception || typeof(Exception).IsAssignableFrom(typeof(T))) return Results.StatusCode(500);
             if (Marker<T>.Result is { } result) return result;
             // Keep runtime marker detection for object, interface and nullable slots.
             if (value is not null && value.GetType() != typeof(T) && GetMarker(value.GetType()) is { } boxed) return boxed;
             return Body(value, 200, mapping.Context);
         }
 
-        var rule = Resolve(typeof(T), mapping.Options);
+        // Exceptions follow the same most-specific policy as the exception handler.
+        var rule = Resolve(value is Exception exception ? exception.GetType() : typeof(T), mapping.Options);
         if (rule.Handler is not null) return rule.Handler(value);
         if (rule.Problem)
         {
@@ -123,10 +125,16 @@ public static partial class UnioResultExtensions
     {
         int status = 200;
         Type? body = type;
-        if (options is not null && options.TryRule(type, out var custom))
+        bool exception = typeof(Exception).IsAssignableFrom(type);
+        if (options is not null && options.TryRule(type, out var custom) && (!exception || custom.Status >= 400))
         {
             if (custom.Handler is not null) return new(custom.Status, custom.Body, Handler: custom.Handler);
             status = custom.Status;
+            body = null;
+        }
+        else if (exception)
+        {
+            status = 500;
             body = null;
         }
         else if (GetMarker(type) is IStatusCodeHttpResult marker)
@@ -169,11 +177,21 @@ public static partial class UnioResultExtensions
     {
         foreach (Type type in cases)
         {
-            Rule rule = Resolve(type, options);
-            if (rule.Problem) builder.ProducesProblem(rule.Status);
-            else builder.Produces(rule.Status, rule.Body);
+            Add(Resolve(type, options));
+            if (options is null) continue;
+            foreach (Type candidate in options.Rules.Keys)
+            {
+                if (candidate != type && typeof(Exception).IsAssignableFrom(candidate) && type.IsAssignableFrom(candidate))
+                    Add(Resolve(candidate, options));
+            }
         }
 
         return builder;
+
+        void Add(Rule rule)
+        {
+            if (rule.Problem) builder.ProducesProblem(rule.Status);
+            else builder.Produces(rule.Status, rule.Body);
+        }
     }
 }

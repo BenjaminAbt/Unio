@@ -41,6 +41,48 @@ public class HostingTests
     }
 
     [Fact]
+    public async Task BroadSlotsNeverExposeExceptionsAsSuccessBodies()
+    {
+        await using var app = WebApplication.CreateBuilder().Build();
+        UnioHttpOptions policy = new();
+        var error = new FileNotFoundException("secret");
+        Unio<int, IOException> broad = error;
+        Unio<int, object> boxed = error;
+        Assert.Equal(500, Assert.IsAssignableFrom<IStatusCodeHttpResult>(broad.ToHttpResult()).StatusCode);
+        Assert.Equal(500, Assert.IsAssignableFrom<IStatusCodeHttpResult>(new Unio<int, IOException?>((IOException?)null).ToHttpResult()).StatusCode);
+        Assert.Equal(500, Assert.IsAssignableFrom<IStatusCodeHttpResult>(boxed.ToMappedHttpResult(policy)).StatusCode);
+        policy.Map<IOException>(200);
+        Assert.Equal(500, Assert.IsAssignableFrom<IStatusCodeHttpResult>(broad.ToMappedHttpResult(policy)).StatusCode);
+        policy.Map<FileNotFoundException>(404);
+        policy.Map<ArgumentException>(422);
+        policy.Map<int>(201);
+        app.MapGet("/file", static () => Results.Ok()).ProducesUnio<int, IOException>(policy);
+        var endpoint = Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(static s => s.Endpoints));
+        var responses = endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>();
+        Assert.Contains(responses, static m => m.StatusCode == 404 && m.Type == typeof(ProblemDetails));
+        Assert.Contains(responses, static m => m.StatusCode == 500);
+        Assert.DoesNotContain(responses, static m => m.StatusCode == 422);
+
+        foreach (bool useHandler in new[] { false, true })
+        {
+            DefaultHttpContext http = new() { RequestServices = app.Services };
+            using MemoryStream stream = new();
+            http.Response.Body = stream;
+            if (useHandler)
+                Assert.True(await new UnioExceptionHandler(policy).TryHandleAsync(http, error, TestContext.Current.CancellationToken));
+            else
+                await broad.ToMappedHttpResult(policy).ExecuteAsync(http);
+            Assert.Equal(404, http.Response.StatusCode);
+            var body = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+            Assert.Contains("404", body, StringComparison.Ordinal);
+            Assert.DoesNotContain("secret", body, StringComparison.Ordinal);
+            Assert.DoesNotContain("stackTrace", body, StringComparison.Ordinal);
+        }
+        policy.Map<IOException>(400);
+        Assert.Equal(404, Assert.IsAssignableFrom<IStatusCodeHttpResult>(broad.ToMappedHttpResult(policy)).StatusCode);
+    }
+
+    [Fact]
     public async Task OnlyConfiguredExceptionsAreHandled()
     {
         await using var app = WebApplication.CreateBuilder().Build();
