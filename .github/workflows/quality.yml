@@ -1,0 +1,92 @@
+name: Library quality
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+          global-json-file: global.json
+      - run: dotnet tool install --global Microsoft.DotNet.ApiCompat.Tool --version 11.0.100
+      - name: Compare published APIs and execute local packages
+        shell: pwsh
+        run: ./eng/Test-Packages.ps1
+
+  mutations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6.0.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool install --global dotnet-stryker --version 5.2.0
+      - name: Mutate two-case pipeline behavior
+        working-directory: tests/Unio.Extensions.UnitTests
+        run: >-
+          dotnet stryker --project Unio.Extensions.csproj --test-runner mtp --target-framework net11.0
+          --mutate "**/UnioPipelineExtensions.cs" --reporter json --reporter ClearText
+          --output "${{ github.workspace }}/artifacts/mutations" --threshold-high 100 --threshold-low 90 --break-at 90
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: mutation-report
+          path: artifacts/mutations/reports/
+
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          path: candidate
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+          path: baseline
+      - uses: actions/setup-dotnet@v6.0.0
+        with:
+          global-json-file: candidate/global.json
+      - run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Measure baseline
+        working-directory: baseline
+        shell: pwsh
+        run: ../candidate/eng/Measure-Arm64.ps1 -Output ../history/baseline
+      - name: Measure change
+        working-directory: candidate
+        shell: pwsh
+        run: ./eng/Measure-Arm64.ps1 -Output ../history/candidate
+      - name: Compare medians and native sizes
+        shell: pwsh
+        run: ./candidate/eng/Compare-Performance.ps1 -Baseline history/baseline -Candidate history/candidate | Out-File -Append $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: arm64-${{ github.sha }}
+          path: history/
+          retention-days: 90

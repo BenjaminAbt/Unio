@@ -1,0 +1,32 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http;
+using Unio;
+using Unio.AspNetCore.MinimalApi;
+using Unio.Extensions;
+using Unio.SystemTextJson;
+using Unio.Types;
+
+var contract = new UnioJsonConverter<int, long, int>(Payloads.Default, "a", "b", "c").CreateTypeInfo();
+if (JsonSerializer.Deserialize("""{"type":"c","value":7}""", contract).Index != 2)
+    throw new InvalidOperationException("Generic discriminator lost.");
+
+var info = new Count.Converter(Payloads.Default).CreateTypeInfo();
+var json = JsonSerializer.Serialize(new Count(7L), info);
+var count = JsonSerializer.Deserialize(json, info);
+if (!count.IsT1 || count.AsT1 != 7) throw new InvalidOperationException("Named converter failed.");
+
+Unio<int, NotFound> miss = new NotFound();
+var observed = await miss.TapT0ValueAsync(static _ => ValueTask.CompletedTask);
+if (((IStatusCodeHttpResult)observed.ToHttpResult()).StatusCode != 404)
+    throw new InvalidOperationException("Unexpected HTTP mapping.");
+Console.WriteLine($"{Environment.Version} {json}");
+
+[GenerateUnio(typeof(int), typeof(long))]
+[UnioCase(typeof(int), "i")]
+[UnioCase(typeof(long), "l")]
+internal readonly partial struct Count;
+
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(long))]
+internal partial class Payloads : JsonSerializerContext;
