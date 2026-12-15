@@ -17,11 +17,11 @@ public sealed class UnioJsonConverter<T0, T1> : UnioJsonConverter<Unio<T0, T1>>
         => _names = new CaseNames([first, second]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1>(value.Deserialize(Metadata<T1>())!),
+            0 => new Unio<T0, T1>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -46,12 +46,12 @@ public sealed class UnioJsonConverter<T0, T1, T2> : UnioJsonConverter<Unio<T0, T
         => _names = new CaseNames([case0, case1, case2]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2>(value.Deserialize(Metadata<T2>())!),
+            0 => new Unio<T0, T1, T2>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -77,13 +77,13 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3> : UnioJsonConverter<Unio<T
         => _names = new CaseNames([case0, case1, case2, case3]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3>(value.Deserialize(Metadata<T3>())!),
+            0 => new Unio<T0, T1, T2, T3>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -110,14 +110,14 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4> : UnioJsonConverter<Un
         => _names = new CaseNames([case0, case1, case2, case3, case4]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4>(value.Deserialize(Metadata<T4>())!),
+            0 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -145,15 +145,15 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5> : UnioJsonConverte
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5>(value.Deserialize(Metadata<T5>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -182,16 +182,16 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6> : UnioJsonConv
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6>(value.Deserialize(Metadata<T6>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -221,17 +221,17 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7> : UnioJson
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(value.Deserialize(Metadata<T7>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -262,18 +262,18 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8> : Unio
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(value.Deserialize(Metadata<T8>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -305,19 +305,19 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> : 
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(value.Deserialize(Metadata<T9>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -350,20 +350,20 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(value.Deserialize(Metadata<T10>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -397,21 +397,21 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(value.Deserialize(Metadata<T11>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -446,22 +446,22 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(value.Deserialize(Metadata<T12>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -497,23 +497,23 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(value.Deserialize(Metadata<T13>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -550,24 +550,24 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T13>())!),
-            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(value.Deserialize(Metadata<T14>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
+            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T14>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -605,25 +605,25 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T13>())!),
-            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T14>())!),
-            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(value.Deserialize(Metadata<T15>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
+            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T14>())!),
+            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T15>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -662,26 +662,26 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T13>())!),
-            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T14>())!),
-            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T15>())!),
-            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(value.Deserialize(Metadata<T16>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
+            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T14>())!),
+            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T15>())!),
+            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T16>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -721,27 +721,27 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16, case17]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T13>())!),
-            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T14>())!),
-            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T15>())!),
-            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T16>())!),
-            17 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(value.Deserialize(Metadata<T17>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
+            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T14>())!),
+            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T15>())!),
+            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T16>())!),
+            17 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T17>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -782,28 +782,28 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16, case17, case18]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T13>())!),
-            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T14>())!),
-            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T15>())!),
-            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T16>())!),
-            17 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T17>())!),
-            18 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(value.Deserialize(Metadata<T18>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
+            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T14>())!),
+            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T15>())!),
+            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T16>())!),
+            17 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T17>())!),
+            18 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T18>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
@@ -845,29 +845,29 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16, case17, case18, case19]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> ReadCase(string name, JsonElement value)
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> ReadPayload(string name, ref Utf8JsonReader payload)
         => _names.IndexOf(name) switch
         {
-            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T0>())!),
-            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T1>())!),
-            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T2>())!),
-            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T3>())!),
-            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T4>())!),
-            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T5>())!),
-            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T6>())!),
-            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T7>())!),
-            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T8>())!),
-            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T9>())!),
-            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T10>())!),
-            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T11>())!),
-            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T12>())!),
-            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T13>())!),
-            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T14>())!),
-            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T15>())!),
-            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T16>())!),
-            17 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T17>())!),
-            18 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T18>())!),
-            19 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(value.Deserialize(Metadata<T19>())!),
+            0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
+            1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
+            2 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T2>())!),
+            3 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T3>())!),
+            4 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T4>())!),
+            5 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T5>())!),
+            6 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T6>())!),
+            7 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T7>())!),
+            8 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T8>())!),
+            9 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T9>())!),
+            10 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T10>())!),
+            11 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T11>())!),
+            12 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T12>())!),
+            13 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T13>())!),
+            14 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T14>())!),
+            15 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T15>())!),
+            16 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T16>())!),
+            17 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T17>())!),
+            18 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T18>())!),
+            19 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T19>())!),
             _ => throw new JsonException("Unknown discriminator.")
         };
 
