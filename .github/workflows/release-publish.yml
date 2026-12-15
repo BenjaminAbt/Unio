@@ -64,6 +64,7 @@ jobs:
           expected_ids = {
               "Unio",
               "Unio.Types",
+              "Unio.EntityFrameworkCore",
               "Unio.Extensions",
               "Unio.AspNetCore",
               "Unio.SourceGenerator",
