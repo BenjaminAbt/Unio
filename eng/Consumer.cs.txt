@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Unio.EntityFrameworkCore;
 #endif
-#if Unio_Validation
+#if Unio_ValidationExtensions
 using Unio.Validation;
 using Unio.Testing;
 #endif
@@ -38,7 +38,7 @@ Unio<int, IOException> broad = new FileNotFoundException();
 if (((IStatusCodeHttpResult)broad.ToMappedHttpResult(policies)).StatusCode != 404)
     throw new InvalidOperationException("Exception rule lost.");
 #endif
-#if Unio_Validation
+#if Unio_ValidationExtensions
 UnionAssert.RequireEqual(7, 7.ValidateAll<int, string>(static n => n).RequireT0());
 #endif
 #if Unio_MemoryPack

@@ -41,7 +41,7 @@ Start with `dotnet add package Unio`. Each package name below links to its usage
 | [Unio.Types](src/Unio.Types/readme.md) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
 | [Unio.AspNetCore](src/Unio.AspNetCore/readme.md) | Shared HTTP policies for Minimal APIs, MVC, filters and exception handling | `dotnet add package Unio.AspNetCore` |
 | [Unio.Extensions](src/Unio.Extensions/readme.md) | Cancellable pipelines, async streams and typed operators for 2–20 cases | `dotnet add package Unio.Extensions` |
-| [Unio.Validation](src/Unio.Validation/readme.md) | Collect independent validation errors | `dotnet add package Unio.Validation` |
+| [Unio.ValidationExtensions](src/Unio.Validation/readme.md) | Collect independent validation errors | `dotnet add package Unio.ValidationExtensions` |
 | [Unio.Testing](src/Unio.Testing/readme.md) | Assert typed slots and payloads | `dotnet add package Unio.Testing` |
 | [Unio.EntityFrameworkCore](src/Unio.EntityFrameworkCore/readme.md) | Persist JSON contracts with change tracking | `dotnet add package Unio.EntityFrameworkCore` |
 | [Unio.MemoryPack](src/Unio.MemoryPack/readme.md) | Serialize tagged binary values with checked slot indices | `dotnet add package Unio.MemoryPack` |
