@@ -16,7 +16,7 @@ public class IntegrationTests
     {
         using ActivityListener listener = new()
         {
-            ShouldListenTo = static source => source.Name == UnionTelemetry.SourceName,
+            ShouldListenTo = static source => source.Name is UnionTelemetry.SourceName,
             Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData
         };
         if (observe) ActivitySource.AddActivityListener(listener);
