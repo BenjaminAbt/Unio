@@ -58,6 +58,21 @@ public static class UnionSchemas
         return new JsonObject { ["$ref"] = $"#/components/schemas/{name}" };
     }
 
+    // Only distinct, non-nullable primitive kinds guarantee exclusive matches here.
+    private static string Composition(List<JsonNode> types)
+    {
+        HashSet<string> kinds = new(StringComparer.Ordinal);
+        foreach (var schema in types)
+        {
+            if (schema["nullable"] is not null || schema["type"] is not JsonValue kind ||
+                !kind.TryGetValue<string>(out var name) ||
+                name is not ("integer" or "number" or "string" or "boolean" or "object" or "array") ||
+                !kinds.Add(name == "integer" ? "number" : name)) return "anyOf";
+        }
+
+        return "oneOf";
+    }
+
     /// <summary>Groups declared JSON bodies by HTTP status without changing unrelated responses.</summary>
     public static void AddUnionResponses(this JsonObject responses, params (int Status, string Description, JsonObject Schema)[] cases)
     {
@@ -67,8 +82,13 @@ public static class UnionSchemas
             if (group.Key is < 100 or > 599) throw new ArgumentOutOfRangeException(nameof(cases));
             string key = group.Key.ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (responses.ContainsKey(key)) throw new InvalidOperationException("Response already configured.");
-            JsonNode[] types = group.Select(static c => c.Schema.DeepClone()).ToArray();
-            JsonNode body = types.Length == 1 ? types[0] : new JsonObject { ["oneOf"] = new JsonArray(types) };
+            List<JsonNode> types = [];
+            foreach (var item in group)
+            {
+                if (!types.Any(existing => JsonNode.DeepEquals(existing, item.Schema)))
+                    types.Add(item.Schema.DeepClone());
+            }
+            JsonNode body = types.Count == 1 ? types[0] : new JsonObject { [Composition(types)] = new JsonArray([.. types]) };
             additions.Add(key, new JsonObject
             {
                 ["description"] = string.Join(" / ", group.Select(static c => c.Description)),
