@@ -13,6 +13,9 @@
 
   <PropertyGroup Label="Package">
     <PackageId>Unio.Analyzers</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Roslyn diagnostics and code fixes for Unio slot access, matching, async calls and allocations.</Description>
+    <PackageTags>$(PackageTags) roslyn analyzers</PackageTags>
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>

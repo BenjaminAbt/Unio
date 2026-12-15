@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Unio.SystemTextJson/Unio.SystemTextJson.csproj" />
+    <ProjectReference Include="../../src/Unio.Serialization.SystemTextJson/Unio.Serialization.SystemTextJson.csproj" />
     <ProjectReference Include="../../src/Unio/Unio.csproj" />
     <ProjectReference Include="../../src/Unio.Types/Unio.Types.csproj" />
     <ProjectReference Include="../../src/Unio.Extensions/Unio.Extensions.csproj" />

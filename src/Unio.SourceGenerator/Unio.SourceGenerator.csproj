@@ -13,6 +13,9 @@
 
   <PropertyGroup Label="Package">
     <PackageId>Unio.SourceGenerator</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Generate named discriminated union classes and readonly structs for C# with Unio.</Description>
+    <PackageTags>$(PackageTags) roslyn source-generator</PackageTags>
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>

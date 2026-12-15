@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>Unio.Testing</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Assert the selected slot and typed payload of a Unio result with any .NET test framework.</Description>
+    <PackageTags>$(PackageTags) testing assertions</PackageTags>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
   </PropertyGroup>

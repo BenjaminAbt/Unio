@@ -1,5 +1,7 @@
 # Unio.AspNetCore
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 ASP.NET Core integration for Unio discriminated unions.
 
 Targets .NET 8, .NET 9, .NET 10 and .NET 11. Supports generic unions and named classes with 2–20 branches. For generated structs, call `AsUnion()` before invoking these extensions.

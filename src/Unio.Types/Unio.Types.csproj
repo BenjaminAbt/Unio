@@ -7,6 +7,9 @@
 
   <PropertyGroup Label="Package">
     <PackageId>Unio.Types</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Marker types and typed success and error values for Unio discriminated unions.</Description>
+    <PackageTags>$(PackageTags) result</PackageTags>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
   </PropertyGroup>

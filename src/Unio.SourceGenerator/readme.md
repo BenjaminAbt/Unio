@@ -1,5 +1,7 @@
 # Unio.SourceGenerator
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 Generates named classes and readonly structs from `[GenerateUnio]`. Install it alongside [Unio](https://www.nuget.org/packages/Unio). The build-time analyzer targets `netstandard2.0` and requires Roslyn 5.0 or later (.NET 10 SDK or later), including for apps targeting .NET 8 or 9.
 
 ## Declare a named union
@@ -44,7 +46,7 @@ Type patterns match the stored value. `value is null` also matches a stored null
 
 Generated union operations support Native AOT and trimming. On .NET 11, System.Text.Json supports C# 15 named unions through reflection or a source-generated context that references the compiled union. A JSON context in the same compilation cannot see union members added by the Unio generator. Use generic `Unio<...>` or a custom converter in that scenario. [JSON behavior and examples](https://github.com/BenjaminAbt/Unio#systemtextjson-net-11)
 
-Install `Unio.SystemTextJson` to assign a stable `[UnioCase(typeof(int), "count")]` label to each case. The generator adds a nested `Converter` that accepts a source-generated payload context.
+Install `Unio.Serialization.SystemTextJson` to assign a stable `[UnioCase(typeof(int), "count")]` label to each case. The generator adds a nested `Converter` that accepts a source-generated payload context.
 
 ## Diagnostics
 

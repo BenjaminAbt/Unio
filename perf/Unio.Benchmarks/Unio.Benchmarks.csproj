@@ -7,7 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Unio.AspNetCore/Unio.AspNetCore.csproj" />
     <ProjectReference Include="../../src/Unio.Extensions/Unio.Extensions.csproj" />
-    <ProjectReference Include="../../src/Unio.SystemTextJson/Unio.SystemTextJson.csproj" />
+    <ProjectReference Include="../../src/Unio.Serialization.SystemTextJson/Unio.Serialization.SystemTextJson.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="OneOf" />

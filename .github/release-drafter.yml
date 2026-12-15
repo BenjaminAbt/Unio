@@ -62,25 +62,40 @@ template: |
 
   | Package | Version | Description |
   |---|---|---|
-  | `Unio` | $RESOLVED_VERSION | A library for working with union types in C#. |
-  | `Unio.SourceGenerator` | $RESOLVED_VERSION | Source generator for Unio library. |
-  | `Unio.SystemTextJson` | $RESOLVED_VERSION | Explicit JSON discriminators and source-generated payload metadata. |
-  | `Unio.Analyzers` | $RESOLVED_VERSION | Optional Roslyn diagnostics and code fixes. |
-  | `Unio.Types` | $RESOLVED_VERSION | Additional types for Unio library. |
-  | `Unio.Extensions` | $RESOLVED_VERSION | Extension methods for Unio library. |
-  | `Unio.AspNetCore` | $RESOLVED_VERSION | ASP.NET Core integration for Unio library. |
-
+  | `Unio` | $RESOLVED_VERSION | Generic unions and named union base classes. |
+  | `Unio.Types` | $RESOLVED_VERSION | Marker types and result wrappers. |
+  | `Unio.Extensions` | $RESOLVED_VERSION | Pipelines and collection operators. |
+  | `Unio.Extensions.Validations` | $RESOLVED_VERSION | Independent validation rules and error collection. |
+  | `Unio.Serialization.SystemTextJson` | $RESOLVED_VERSION | Explicit JSON discriminators and source-generated metadata. |
+  | `Unio.Serialization.MemoryPack` | $RESOLVED_VERSION | Tagged binary serialization. |
+  | `Unio.Persistence.EntityFrameworkCore` | $RESOLVED_VERSION | JSON conversion and change tracking. |
+  | `Unio.AspNetCore` | $RESOLVED_VERSION | ASP.NET Core HTTP results and policies. |
+  | `Unio.Web.OpenApi` | $RESOLVED_VERSION | OpenAPI schemas and response descriptions. |
+  | `Unio.Telemetry.Metrics` | $RESOLVED_VERSION | Operation counts and durations with System.Diagnostics.Metrics. |
+  | `Unio.Telemetry.OpenTelemetry` | $RESOLVED_VERSION | Pipeline tracing and metrics. |
+  | `Unio.Testing` | $RESOLVED_VERSION | Typed assertions for slots and payloads. |
+  | `Unio.SourceGenerator` | $RESOLVED_VERSION | Source generator for named unions. |
+  | `Unio.Analyzers` | $RESOLVED_VERSION | Roslyn diagnostics and code fixes. |
 
   ### Installation
 
+  Choose the packages your application needs.
+
   ```bash
   dotnet add package Unio
-  dotnet add package Unio.SourceGenerator
-  dotnet add package Unio.SystemTextJson
-  dotnet add package Unio.Analyzers
   dotnet add package Unio.Types
   dotnet add package Unio.Extensions
+  dotnet add package Unio.Extensions.Validations
+  dotnet add package Unio.Serialization.SystemTextJson
+  dotnet add package Unio.Serialization.MemoryPack
+  dotnet add package Unio.Persistence.EntityFrameworkCore
   dotnet add package Unio.AspNetCore
+  dotnet add package Unio.Web.OpenApi
+  dotnet add package Unio.Telemetry.Metrics
+  dotnet add package Unio.Telemetry.OpenTelemetry
+  dotnet add package Unio.Testing
+  dotnet add package Unio.SourceGenerator
+  dotnet add package Unio.Analyzers
   ```
 
   ## Contributors

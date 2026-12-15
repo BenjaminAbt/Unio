@@ -65,8 +65,8 @@ jobs:
 
       - name: Verify generated sources
         run: |
-          dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project tools/Unio.CodeGen -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs src/Unio.Extensions/WidePipelineExtensions.Generated.cs
-          git diff --exit-code -- src/Unio src/Unio.AspNetCore/MinimalApi src/Unio.SystemTextJson src/Unio.Extensions
+          dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project tools/Unio.CodeGen -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.Serialization.SystemTextJson/UnioJsonConverter.Generated.cs src/Unio.Extensions/WidePipelineExtensions.Generated.cs
+          git diff --exit-code -- src/Unio src/Unio.AspNetCore/MinimalApi src/Unio.Serialization.SystemTextJson src/Unio.Extensions
 
       - name: Verify steady-state allocations
         run: dotnet run --no-build -c ${{ inputs.configuration }} -f net11.0 --project perf/Unio.Benchmarks -- --verify-allocations
@@ -86,6 +86,9 @@ jobs:
 
       - name: Pack NuGet packages
         run: dotnet pack --configuration ${{ inputs.configuration }} --no-build --include-symbols -p:SymbolPackageFormat=snupkg --output ./artifacts /p:PackageVersion=${{ steps.nbgv.outputs.SemVer2 }}
+
+      - name: Verify package metadata and symbols
+        run: python3 eng/verify-packages.py ./artifacts "${{ steps.nbgv.outputs.SemVer2 }}"
 
       - name: Upload NuGet packages
         if: inputs.upload-packages

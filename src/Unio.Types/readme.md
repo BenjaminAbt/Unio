@@ -1,5 +1,7 @@
 # Unio.Types
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 Pre-built, high-performance sentinel and value types for use with [Unio](https://github.com/BenjaminAbt/Unio) discriminated unions.
 
 ## Usage

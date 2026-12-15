@@ -6,7 +6,7 @@ using Unio.AspNetCore.MinimalApi;
 using Unio.Extensions;
 using Unio.SystemTextJson;
 using Unio.Types;
-#if Unio_EntityFrameworkCore
+#if Unio_Persistence_EntityFrameworkCore
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Unio.EntityFrameworkCore;
@@ -41,25 +41,30 @@ if (((IStatusCodeHttpResult)broad.ToMappedHttpResult(policies)).StatusCode != 40
 #if Unio_Extensions_Validations
 UnionAssert.RequireEqual(7, 7.ValidateAll<int, string>(static n => n).RequireT0());
 #endif
-#if Unio_MemoryPack
+#if Unio_Serialization_MemoryPack
 Unio<int, long> number = 7L;
 var bytes = Unio.MemoryPack.UnionBinary.Serialize(number);
 if (Unio.MemoryPack.UnionBinary.Deserialize<int, long>(bytes).AsT1 != 7L)
     throw new InvalidOperationException("Binary case lost.");
 #endif
-#if Unio_OpenApi
+#if Unio_Web_OpenApi
 var responses = new System.Text.Json.Nodes.JsonObject();
 var schema = new System.Text.Json.Nodes.JsonObject { ["type"] = "integer" };
 Unio.OpenApi.UnionSchemas.AddUnionResponses(responses, (200, "First", schema), (200, "Second", schema));
 if (!System.Text.Json.Nodes.JsonNode.DeepEquals(schema, responses["200"]["content"]["application/json"]["schema"]))
     throw new InvalidOperationException("Duplicate schemas.");
 #endif
-#if Unio_OpenTelemetry
+#if Unio_Telemetry_Metrics
+var measured = await Unio.Telemetry.Metrics.UnionMetrics.MeasureAsync(
+    static _ => ValueTask.FromResult(Unio<int, int>.FromT1(42)));
+if (!measured.IsT1 || measured.AsT1 != 42) throw new InvalidOperationException("Metrics changed the result.");
+#endif
+#if Unio_Telemetry_OpenTelemetry
 var traced = Unio.OpenTelemetry.UnionTelemetry.TraceAsync<int,string>(static _ => throw new FormatException());
 try { await traced; throw new InvalidOperationException("Missing failure."); }
 catch (FormatException) { }
 #endif
-#if Unio_EntityFrameworkCore
+#if Unio_Persistence_EntityFrameworkCore
 var model = new ModelBuilder(new ConventionSet());
 var property = model.Entity<Row>().Property(static row => row.Count).HasUnionJson(info);
 var converter = property.Metadata.GetValueConverter()!;

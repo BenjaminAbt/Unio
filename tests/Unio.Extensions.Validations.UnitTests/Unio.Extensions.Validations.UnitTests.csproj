@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Unio.Extensions.Validations/Unio.Extensions.Validations.csproj" />
+    <ProjectReference Include="../../src/Unio.Testing/Unio.Testing.csproj" />
+  </ItemGroup>
+</Project>

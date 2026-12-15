@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Unio.Web.OpenApi/Unio.Web.OpenApi.csproj" />
+  </ItemGroup>
+</Project>

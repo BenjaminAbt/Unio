@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Unio.Persistence.EntityFrameworkCore</PackageId>
+    <AssemblyName>Unio.EntityFrameworkCore</AssemblyName>
+    <RootNamespace>Unio.EntityFrameworkCore</RootNamespace>
+    <Title>$(PackageId)</Title>
+    <Description>Persist Unio values as JSON in Entity Framework Core with conversions and deep change tracking.</Description>
+    <PackageTags>$(PackageTags) efcore entityframeworkcore</PackageTags>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Unio.Serialization.SystemTextJson/Unio.Serialization.SystemTextJson.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Unio.Serialization.MemoryPack</PackageId>
+    <AssemblyName>Unio.MemoryPack</AssemblyName>
+    <RootNamespace>Unio.MemoryPack</RootNamespace>
+    <Title>$(PackageId)</Title>
+    <Description>Serialize two-case Unio values with MemoryPack while preserving the selected slot.</Description>
+    <PackageTags>$(PackageTags) memorypack serialization</PackageTags>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Unio/Unio.csproj" />
+    <PackageReference Include="MemoryPack" />
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

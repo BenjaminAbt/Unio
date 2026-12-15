@@ -17,6 +17,7 @@ param(
     'Unio.Extensions',
     'Unio.AspNetCore',
     'Unio.SystemTextJson',
+    'Unio.Telemetry.Metrics',
     'Unio.Analyzers',
     'Unio.CodeFixes',
     'Unio.SourceGenerator'

@@ -59,18 +59,13 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EnablePackageValidation>true</EnablePackageValidation>
 
-    <Title>Unio - Discriminated Unions for C#</Title>
-    <Description>
-      Unio provides high-performance, struct-based discriminated unions for C#.
-      Zero-allocation, exhaustive matching, Match, Switch and TryGet patterns and full value semantics.
-      Simple, performant and scalable.
-    </Description>
     <PackageProjectUrl>https://github.com/BenjaminAbt/Unio</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/BenjaminAbt/Unio</RepositoryUrl>
-    <PackageTags>Union, Unio, Discriminated Unions, DDD, Functional Programming</PackageTags>
-    <!-- Central package icon for NuGet packages (file is included into the package via ItemGroup below) -->
+    <PackageTags>unio union discriminated-unions functional-programming</PackageTags>
     <PackageIcon>unio.png</PackageIcon>
+    <!-- Fallback for clients that do not display embedded icons. -->
+    <PackageIconUrl>https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png</PackageIconUrl>
   </PropertyGroup>
 
   <!-- Ensure the repository root res/unio.png is packed into NuGet packages -->
