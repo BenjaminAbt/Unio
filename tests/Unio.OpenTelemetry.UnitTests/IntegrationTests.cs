@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using System.Threading.Tasks.Sources;
 using Xunit;
 using Outcome = Unio.Unio<int, string>;
 
@@ -9,6 +10,23 @@ namespace Unio.OpenTelemetry.UnitTests;
 
 public class IntegrationTests
 {
+    private sealed class SuspendedOperation : IValueTaskSource<Outcome>
+    {
+        private ManualResetValueTaskSourceCore<Outcome> _source;
+        public bool CapturesContext { get; private set; }
+
+        public ValueTask<Outcome> Start(CancellationToken token) => new(this, _source.Version);
+        public void Complete() => _source.SetResult(42);
+        public Outcome GetResult(short token) => _source.GetResult(token);
+        public ValueTaskSourceStatus GetStatus(short token) => _source.GetStatus(token);
+
+        public void OnCompleted(Action<object?> continuation, object? state, short token, ValueTaskSourceOnCompletedFlags flags)
+        {
+            CapturesContext = flags.HasFlag(ValueTaskSourceOnCompletedFlags.UseSchedulingContext);
+            _source.OnCompleted(continuation, state, token, flags);
+        }
+    }
+
     [Fact]
     public async Task ValidatesArgumentsBeforeCallingTheOperation()
     {
@@ -38,6 +56,11 @@ public class IntegrationTests
         }, TestContext.Current.CancellationToken);
         Assert.Equal(1, success.AsT0);
         var token = TestContext.Current.CancellationToken;
+        var operation = new SuspendedOperation();
+        var pending = UnionTelemetry.TraceAsync(operation.Start, token);
+        Assert.False(operation.CapturesContext);
+        operation.Complete();
+        Assert.Equal(42, (await pending).AsT0);
         var error = new InvalidOperationException();
         var thrown = UnionTelemetry.TraceAsync<int, string>(_ => throw error, token);
         var faulted = UnionTelemetry.TraceAsync<int, string>(_ => ValueTask.FromException<Outcome>(error), token);
