@@ -442,7 +442,7 @@ dotnet test -c Release --coverlet --results-directory TestResults
 After updating the code generator, regenerate the checked-in union types:
 
 ```shell
-dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs
+dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs src/Unio.Extensions/WidePipelineExtensions.Generated.cs
 ```
 
 | Target | Default C# version | Used for |
