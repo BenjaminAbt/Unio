@@ -23,4 +23,9 @@ public sealed class GenerateUnioAttribute : Attribute
 
     /// <summary>Gets the explicitly supplied case types.</summary>
     public Type[] Cases { get; } = [];
+    /// <summary>Overrides the inferred C# member suffixes in case order.</summary>
+    public string[] CaseNames { get; set; } = [];
+
+    /// <summary>Displays the active index in the debugger.</summary>
+    public bool DebuggerDisplay { get; set; }
 }

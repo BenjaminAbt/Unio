@@ -83,4 +83,8 @@ internal static class Diagnostics
         "UNIO007", "Invalid JSON discriminators",
         "Type '{0}' needs a unique non-empty discriminator for each declared case",
         "Unio.SourceGenerator", DiagnosticSeverity.Error, isEnabledByDefault: true);
+    public static readonly DiagnosticDescriptor InvalidAlias = new(
+        "UNIO009", "Invalid case names",
+        "Type '{0}' needs one unique C# case name per slot without member collisions",
+        "Unio.SourceGenerator", DiagnosticSeverity.Error, isEnabledByDefault: true);
 }

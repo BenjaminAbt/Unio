@@ -15,7 +15,7 @@ namespace Unio.SourceGenerator;
 /// from attributed partial classes and readonly structs.
 /// </summary>
 [Generator]
-public sealed class UnioGenerator : IIncrementalGenerator
+public sealed partial class UnioGenerator : IIncrementalGenerator
 {
     private const string GenerateUnioAttributeFullName = "Unio.GenerateUnioAttribute";
 
@@ -55,7 +55,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
     // Linked records provide structural equality for up to 20 ordered cases.
     private sealed record CaseNode(Case Value, CaseNode? Next);
     private sealed record Model(string Hint, string? Namespace, string Name, string Accessibility, bool Struct,
-        bool Mark, bool Members, bool TypedAccess, bool Constructors, string Forwarders, CaseNode First)
+        bool Mark, bool Members, bool TypedAccess, bool Constructors, string Forwarders, string Aliases, bool DebuggerDisplay, CaseNode First)
     {
         public IEnumerable<Case> EnumerateCases()
         {
@@ -149,13 +149,16 @@ public sealed class UnioGenerator : IIncrementalGenerator
 
         INamedTypeSymbol? union = compilation.GetTypeByMetadataName(UnionAttributeMetadataName);
         bool native = union is not null && (int)((CSharpCompilation)compilation).LanguageVersion >= CSharp15LanguageVersion;
+        string? aliases = Aliases(attribute, symbol, storage, args, cancellationToken);
+        if (aliases is null) return Invalid(Diagnostics.InvalidAlias);
+        bool show = attribute.NamedArguments.Any(static p => p.Key is "DebuggerDisplay" && p.Value.Value is true);
         string hint = symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat
             .WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted)
             .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.None));
         return new(new Model(hint, symbol.ContainingNamespace.IsGlobalNamespace ? null : symbol.ContainingNamespace.ToDisplayString(),
             "@" + symbol.Name, symbol.DeclaredAccessibility == Accessibility.Public ? "public" : "internal", isStruct,
             native && !HasAttribute(symbol, union!), native && symbol.GetTypeMembers("IUnionMembers").IsEmpty,
-            typed, HasPublicSingleValueConstructors(storage), isStruct ? Forward(storage) : "", cases!), null);
+            typed, HasPublicSingleValueConstructors(storage), isStruct ? Forward(storage) : "", aliases, show, cases!), null);
     }
 
     // Mirror public instance operations using the constructed types, including all state and Task overloads.
@@ -263,6 +266,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
         }
 
         // Class declaration - adds IEquatable<T>; UnioBase<...> is already declared in the user's partial.
+        if (model.DebuggerDisplay) sb.AppendLine(" [global::System.Diagnostics.DebuggerDisplay(\"Case {Index}\")]");
         if (model.Mark)
         {
             sb.AppendLine("[global::System.Runtime.CompilerServices.Union]");
@@ -281,6 +285,7 @@ public sealed class UnioGenerator : IIncrementalGenerator
 
         sb.AppendLine();
         sb.AppendLine("{");
+        sb.Append(model.Aliases);
 
         if (model.Members)
         {
