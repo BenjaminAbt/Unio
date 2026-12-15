@@ -106,6 +106,36 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> : IEquatable
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public Unio(T9 value) { this = default; _index = 9; _value9 = value; }
 
+    /// <summary>Creates a union holding the supplied value in slot 0, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT0(T0 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 1, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT1(T1 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 2, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT2(T2 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 3, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT3(T3 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 4, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT4(T4 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 5, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT5(T5 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 6, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT6(T6 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 7, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT7(T7 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 8, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT8(T8 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 9, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> FromT9(T9 value) => new(value);
+
     /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>
     public int Index
     {

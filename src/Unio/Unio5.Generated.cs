@@ -66,6 +66,21 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public Unio(T4 value) { this = default; _index = 4; _value4 = value; }
 
+    /// <summary>Creates a union holding the supplied value in slot 0, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4> FromT0(T0 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 1, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4> FromT1(T1 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 2, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4> FromT2(T2 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 3, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4> FromT3(T3 value) => new(value);
+
+    /// <summary>Creates a union holding the supplied value in slot 4, including a stored null.</summary>
+    public static Unio<T0, T1, T2, T3, T4> FromT4(T4 value) => new(value);
+
     /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>
     public int Index
     {

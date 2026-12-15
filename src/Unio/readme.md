@@ -41,3 +41,7 @@ Typed access to a value in its declared case type avoids boxing. Accessing `Valu
 On .NET 11, System.Text.Json writes the stored value and uses the JSON token kind to select a case. Payloads that could select multiple cases require a type classifier or converter. Generic unions support source-generated JSON contexts.
 
 The package enables AOT and trimming analyzers and verifies reference AOT metadata on .NET 10 and later. [API reference, migration notes, and native examples](https://github.com/BenjaminAbt/Unio)
+
+## Explicit slot selection
+
+Use `Unio<string, string>.FromT0("ok")` or `Unio<string, string>.FromT1("error")` to select an exact slot. Every arity exposes a factory per case. A null reference keeps its chosen slot.

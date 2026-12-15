@@ -87,6 +87,14 @@ internal static class CodeGenerator
             sb.AppendLine();
         }
 
+        // Explicit factories preserve slot identity for repeated closed type arguments.
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"    /// <summary>Creates a union holding the supplied value in slot {i}, including a stored null.</summary>");
+            sb.AppendLine($"    public static {structName} FromT{i}(T{i} value) => new(value);");
+            sb.AppendLine();
+        }
+
         // Index
         sb.AppendLine("    /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>");
         sb.AppendLine("    public int Index");
