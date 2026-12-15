@@ -62,6 +62,28 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
     private readonly T16? _value16;
     private readonly T17? _value17;
 
+    private Unio(byte index, T0? value0 = default, T1? value1 = default, T2? value2 = default, T3? value3 = default, T4? value4 = default, T5? value5 = default, T6? value6 = default, T7? value7 = default, T8? value8 = default, T9? value9 = default, T10? value10 = default, T11? value11 = default, T12? value12 = default, T13? value13 = default, T14? value14 = default, T15? value15 = default, T16? value16 = default, T17? value17 = default)
+    {
+        _index = index;
+        _value0 = value0;
+        _value1 = value1;
+        _value2 = value2;
+        _value3 = value3;
+        _value4 = value4;
+        _value5 = value5;
+        _value6 = value6;
+        _value7 = value7;
+        _value8 = value8;
+        _value9 = value9;
+        _value10 = value10;
+        _value11 = value11;
+        _value12 = value12;
+        _value13 = value13;
+        _value14 = value14;
+        _value15 = value15;
+        _value16 = value16;
+        _value17 = value17;
+    }
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T0"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T0"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
@@ -996,23 +1018,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1026,23 +1048,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1056,23 +1078,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1086,23 +1108,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1116,23 +1138,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1146,23 +1168,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1176,23 +1198,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1206,23 +1228,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1236,23 +1258,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1266,23 +1288,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1296,23 +1318,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1326,23 +1348,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1356,23 +1378,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1386,23 +1408,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1416,23 +1438,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            15 => _value15!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            15 => new(_value15!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1446,23 +1468,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            16 => _value16!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            16 => new(_value16!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1476,23 +1498,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            17 => _value17!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            17 => new(_value17!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1506,23 +1528,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
-            5 => _value5!,
-            6 => _value6!,
-            7 => _value7!,
-            8 => _value8!,
-            9 => _value9!,
-            10 => _value10!,
-            11 => _value11!,
-            12 => _value12!,
-            13 => _value13!,
-            14 => _value14!,
-            15 => _value15!,
-            16 => _value16!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
+            5 => new(_value5!),
+            6 => new(_value6!),
+            7 => new(_value7!),
+            8 => new(_value8!),
+            9 => new(_value9!),
+            10 => new(_value10!),
+            11 => new(_value11!),
+            12 => new(_value12!),
+            13 => new(_value13!),
+            14 => new(_value14!),
+            15 => new(_value15!),
+            16 => new(_value16!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -1738,75 +1760,75 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T0"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T0 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T0 value) => new(0, value0: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T1"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T1 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T1 value) => new(1, value1: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T2"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T2 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T2 value) => new(2, value2: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T3"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T3 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T3 value) => new(3, value3: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T4"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T4 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T4 value) => new(4, value4: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T5"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T5 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T5 value) => new(5, value5: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T6"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T6 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T6 value) => new(6, value6: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T7"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T7 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T7 value) => new(7, value7: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T8"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T8 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T8 value) => new(8, value8: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T9"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T9 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T9 value) => new(9, value9: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T10"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T10 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T10 value) => new(10, value10: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T11"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T11 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T11 value) => new(11, value11: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T12"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T12 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T12 value) => new(12, value12: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T13"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T13 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T13 value) => new(13, value13: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T14"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T14 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T14 value) => new(14, value14: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T15"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T15 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T15 value) => new(15, value15: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T16"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T16 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T16 value) => new(16, value16: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T17"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T17 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(T17 value) => new(17, value17: value);
 
     /// <summary>Transforms the value at index 0 using the specified mapping function, returning a new union.</summary>
     public Unio<TNew, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17> MapT0<TNew>(Func<T0, TNew> map)
