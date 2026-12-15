@@ -22,6 +22,9 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" Condition="'$(TargetFramework)' == 'net11.0'" />
     <PackageVersion Include="OneOf" Version="3.0.271" />
   </ItemGroup>
+  <ItemGroup Label="MemoryPack">
+    <PackageVersion Include="MemoryPack" Version="1.22.0" />
+  </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />

@@ -68,6 +68,7 @@ jobs:
               "Unio.AspNetCore",
               "Unio.SourceGenerator",
               "Unio.Analyzers",
+              "Unio.MemoryPack",
               "Unio.SystemTextJson",
           }
 
