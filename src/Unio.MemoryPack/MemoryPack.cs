@@ -7,6 +7,13 @@ namespace Unio.MemoryPack;
 /// <summary>Encodes one byte of case identity followed by the active MemoryPack payload.</summary>
 public sealed class UnionFormatter<T0, T1> : MemoryPackFormatter<Unio<T0, T1>>
 {
+    /// <summary>Creates a formatter for unions with managed references.</summary>
+    public UnionFormatter()
+    {
+        if (!System.Runtime.CompilerServices.RuntimeHelpers.IsReferenceOrContainsReferences<Unio<T0, T1>>())
+            throw new NotSupportedException("MemoryPack bypasses formatters for unmanaged unions. Use UnionBinary instead.");
+    }
+
     /// <inheritdoc/>
     public override void Serialize<TBufferWriter>(ref MemoryPackWriter<TBufferWriter> writer, scoped ref Unio<T0, T1> value)
     {
@@ -34,6 +41,7 @@ public static class UnionBinary
     /// <summary>Serializes only the selected case, independent of global formatter registration.</summary>
     public static byte[] Serialize<T0, T1>(Unio<T0, T1> value)
     {
+        if (value.Index is not (0 or 1)) throw new InvalidDataException("Unknown union tag.");
         System.Buffers.ArrayBufferWriter<byte> buffer = new();
         buffer.GetSpan(1)[0] = (byte)value.Index;
         buffer.Advance(1);
