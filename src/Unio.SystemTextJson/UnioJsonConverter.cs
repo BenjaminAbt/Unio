@@ -28,28 +28,45 @@ public abstract class UnioJsonConverter<TUnion>(JsonSerializerContext context) :
     protected JsonTypeInfo<T> Metadata<T>() => context.GetTypeInfo(typeof(T)) as JsonTypeInfo<T>
         ?? throw new NotSupportedException($"Add {typeof(T)} to the payload JsonSerializerContext.");
 
-    /// <summary>Dispatches a validated envelope to a typed constructor.</summary>
-    protected abstract TUnion ReadCase(string name, JsonElement value);
+    /// <summary>Legacy hook for converters that consume a materialized payload.</summary>
+    protected virtual TUnion ReadCase(string name, JsonElement value)
+        => throw new NotSupportedException("Override ReadPayload or ReadCase to read a union.");
+
+    /// <summary>Reads one validated payload. Existing element-based converters still receive a JsonElement.</summary>
+    protected virtual TUnion ReadPayload(string name, ref Utf8JsonReader payload)
+    {
+        using JsonDocument document = JsonDocument.ParseValue(ref payload);
+        return ReadCase(name, document.RootElement);
+    }
 
     /// <inheritdoc/>
     public sealed override TUnion Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        using JsonDocument document = JsonDocument.ParseValue(ref reader);
-        if (document.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException("Expected a union object.");
+        if (reader.TokenType != JsonTokenType.StartObject) throw new JsonException("Expected a union object.");
         string? discriminator = null;
-        JsonElement payload = default;
-        foreach (JsonProperty property in document.RootElement.EnumerateObject())
+        Utf8JsonReader payload = default;
+        // A reader snapshot is a cursor over the same input, including segmented input.
+        // Validate both fields before invoking user code, regardless of field order.
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
         {
-            if (property.NameEquals("type") && discriminator is null && property.Value.ValueKind == JsonValueKind.String)
-                discriminator = property.Value.GetString();
-            else if (property.NameEquals("value") && payload.ValueKind == JsonValueKind.Undefined)
-                payload = property.Value;
+            if (reader.ValueTextEquals("type"u8) && discriminator is null)
+            {
+                if (!reader.Read() || reader.TokenType != JsonTokenType.String) throw new JsonException("Expected a case name.");
+                discriminator = reader.GetString();
+            }
+            else if (reader.ValueTextEquals("value"u8) && payload.TokenType == JsonTokenType.None)
+            {
+                if (!reader.Read()) throw new JsonException("Expected a payload.");
+                payload = reader;
+                if (!reader.TrySkip()) throw new JsonException("Incomplete payload.");
+            }
             else
                 throw new JsonException("Invalid or duplicate union property.");
         }
 
-        if (discriminator is null || payload.ValueKind == JsonValueKind.Undefined) throw new JsonException("Expected type and value.");
-        return ReadCase(discriminator, payload);
+        if (reader.TokenType != JsonTokenType.EndObject || discriminator is null || payload.TokenType == JsonTokenType.None)
+            throw new JsonException("Expected type and value.");
+        return ReadPayload(discriminator, ref payload);
     }
 
     /// <summary>Writes the declared slot using its stable discriminator.</summary>

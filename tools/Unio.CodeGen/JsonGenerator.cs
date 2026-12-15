@@ -39,13 +39,13 @@ internal static class JsonGenerator
                         => _names = new CaseNames([{{string.Join(", ", labels)}}]);
 
                     /// <inheritdoc/>
-                    protected override Unio<{{types}}> ReadCase(string name, JsonElement value)
+                    protected override Unio<{{types}}> ReadPayload(string name, ref Utf8JsonReader payload)
                         => _names.IndexOf(name) switch
                         {
                 """);
             foreach (int i in slots)
             {
-                code.AppendLine($"            {i} => new Unio<{types}>(value.Deserialize(Metadata<T{i}>())!),");
+                code.AppendLine($"            {i} => new Unio<{types}>(JsonSerializer.Deserialize(ref payload, Metadata<T{i}>())!),");
             }
 
             code.AppendLine($$"""

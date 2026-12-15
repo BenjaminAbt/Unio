@@ -411,14 +411,14 @@ public sealed class UnioGenerator : IIncrementalGenerator
                 {
                     public Converter(global::System.Text.Json.Serialization.JsonSerializerContext context) : base(context) { }
 
-                    protected override {{model.Name}} ReadCase(string name, global::System.Text.Json.JsonElement value) => name switch
+                    protected override {{model.Name}} ReadPayload(string name, ref global::System.Text.Json.Utf8JsonReader payload) => name switch
                     {
             """);
         foreach (Case item in cases)
         {
             string label = SymbolDisplay.FormatLiteral(item.Discriminator!, quote: true);
             string type = item.Dynamic ? "object" : item.Type;
-            sb.AppendLine($"            {label} => new {model.Name}(global::System.Text.Json.JsonSerializer.Deserialize(value, Metadata<{type}>())!),");
+            sb.AppendLine($"            {label} => new {model.Name}(global::System.Text.Json.JsonSerializer.Deserialize(ref payload, Metadata<{type}>())!),");
         }
 
         sb.AppendLine($$"""

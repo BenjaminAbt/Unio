@@ -42,3 +42,5 @@ public readonly partial struct Number;
 Use `new Number.Converter(Payloads.Default).CreateTypeInfo()` with the same serializer overloads. Reuse the contract across calls. The converter reads either field order and rejects unknown names, extra properties and duplicate or missing fields. A null payload keeps its slot. A null class reference uses the serializer's normal null handling.
 
 The generated converter uses declared payload contracts. Configure any polymorphism on those contracts. Changing a discriminator changes the wire format. The converters are opt-in and leave native .NET 11 union serialization unchanged.
+
+Generic and generated converters validate the envelope using reader snapshots. Both field orders work with UTF-8 input. Existing element-based custom converters retain their ReadCase hook. Run the `*JsonReadBenchmarks*` filter to compare allocation costs.
