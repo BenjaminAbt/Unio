@@ -29,21 +29,21 @@ public class AsyncPipelineTests
         await Assert.ThrowsAsync<OperationCanceledException>(() => TryAsync<int, string, Exception>(static _ => new(1), static _ => "bad", cancelled).AsTask());
         await Assert.ThrowsAsync<OperationCanceledException>(() => Empty().SequenceAsync(cancelled).AsTask());
         await Assert.ThrowsAsync<OperationCanceledException>(() => Empty().PartitionAsync(cancelled).AsTask());
-        await Assert.ThrowsAsync<ArgumentNullException>("source", () => SequenceAsync<int, string>(null!, token).AsTask());
+        await Assert.ThrowsAsync<ArgumentNullException>("source", () => AsyncPipelineExtensions.SequenceAsync<int, string>(null!, token).AsTask());
         await Assert.ThrowsAsync<ArgumentNullException>("step", () => Empty().TraverseAsync<Result, int, string>(null!, token).AsTask());
-        await Assert.ThrowsAsync<ArgumentNullException>("source", () => PartitionAsync<int, string>(null!, token).AsTask());
+        await Assert.ThrowsAsync<ArgumentNullException>("source", () => AsyncPipelineExtensions.PartitionAsync<int, string>(null!, token).AsTask());
 
         using var cts = new CancellationTokenSource();
         async IAsyncEnumerable<Result> CancelDuringRead()
         {
-            await cts.CancelAsync();
+            await cts.CancelAsync().ConfigureAwait(false);
             yield return s_ok;
         }
         await Assert.ThrowsAsync<OperationCanceledException>(() => CancelDuringRead().SequenceAsync(cts.Token).AsTask());
         using var other = new CancellationTokenSource();
         async IAsyncEnumerable<Result> CancelPartition()
         {
-            await other.CancelAsync();
+            await other.CancelAsync().ConfigureAwait(false);
             yield return s_ok;
         }
         await Assert.ThrowsAsync<OperationCanceledException>(() => CancelPartition().PartitionAsync(other.Token).AsTask());
