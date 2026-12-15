@@ -13,6 +13,89 @@ public class AsyncPipelineTests
     private static ValueTask<Result> Next(int input, CancellationToken token) => new((Result)(input + 1));
 
     [Fact]
+    public async Task CancellationPreventsCallbacksAndEnumeration()
+    {
+        var cancelled = new CancellationToken(true);
+        var token = TestContext.Current.CancellationToken;
+        static async IAsyncEnumerable<Result> Empty()
+        {
+            await Task.Yield();
+            yield break;
+        }
+        await Assert.ThrowsAsync<OperationCanceledException>(() => s_ok.FlatMapT0Async(Next, token).TapT0Async(static (_, _) => default, cancelled).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() => s_ok.RecoverAsync(static (_, _) => default, cancelled).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() => s_ok.EnsureAsync(static (_, _) => new(true), static _ => "bad", cancelled).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() => s_ok.ZipAsync(static _ => new ValueTask<Result>(s_ok), cancelled).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() => TryAsync<int, string, Exception>(static _ => new(1), static _ => "bad", cancelled).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() => Empty().SequenceAsync(cancelled).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() => Empty().PartitionAsync(cancelled).AsTask());
+        await Assert.ThrowsAsync<ArgumentNullException>("source", () => SequenceAsync<int, string>(null!, token).AsTask());
+        await Assert.ThrowsAsync<ArgumentNullException>("step", () => Empty().TraverseAsync<Result, int, string>(null!, token).AsTask());
+        await Assert.ThrowsAsync<ArgumentNullException>("source", () => PartitionAsync<int, string>(null!, token).AsTask());
+
+        using var cts = new CancellationTokenSource();
+        async IAsyncEnumerable<Result> CancelDuringRead()
+        {
+            await cts.CancelAsync();
+            yield return s_ok;
+        }
+        await Assert.ThrowsAsync<OperationCanceledException>(() => CancelDuringRead().SequenceAsync(cts.Token).AsTask());
+        using var other = new CancellationTokenSource();
+        async IAsyncEnumerable<Result> CancelPartition()
+        {
+            await other.CancelAsync();
+            yield return s_ok;
+        }
+        await Assert.ThrowsAsync<OperationCanceledException>(() => CancelPartition().PartitionAsync(other.Token).AsTask());
+    }
+
+    [Fact]
+    public async Task SuspendedCallbacksDoNotPostToTheCallingContext()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var gate = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var predicate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var number = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var probe = new PostCounter();
+        var previous = SynchronizationContext.Current;
+        Task[] pending;
+        try
+        {
+            SynchronizationContext.SetSynchronizationContext(probe);
+            ValueTask<Result> Wait(int _, CancellationToken ct) => new(gate.Task);
+            pending = [
+                new ValueTask<Result>(gate.Task).FlatMapT0Async(Next, token).AsTask(),
+                new ValueTask<Result>(s_ok).FlatMapT0Async(Wait, token).AsTask(),
+                new ValueTask<Result>(gate.Task).TapT0Async(static (_, _) => default, token).AsTask(),
+                new ValueTask<Result>(s_ok).TapT0Async((_, _) => new(gate.Task), token).AsTask(),
+                s_ok.EnsureAsync((_, _) => new(predicate.Task), static _ => "bad", token).AsTask(),
+                s_ok.ZipAsync(_ => new ValueTask<Result>(gate.Task), token).AsTask(),
+                TryAsync<int, string, Exception>(_ => new(number.Task), static e => e.Message, token).AsTask()
+            ];
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+        gate.SetResult(s_ok);
+        predicate.SetResult(true);
+        number.SetResult(1);
+        await Task.WhenAll(pending);
+        Assert.Equal(0, probe.Posts);
+    }
+
+    private sealed class PostCounter : SynchronizationContext
+    {
+        private int _posts;
+        public int Posts => _posts;
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            Interlocked.Increment(ref _posts);
+            base.Post(d, state);
+        }
+    }
+
+    [Fact]
     public async Task Compose()
     {
         int seen = 0;
@@ -100,6 +183,7 @@ public class AsyncPipelineTests
         Assert.Equal(2, buffer[0]);
         Assert.Equal("bad", values.SequenceSpan().AsT1);
         Assert.Equal(2, Assert.Single(values[..1].SequenceSpan().AsT0));
-        Assert.Throws<ArgumentException>(() => AsyncPipelineExtensions.CopyT0To<int, string>([s_ok], []));
+        Assert.Throws<ArgumentException>("destination", () => AsyncPipelineExtensions.CopyT0To<int, string>([s_ok], []));
+        Assert.Equal(1, Assert.IsType<List<int>>(values[..1].SequenceSpan().AsT0).Capacity);
     }
 }
