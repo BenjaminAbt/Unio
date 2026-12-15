@@ -67,7 +67,7 @@ public static class UnionSchemas
             if (schema["nullable"] is not null || schema["type"] is not JsonValue kind ||
                 !kind.TryGetValue<string>(out var name) ||
                 name is not ("integer" or "number" or "string" or "boolean" or "object" or "array") ||
-                !kinds.Add(name == "integer" ? "number" : name)) return "anyOf";
+                !kinds.Add(name is "integer" ? "number" : name)) return "anyOf";
         }
 
         return "oneOf";
