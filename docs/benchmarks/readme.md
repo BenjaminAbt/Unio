@@ -2,7 +2,7 @@
 
 [Construction paths and ValueTask completion measurements](Construction-and-ValueTask.md)
 
-The [main benchmark guide](../../README.md#benchmarks) also covers comparisons with built-in C# unions.
+The [main benchmark guide](../../readme.md#benchmarks) also covers comparisons with built-in C# unions.
 
 ## Reproduction
 

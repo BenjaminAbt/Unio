@@ -2,8 +2,20 @@ name: Library quality
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      # Roslyn consumes these files during compilation.
+      - 'src/**/AnalyzerReleases.*.md'
   push:
     branches: [main, review/unio-combined]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      # Roslyn consumes these files during compilation.
+      - 'src/**/AnalyzerReleases.*.md'
   workflow_dispatch:
 
 permissions:

@@ -14,7 +14,7 @@ All nine construction probes use the same integer payload and allocate zero mana
 | 8 | 2.152 ns | 1.428 ns | 0.994 ns |
 | 20 | 2.228 ns | 0.950 ns | 3.375 ns |
 
-The implicit conversion uses the wide construction optimization. Factories forward to typed constructors. Code generation and inlining at each call site affect the timings. The historical before/after measurements in [the main benchmark notes](README.md) apply specifically to the implicit conversion.
+The implicit conversion uses the wide construction optimization. Factories forward to typed constructors. Code generation and inlining at each call site affect the timings. The historical before/after measurements in [the main benchmark notes](readme.md) apply specifically to the implicit conversion.
 
 | Operator | Completed | Completed allocated | Suspended | Suspended allocated |
 |---|---:|---:|---:|---:|

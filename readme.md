@@ -498,7 +498,7 @@ dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --fi
 | `*AnalyzerBenchmarks*` | Flow analysis for 1, 100 and 1,000 guarded reads |
 | `*ColdStartBenchmarks*` | First type miss including JIT and static initialization in a fresh process |
 
-See [measurements and JIT analysis](docs/benchmarks/README.md) for reproduction commands and hardware details. Run `./eng/Measure-Jit.ps1` after building the benchmarks in Release for .NET 11.
+See [measurements and JIT analysis](docs/benchmarks/readme.md) for reproduction commands and hardware details. Run `./eng/Measure-Jit.ps1` after building the benchmarks in Release for .NET 11.
 
 Use `--verify-allocations` in place of the benchmark filter for the CI allocation check. The Native AOT job reports binary sizes and median process times including smoke checks and shutdown.
 
