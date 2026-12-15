@@ -62,7 +62,7 @@ jobs:
 
           expected_version = sys.argv[1]
           expected_ids = {
-              "Unio.ValidationExtensions",
+              "Unio.Extensions.Validations",
               "Unio.Testing",
               "Unio",
               "Unio.Types",
