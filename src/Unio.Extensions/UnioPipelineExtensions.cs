@@ -106,10 +106,13 @@ public static class UnioPipelineExtensions
         this Unio<T0, T1> value, Func<T0, ValueTask<TResult>> step)
     {
         if (value.IsT1) return new(new Unio<TResult, T1>(value.AsT1));
-        return Apply(value.AsT0, step);
+        var pending = Invoke(value.AsT0, step);
+        return pending.IsCompletedSuccessfully
+            ? new(new Unio<TResult, T1>(pending.Result))
+            : AwaitResult(pending);
 
-        static async ValueTask<Unio<TResult, T1>> Apply(T0 item, Func<T0, ValueTask<TResult>> callback)
-            => await callback(item).ConfigureAwait(false);
+        static async ValueTask<Unio<TResult, T1>> AwaitResult(ValueTask<TResult> pending)
+            => await pending.ConfigureAwait(false);
     }
 
     /// <summary>Observes T0 asynchronously and returns the original union.</summary>
@@ -122,10 +125,13 @@ public static class UnioPipelineExtensions
         this Unio<T0, T1> value, Func<T1, ValueTask<TResult>> step)
     {
         if (value.IsT0) return new(new Unio<T0, TResult>(value.AsT0));
-        return Apply(value.AsT1, step);
+        var pending = Invoke(value.AsT1, step);
+        return pending.IsCompletedSuccessfully
+            ? new(new Unio<T0, TResult>(pending.Result))
+            : AwaitResult(pending);
 
-        static async ValueTask<Unio<T0, TResult>> Apply(T1 item, Func<T1, ValueTask<TResult>> callback)
-            => await callback(item).ConfigureAwait(false);
+        static async ValueTask<Unio<T0, TResult>> AwaitResult(ValueTask<TResult> pending)
+            => await pending.ConfigureAwait(false);
     }
 
     /// <summary>Observes T1 asynchronously and returns the original union.</summary>
@@ -133,10 +139,29 @@ public static class UnioPipelineExtensions
         this Unio<T0, T1> value, Func<T1, ValueTask> action)
         => value.IsT1 ? Observe(value, value.AsT1, action) : new(value);
 
-    private static async ValueTask<Unio<T0, T1>> Observe<T0, T1, T>(
+    // Capture synchronous callback failures so the slow path preserves async cancellation semantics.
+    private static ValueTask<TResult> Invoke<T, TResult>(T item, Func<T, ValueTask<TResult>> step)
+    {
+        try { return step(item); }
+        catch (Exception error) { return ValueTask.FromException<TResult>(error); }
+    }
+
+    private static ValueTask<Unio<T0, T1>> Observe<T0, T1, T>(
         Unio<T0, T1> value, T item, Func<T, ValueTask> action)
     {
-        await action(item).ConfigureAwait(false);
-        return value;
+        ValueTask pending;
+        try { pending = action(item); }
+        catch (Exception error) { pending = ValueTask.FromException(error); }
+        if (!pending.IsCompletedSuccessfully) return AwaitAction(value, pending);
+
+        // A completed IValueTaskSource still requires exactly one GetResult call.
+        pending.GetAwaiter().GetResult();
+        return new(value);
+
+        static async ValueTask<Unio<T0, T1>> AwaitAction(Unio<T0, T1> original, ValueTask work)
+        {
+            await work.ConfigureAwait(false);
+            return original;
+        }
     }
 }

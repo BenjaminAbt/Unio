@@ -54,6 +54,12 @@ public class PipelineBenchmarks
     [Benchmark] public Task<Unio<int, string>> TaskCompleted() => _number.TapT0Async(static _ => Task.CompletedTask);
     [Benchmark] public Task<Unio<int, string>> TaskSuspended() => _number.TapT0Async(static async _ => await Task.Yield());
     [Benchmark] public ValueTask<Unio<int, string>> ValueTaskSuspended() => _number.TapT0ValueAsync(static async _ => await Task.Yield());
+    [Benchmark] public ValueTask<Unio<int, string>> BindCompleted() => _number.BindT0ValueAsync(static n => new ValueTask<int>(n + 1));
+    [Benchmark] public ValueTask<Unio<int, string>> BindSuspended() => _number.BindT0ValueAsync(static async n => { await Task.Yield(); return n + 1; });
+    [Benchmark] public ValueTask<int> FoldCompleted() => _number.FoldValueAsync(static n => new ValueTask<int>(n), static s => new ValueTask<int>(s.Length));
+    [Benchmark] public ValueTask<int> FoldSuspended() => _number.FoldValueAsync(static async n => { await Task.Yield(); return n; }, static s => new ValueTask<int>(s.Length));
+    [Benchmark] public ValueTask SwitchCompleted() => _number.SwitchValueAsync(static _ => ValueTask.CompletedTask, static _ => ValueTask.CompletedTask);
+    [Benchmark] public ValueTask SwitchSuspended() => _number.SwitchValueAsync(static async _ => await Task.Yield(), static _ => ValueTask.CompletedTask);
     [Benchmark] public int Utf8() => _text.TryFormat(stackalloc byte[32], out int n, "D3", null) ? n : 0;
     [Benchmark] public int Utf16() => _number.TryFormat(stackalloc char[32], out int n, "D3", null) ? n : 0;
     [Benchmark] public int RandomMatch() => _random[_index++ & 1023].Match(static n => n, static s => s.Length);
@@ -74,6 +80,9 @@ public class PipelineBenchmarks
         Verify(nameof(Marker), Marker);
         Verify(nameof(ValueTaskSkipped), ValueTaskSkipped);
         Verify(nameof(ValueTaskCompleted), ValueTaskCompleted);
+        Verify(nameof(BindCompleted), BindCompleted);
+        Verify(nameof(FoldCompleted), FoldCompleted);
+        Verify(nameof(SwitchCompleted), SwitchCompleted);
         Verify(nameof(RandomMatch), RandomMatch);
         Verify(nameof(Utf8), Utf8);
     }
