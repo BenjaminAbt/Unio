@@ -71,7 +71,7 @@ result.Switch(
     static error => Console.Error.WriteLine(error));
 ```
 
-Cases are indexed from zero. Use a typed constructor to select a case explicitly, for example `new Unio<object, string>((object)"text")` selects case 0. Typed constructors are available on every target framework and also support interface cases. A default-initialized union selects case 0 and stores its default value.
+Cases are indexed from zero. Use `FromT0` through `FromT19` for explicit slot selection up to the union's arity. For example, `Unio<string, string>.FromT1("second")` selects the second slot even when both cases have the same type. Use a typed constructor to select a case explicitly, for example `new Unio<object, string>((object)"text")` selects case 0. Typed constructors are available on every target framework and also support interface cases. A default-initialized union selects case 0 and stores its default value.
 
 ### Named unions
 
@@ -165,7 +165,7 @@ Unio<double, string> asyncMapped = await ((Unio<int, string>)21)
     .BindT0Async(static i => Task.FromResult(i * 2.0));
 ```
 
-Use `FlatMapT0` for operations that can themselves return errors. `Sequence` and `Traverse` stop at the first error. `Partition` retains both lists. The `ValueAsync` extensions support synchronously completed callbacks without a per-call task allocation. [Composition examples](src/Unio.Extensions/readme.md)
+Use `FlatMapT0` for operations that can themselves return errors. `FlatMapTn`, `MapAll` and `MatchOr` support unions with 2–20 cases. For cancellable two-case pipelines use `FlatMapT0Async` and `TapT0Async` with callbacks that accept the payload and a cancellation token. `Sequence` and `Traverse` stop at the first error. `Partition` retains both lists. The `ValueAsync` extensions support synchronously completed callbacks without a per-call task allocation. [Composition examples](src/Unio.Extensions/readme.md)
 
 ## Pattern matching
 
@@ -330,7 +330,9 @@ All value-carrying wrappers support implicit conversion from `T`, `IEquatable<T>
 
 ## Source generator
 
-The analyzer supplies typed constructors, valid implicit operators, and structural equality. The base class supplies matching, accessors, formatting, and slot transformations. With C# 15 on .NET 11, the generated `IUnionMembers` provider defines native union cases. A custom constructor may initialize an existing case.
+For named unions the generator derives case names from payload types. Specify `CaseNames = new[] { "Text", "Count" }` on the attribute to generate members such as `FromText`, `IsText`, `AsText` and `TryGetText`. Inferred names that collide with generated members are omitted. Use `DebuggerDisplay = true` to show the active index in a debugger.
+
+The generator supplies typed constructors, valid implicit operators, and structural equality. The base class supplies matching, accessors, formatting, and slot transformations. With C# 15 on .NET 11, the generated `IUnionMembers` provider defines native union cases. A custom constructor may initialize an existing case.
 
 The constructor takes a value of the declared case type. Use it for interfaces, `dynamic`, and base types for which C# disallows user-defined conversions. See [generator requirements](src/Unio.SourceGenerator/readme.md).
 
@@ -345,6 +347,7 @@ The constructor takes a value of the declared case type. Use it for interfaces, 
 | `UNIO006` | Error | Union declaration is missing `partial` |
 | `UNIO007` | Error | JSON case names are incomplete, empty, duplicated or assigned to an unknown type |
 | `UNIO008` | Error | Explicit case types require a readonly struct with closed, storable, non-recursive types |
+| `UNIO009` | Error | Explicit case names are incomplete, invalid, duplicated or conflict with an existing or generated member |
 
 `UNIO004` is reserved.
 
