@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Unio.Analyzers/Unio.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\Unio\Unio.csproj" />
     <ProjectReference Include="..\..\src\Unio.SourceGenerator\Unio.SourceGenerator.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="true" />

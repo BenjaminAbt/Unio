@@ -30,3 +30,14 @@ UNIO101 and UNIO102 follow local variables and parameters through branches, earl
 The IDE checks the edited document for compiler errors before offering a change. UNIO104 and UNIO105 require a choice of domain types. UNIO107 uses common token categories and cannot infer application converters or select a wire contract. These three diagnostics provide guidance only.
 
 The compiler analyzer and IDE code fixes ship as separate assemblies in the same package.
+
+## Usage and performance diagnostics
+
+- UNIO109 — Use the returned union or explicitly discard it.
+- UNIO110 — Await the returned operation or explicitly retain it.
+- UNIO111 — Passing this union as a reference type boxes it.
+- UNIO112 — Consider passing this wide union by readonly reference.
+- UNIO113 — Handle all slots or add a default switch case.
+- UNIO114 — Forward the available cancellation token.
+
+The wide argument rule uses eight cases as a review heuristic. UNIO113 covers constant case labels on Index. Explicit default construction can use FromT0 on libraries exposing slot factories. Facts for repeated reads are scoped to a control-flow graph and receiver. Run the `*AnalyzerBenchmarks*` benchmark with 1, 100 and 1,000 guarded reads.

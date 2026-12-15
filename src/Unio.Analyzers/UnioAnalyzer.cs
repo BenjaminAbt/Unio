@@ -11,7 +11,7 @@ namespace Unio.Analyzers;
 
 /// <summary>Opt-in guidance for the generic Unio API.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class UnioAnalyzer : DiagnosticAnalyzer
+public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor s_access = new(
         "UNIO101", "Case access may throw", "Case access may throw. Check the slot or use TryGetTn.", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
@@ -31,13 +31,17 @@ public sealed class UnioAnalyzer : DiagnosticAnalyzer
         "UNIO108", "A default union selects the first case", "A default union selects the first case", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [s_access, s_boxing, s_nested, s_duplicate, s_overlap, s_capture, s_json, s_default];
+        [s_access, s_boxing, s_nested, s_duplicate, s_overlap, s_capture, s_json, s_default, s_rule109, s_rule110, s_rule111, s_rule112, s_rule113, s_rule114];
 
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(InspectType, SyntaxKind.GenericName);
+        context.RegisterOperationAction(InspectStatement, OperationKind.ExpressionStatement);
+        context.RegisterOperationAction(InspectConversion, OperationKind.Conversion);
+        context.RegisterOperationAction(InspectArgument, OperationKind.Invocation);
+        context.RegisterOperationAction(InspectSwitch, OperationKind.Switch);
         context.RegisterOperationAction(InspectAccess, OperationKind.PropertyReference);
         context.RegisterSyntaxNodeAction(InspectCall, SyntaxKind.InvocationExpression);
         context.RegisterSyntaxNodeAction(InspectDefault, SyntaxKind.DefaultExpression, SyntaxKind.DefaultLiteralExpression);
