@@ -16,6 +16,17 @@ public sealed class UnioHttpOptions
     internal static readonly UnioHttpOptions Default = new();
     internal readonly Dictionary<Type, (int Status, Type? Body, Func<object?, IResult>? Handler)> Rules = [];
 
+    internal bool TryRule(Type type, out (int Status, Type? Body, Func<object?, IResult>? Handler) rule)
+    {
+        for (Type? current = type; current is not null; current = current.BaseType)
+        {
+            if (Rules.TryGetValue(current, out rule)) return true;
+        }
+
+        rule = default;
+        return false;
+    }
+
     /// <summary>Returns ProblemDetails for error responses unless a custom handler is supplied.</summary>
     public bool UseProblemDetails { get; set; } = true;
 
@@ -112,7 +123,7 @@ public static partial class UnioResultExtensions
     {
         int status = 200;
         Type? body = type;
-        if (options is not null && options.Rules.TryGetValue(type, out var custom))
+        if (options is not null && options.TryRule(type, out var custom))
         {
             if (custom.Handler is not null) return new(custom.Status, custom.Body, Handler: custom.Handler);
             status = custom.Status;
@@ -154,7 +165,7 @@ public static partial class UnioResultExtensions
             : new(status, body);
     }
 
-    private static RouteHandlerBuilder Describe(RouteHandlerBuilder builder, UnioHttpOptions? options, Type[] cases)
+    internal static RouteHandlerBuilder Describe(RouteHandlerBuilder builder, UnioHttpOptions? options, Type[] cases)
     {
         foreach (Type type in cases)
         {
