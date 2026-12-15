@@ -8,6 +8,14 @@ namespace Unio.Validation.UnitTests;
 public class IntegrationTests
 {
     [Fact]
+    public void NullArgumentsIdentifyTheInvalidInput()
+    {
+        Assert.Throws<ArgumentNullException>("rules", static () => 1.ValidateAll<int, string>(null!));
+        Assert.Throws<ArgumentNullException>("rules", static () => 1.ValidateAll<int, string>([null!]));
+        Assert.Throws<ArgumentNullException>("results", static () => ValidationExtensions.Collect<int, string>(null!));
+    }
+
+    [Fact]
     public void AccumulatesWithoutChangingInput()
     {
         var success = 42.ValidateAll<int, string>(static n => n + 1);
@@ -25,10 +33,11 @@ public class IntegrationTests
         Unio<string?, int> missing = (string?)null;
         Unio<string?, int> number = 1;
         Assert.Null(missing.RequireT0());
-        Assert.Throws<InvalidOperationException>(() => number.RequireT0());
-        Assert.Throws<InvalidOperationException>(() => missing.RequireT1());
+        Assert.Equal("Expected case T0 but found T1.", Assert.Throws<InvalidOperationException>(() => number.RequireT0()).Message);
+        Assert.Equal("Expected case T1 but found T0.", Assert.Throws<InvalidOperationException>(() => missing.RequireT1()).Message);
         UnionAssert.RequireEqual("OK", "ok", StringComparer.OrdinalIgnoreCase);
         UnionAssert.RequireEqual(1, number.RequireT1());
-        Assert.Throws<InvalidOperationException>(() => UnionAssert.RequireEqual(2, number.RequireT1()));
+        Assert.Equal("The selected union payload differs from the expected value.",
+            Assert.Throws<InvalidOperationException>(() => UnionAssert.RequireEqual(2, number.RequireT1())).Message);
     }
 }
