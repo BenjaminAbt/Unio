@@ -9,45 +9,67 @@ namespace Unio.SourceGenerator;
 
 public sealed partial class UnioGenerator
 {
-    // Store only emitted text in the incremental model. Never retain symbols across compilations.
-    private static string? Aliases(AttributeData attribute, INamedTypeSymbol symbol,
-        INamedTypeSymbol storage, ImmutableArray<ITypeSymbol> args, CancellationToken token)
+    private sealed record AliasMembers(string From, string As, string Is, string TryGet);
+
+    // Resolve conflicts in declaration order. Only the selected names enter the incremental model.
+    private static string?[]? AliasNames(AttributeData attribute, INamedTypeSymbol symbol,
+        INamedTypeSymbol storage, ImmutableArray<ITypeSymbol> args, DriverCache cache, CancellationToken token)
     {
         // Older runtime packages may only expose Value and implicit conversions.
-        if (storage.GetMembers("IsT0").IsEmpty) return "";
+        var aliases = new string?[args.Length];
+        if (storage.GetMembers("IsT0").IsEmpty) return aliases;
         TypedConstant names = attribute.NamedArguments.FirstOrDefault(static pair => pair.Key is "CaseNames").Value;
         bool custom = names.Kind == TypedConstantKind.Array;
         if (custom && (names.IsNull || names.Values.Length != args.Length)) return null;
 
-        var occupied = new HashSet<string>(symbol.MemberNames.Concat(storage.MemberNames), StringComparer.Ordinal) { symbol.Name };
-        // The struct wrapper adds its own conversion before emitting the aliases.
-        if (symbol.IsValueType) occupied.Add("AsUnion");
-        StringBuilder text = new();
+        bool Occupied(string name) => string.Equals(name, symbol.Name, StringComparison.Ordinal) ||
+            (symbol.IsValueType && name is "AsUnion") ||
+            !symbol.GetMembers(name).IsEmpty || !storage.GetMembers(name).IsEmpty;
+
+        bool Conflicts(string suffix)
+        {
+            AliasMembers members = cache.Aliases.GetValue(suffix, static s => new("From" + s, "As" + s, "Is" + s, "TryGet" + s));
+            return Occupied(members.From) || Occupied(members.As) || Occupied(members.Is) || Occupied(members.TryGet);
+        }
+
         for (int i = 0; i < args.Length; i++)
         {
             token.ThrowIfCancellationRequested();
             ITypeSymbol type = args[i];
             string suffix = custom ? names.Values[i].Value as string ?? "" : type.Name;
             if (string.IsNullOrWhiteSpace(suffix) || !SyntaxFacts.IsValidIdentifier(suffix) ||
-                new[] { "From", "As", "Is", "TryGet" }.Any(prefix => !occupied.Add(prefix + suffix)))
+                Array.IndexOf(aliases, suffix, 0, i) >= 0 || Conflicts(suffix))
             {
                 if (custom) return null;
                 continue;
             }
 
-            string payload = type.ToDisplayString(s_global);
-            string argument = type.TypeKind == TypeKind.Dynamic ? "(object)value" : "value";
-            string optional = type.TypeKind == TypeKind.Struct && type.SpecialType == SpecialType.None && !type.GetMembers().OfType<IFieldSymbol>().Any(static f => !f.IsStatic)
-                ? " = default" : "";
-            text.AppendLine($"    /// <summary>Creates the {suffix} case.</summary>");
-            text.AppendLine($"    public static @{symbol.Name} From{suffix}({payload} value{optional}) => new({argument});");
-            text.AppendLine($"    /// <summary>Checks whether slot {i} is active.</summary>");
-            text.AppendLine($"    public bool Is{suffix} => IsT{i};");
-            text.AppendLine($"    /// <summary>Returns the {suffix} payload or throws for another slot.</summary>");
-            text.AppendLine($"    public {payload} As{suffix} => AsT{i};");
-            text.AppendLine($"    /// <summary>Attempts to read the {suffix} slot.</summary>");
-            text.AppendLine($"    public bool TryGet{suffix}(out {payload} value) => TryGetT{i}(out value);");
+            aliases[i] = suffix;
         }
-        return text.ToString();
+        return aliases;
+    }
+
+    private static bool IsMarker(ITypeSymbol type) =>
+        type.TypeKind == TypeKind.Struct && type.SpecialType == SpecialType.None &&
+        !type.GetMembers().OfType<IFieldSymbol>().Any(static f => !f.IsStatic);
+
+    private static void AppendAliases(StringBuilder text, string className, Case[] cases)
+    {
+        for (int i = 0; i < cases.Length; i++)
+        {
+            if (cases[i].Alias is not { } suffix) continue;
+            string payload = cases[i].Type;
+            string optional = cases[i].Optional ? " = default" : "";
+            text.Append("    /// <summary>Creates the ").Append(suffix).AppendLine(" case.</summary>");
+            text.Append("    public static ").Append(className).Append(" From").Append(suffix).Append('(').Append(payload)
+                .Append(" value").Append(optional).Append(") => new(").Append(cases[i].Argument).AppendLine(");");
+            text.Append("    /// <summary>Checks whether slot ").Append(i).AppendLine(" is active.</summary>");
+            text.Append("    public bool Is").Append(suffix).Append(" => IsT").Append(i).AppendLine(";");
+            text.Append("    /// <summary>Returns the ").Append(suffix).AppendLine(" payload or throws for another slot.</summary>");
+            text.Append("    public ").Append(payload).Append(" As").Append(suffix).Append(" => AsT").Append(i).AppendLine(";");
+            text.Append("    /// <summary>Attempts to read the ").Append(suffix).AppendLine(" slot.</summary>");
+            text.Append("    public bool TryGet").Append(suffix).Append("(out ").Append(payload).Append(" value) => TryGetT").Append(i)
+                .AppendLine("(out value);");
+        }
     }
 }

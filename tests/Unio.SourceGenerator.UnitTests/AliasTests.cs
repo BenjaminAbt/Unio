@@ -1,5 +1,8 @@
 // Copyright © BEN ABT (https://benjamin-abt.com) - all rights reserved
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace Unio.SourceGenerator.UnitTests;
 
 public readonly struct EmptyMarker { }
@@ -64,6 +67,45 @@ public class AliasTests
             public readonly partial struct Choice;
             """, out _);
         Assert.Equal("UNIO009", Assert.Single(explicitName.Diagnostics).Id);
+    }
+
+    [Fact]
+    public void CachedTypeNamesRespectNullableAnnotationsAndTupleNames()
+    {
+        const string input = """
+            #nullable enable
+            [Unio.GenerateUnio] public partial class First : Unio.UnioBase<string, (int X, int Y)>;
+            [Unio.GenerateUnio] public partial class Second : Unio.UnioBase<string?, (int Left, int Right)>;
+            """;
+        var result = TestCompilation.Run(input, out var output);
+        Assert.Empty(result.Diagnostics);
+        string first = result.GeneratedTrees.Single(static t => t.FilePath.EndsWith("First.g.cs", StringComparison.Ordinal)).ToString();
+        string second = result.GeneratedTrees.Single(static t => t.FilePath.EndsWith("Second.g.cs", StringComparison.Ordinal)).ToString();
+        Assert.Contains("FromString(string value)", first, StringComparison.Ordinal);
+        Assert.Contains("FromString(string? value)", second, StringComparison.Ordinal);
+        Assert.Contains("(int X, int Y)", first, StringComparison.Ordinal);
+        Assert.Contains("(int Left, int Right)", second, StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public void PartialMemberInvalidatesOnlyTheConflictingAlias()
+    {
+        const string source = "[Unio.GenerateUnio] public partial class Entry : Unio.UnioBase<int, string>;";
+        var token = TestContext.Current.CancellationToken;
+        TestCompilation.Run(source, out var output);
+        var options = new CSharpParseOptions(LanguageVersion.Preview);
+        var input = output.RemoveAllSyntaxTrees().AddSyntaxTrees(CSharpSyntaxTree.ParseText(source, options, cancellationToken: token));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create([new UnioGenerator().AsSourceGenerator()], parseOptions: options);
+        driver = driver.RunGenerators(input, token);
+        Assert.Contains("FromInt32(", Assert.Single(driver.GetRunResult().GeneratedTrees).ToString(), StringComparison.Ordinal);
+
+        var edited = input.AddSyntaxTrees(CSharpSyntaxTree.ParseText(
+            "public partial class Entry { public bool IsInt32 => false; }", options, cancellationToken: token));
+        driver = driver.RunGenerators(edited, token);
+        string text = Assert.Single(driver.GetRunResult().GeneratedTrees).ToString();
+        Assert.DoesNotContain("FromInt32(", text, StringComparison.Ordinal);
+        Assert.Contains("FromString(", text, StringComparison.Ordinal);
     }
 
     [Theory]

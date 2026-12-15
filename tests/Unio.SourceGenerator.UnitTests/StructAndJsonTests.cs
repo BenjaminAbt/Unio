@@ -123,7 +123,82 @@ public class StructAndJsonTests
     {
         var result = TestCompilation.Run("using Unio; using Unio.SystemTextJson; " + declaration, out var output);
         Assert.Empty(result.Diagnostics);
-        Assert.Contains("class Converter", Assert.Single(result.GeneratedTrees).ToString(), StringComparison.Ordinal);
+        string generated = Assert.Single(result.GeneratedTrees).ToString();
+        Assert.Contains("class Converter", generated, StringComparison.Ordinal);
+        Assert.Contains("ReadFromTokens(", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public void MissingJsonRuntimeDoesNotCrashTheGeneratorDuringEditing()
+    {
+        const string input = """
+            namespace Unio.SystemTextJson
+            {
+                [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple = true)]
+                public class UnioCaseAttribute(System.Type type, string name) : System.Attribute { }
+            }
+            [Unio.GenerateUnio]
+            [Unio.SystemTextJson.UnioCase(typeof(int), "n"), Unio.SystemTextJson.UnioCase(typeof(string), "s")]
+            public partial class Pending : Unio.UnioBase<int, string>;
+            """;
+        var token = TestContext.Current.CancellationToken;
+        TestCompilation.Run(input, out var output);
+        var options = new CSharpParseOptions(LanguageVersion.Preview);
+        var compilation = output.RemoveAllSyntaxTrees()
+            .RemoveReferences(output.References.Where(r => string.Equals(r.Display, typeof(UnioCaseAttribute).Assembly.Location, StringComparison.OrdinalIgnoreCase)))
+            .AddSyntaxTrees(CSharpSyntaxTree.ParseText(input, options, cancellationToken: token));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create([new UnioGenerator().AsSourceGenerator()], parseOptions: options);
+        var result = driver.RunGenerators(compilation, token).GetRunResult();
+        Assert.Empty(result.Diagnostics);
+        Assert.Contains("ReadPayload(string name", Assert.Single(result.GeneratedTrees).ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GeneratedConverterSupportsOlderStringReaderContract()
+    {
+        const string input = """
+            using System.Text.Json;
+            using System.Text.Json.Serialization;
+            using System.Text.Json.Serialization.Metadata;
+            namespace Unio.SystemTextJson
+            {
+                public abstract class UnioJsonConverter<T>(JsonSerializerContext context)
+                {
+                    protected abstract T ReadPayload(string name, ref Utf8JsonReader payload);
+                    public abstract void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options);
+                    protected JsonTypeInfo<TCase> Metadata<TCase>() => (JsonTypeInfo<TCase>)context.GetTypeInfo(typeof(TCase))!;
+                    protected void WriteCase<TCase>(Utf8JsonWriter writer, string name, TCase value) { }
+                }
+            }
+            [Unio.GenerateUnio]
+            [Unio.SystemTextJson.UnioCase(typeof(int), "n"), Unio.SystemTextJson.UnioCase(typeof(string), "s")]
+            public partial class Legacy : Unio.UnioBase<int, string>;
+            """;
+        var result = TestCompilation.Run(input, out var output);
+        Assert.Contains("ReadPayload(string name", Assert.Single(result.GeneratedTrees).ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public void SharedForwardersUseEachStructsOwnCaseTypes()
+    {
+        const string source = """
+            using System.Collections.Generic;
+            [Unio.GenerateUnio(typeof(int), typeof(string))]
+            public readonly partial struct First;
+            [Unio.GenerateUnio(typeof(List<int>), typeof(int[]))]
+            public readonly partial struct Second;
+            public static class Consumer
+            {
+                public static string Read(First value) => value.AsT1;
+                public static Unio.Unio<long, int[]> Map(Second value) => value.MapT0<long>(items => items.Count);
+                public static int Match(Second value) => value.Match(items => items.Count, array => array.Length);
+            }
+            """;
+        var result = TestCompilation.Run(source, out var output);
+        Assert.Empty(result.Diagnostics);
+        Assert.Equal(2, result.GeneratedTrees.Length);
         Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == DiagnosticSeverity.Error);
     }
 

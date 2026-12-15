@@ -48,6 +48,8 @@ public partial class AnalyzerTests
     [InlineData("if (u.Index == -1) return 0; return u.AsT0;", 1)]
     [InlineData("if (u.Index == v.Index) return u.AsT0; return 0;", 1)]
     [InlineData("if (v.Index == 0) return u.AsT0; return 0;", 1)]
+    [InlineData("if (u.IsT0) return u.AsT1.Length; return 0;", 1)]
+    [InlineData("if (u.IsT0) { (v, condition) = (u, false); return u.AsT0; } return 0;", 0)]
     [InlineData("if (u.Index > 0) return u.AsT0; return 0;", 1)]
     [InlineData("if (u.Index != 0 && v.IsT1) return u.AsT1.Length; return 0;", 0)]
     [InlineData("if (u.IsT0 || condition) return u.AsT0; return 0;", 1)]

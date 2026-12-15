@@ -29,6 +29,24 @@ public class ExtendedHttpTests
     }
 
     [Fact]
+    public void CachedConventionRespectsPolicyChangesAndKeepsErrorsSeparate()
+    {
+        UnioHttpOptions options = new();
+        Unio<int, NotFound> missing = new NotFound();
+        var problem = missing.ToMappedHttpResult(options);
+        Assert.Equal(404, Status(problem));
+        Assert.NotSame(problem, missing.ToMappedHttpResult(options));
+        options.UseProblemDetails = false;
+        Assert.False(missing.ToMappedHttpResult(options) is IValueHttpResult);
+        options.UseProblemDetails = true;
+        options.Map<NotFound>(410);
+        Assert.Equal(410, Status(missing.ToMappedHttpResult(options)));
+        Assert.Equal(404, Status(missing.ToMappedHttpResult()));
+        Unio<object, int> exception = (object)new IOException();
+        Assert.Equal(500, Status(exception.ToMappedHttpResult()));
+    }
+
+    [Fact]
     public void ExtendedRulesMapPayloadsAndErrors()
     {
         static IResult Map<T>(T value, UnioHttpOptions? options = null)

@@ -39,8 +39,8 @@ internal static class JsonGenerator
                         => _names = new CaseNames([{{string.Join(", ", labels)}}]);
 
                     /// <inheritdoc/>
-                    protected override Unio<{{types}}> ReadPayload(string name, ref Utf8JsonReader payload)
-                        => _names.IndexOf(name) switch
+                    protected override Unio<{{types}}> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+                        => _names.IndexOf(ref discriminator) switch
                         {
                 """);
             foreach (int i in slots)

@@ -11,15 +11,25 @@ Run these commands from the repository root with the .NET 11 SDK and PowerShell 
 ```powershell
 dotnet build perf/Unio.Benchmarks -c Release -f net11.0
 $bench = 'perf/Unio.Benchmarks/bin/Release/net11.0/Unio.Benchmarks.dll'
-dotnet $bench --filter '*PipelineBenchmarks*' '*GeneratorBenchmarks*' '*ColdStartBenchmarks*' '*WideUnionBenchmarks*'
-dotnet $bench --filter '*WideUnionBenchmarks.Create20*' --launchCount 3 --iterationCount 12 --warmupCount 5
-dotnet $bench --filter '*ConstructionBenchmarks*' '*SlotFactoryBenchmarks*'
+dotnet $bench --filter '*WideUnionBenchmarks*' --launchCount 3 --iterationCount 12 --warmupCount 5
+dotnet $bench --filter '*PipelineBenchmarks*' '*GeneratorBenchmarks*' '*ColdStartBenchmarks*'
+dotnet $bench --filter '*ConstructionBenchmarks*' '*SlotFactoryBenchmarks*' --launchCount 3 --warmupCount 5 --iterationCount 12
 dotnet $bench --filter '*JsonReadBenchmarks*' '*AnalyzerBenchmarks*'
 dotnet $bench --verify-allocations
 ./eng/Measure-Jit.ps1
 ```
 
-Local measurements used BenchmarkDotNet 0.16.0-preview.2 on Windows 10 x64, AMD Ryzen 9 9950X, SDK 11.0.100 and .NET 11.0.0 RyuJIT. ShortRun used one process with three warmups and three measurement iterations. The cold start job used eight fresh processes. Error is half the 99.9% confidence interval. A dash in the allocation column means no managed allocation was detected. Recheck on the target hardware before making latency decisions.
+The measurements on this page ran on Windows 10 x64 with an AMD Ryzen 9 9950X, SDK 11.0.101, .NET 11.0.1 RyuJIT and BenchmarkDotNet 0.16.0-preview.2.
+
+| Section | Job |
+| --- | --- |
+| Wide unions | Three processes, each with five warmups and twelve measured iterations |
+| HTTP, async pipelines and formatting | One process with three warmups and three measured iterations |
+| Source generation | One process with three warmups and three measured iterations |
+| JSON reading and analyzer diagnostics | One process with three warmups and three measured iterations |
+| First miss | Eight fresh processes without warmup |
+
+Error is half the 99.9% confidence interval. A dash in the allocation column means no managed allocation was detected. Recheck on the target hardware before making latency decisions.
 
 ## Choosing a comparison
 
@@ -31,87 +41,113 @@ For ARM64 results, open the **Library quality** workflow artifacts. Compare the 
 
 ## Wide unions
 
-The same probes ran on the core library from `194655c` and on the updated library. To reproduce the baseline, copy the benchmark entry point, `WideUnionBenchmarks.cs` and the JIT script into a checkout of that revision. The three closed generic structs occupy 16, 112 and 160 bytes on this host. The 20-case sample contains value types and one reference. Creation stores an integer in slot six, except for the two-case sample where it uses slot zero. Mapping increments that integer on a hit and preserves a string on a miss. Picking removes slot zero and reads the remaining integer at slot five.
+The three closed generic structs occupy 16, 112 and 160 bytes on this host. The 20-case sample contains value types and one reference. Creation uses the implicit conversion and stores an integer in slot six, except for the two-case sample where it uses slot zero. Mapping increments that integer on a hit and preserves a string on a miss. Picking removes slot zero and reads the remaining integer at slot five.
 
-| Method | Baseline mean (ns) | Updated mean (ns) | Baseline JIT bytes | Updated JIT bytes |
+| Method | Mean (ns) | Error (ns) | JIT bytes | Allocated |
 | --- | ---: | ---: | ---: | ---: |
-| Create2 | 0.9226 | 0.9357 | 19 | 19 |
-| Create8 | 1.1270 | 0.9340 | 60 | 42 |
-| Create20 | 2.1451 | 3.6972 | 379 | 35 |
-| MapHit20 | 38.7589 | 2.8895 | 581 | 296 |
-| MapMiss20 | 37.6699 | 7.7583 | 528 | 243 |
-| Pick20 | 17.9362 | 1.1163 | 5309 | 335 |
-| Equals20 | 3.6552 | 3.5383 | 990 | 990 |
-| Hash20 | 0.9598 | 0.9651 | 640 | 640 |
-| Read20 | 0.9501 | 0.9125 | 360 | 52 |
+| Create2 | 0.9155 | 0.0010 | 19 | - |
+| Create8 | 1.1114 | 0.0026 | 60 | - |
+| Create20 | 1.9001 | 0.0058 | 373 | - |
+| MapHit20 | 2.8088 | 0.0068 | 272 | - |
+| MapMiss20 | 8.7597 | 0.1609 | 231 | - |
+| Pick20 | 0.9568 | 0.0026 | 323 | - |
+| Equals20 | 3.4833 | 0.0536 | 975 | - |
+| Hash20 | 0.9435 | 0.0014 | 588 | - |
+| Read20 | 0.9144 | 0.0026 | 46 | - |
 
-Both versions measured zero managed allocations throughout. The short Create20 run had a large error margin. Repeating that probe on each version with three launches, five warmups and twelve measured iterations per launch gave **2.018 ± 0.077 ns before and 3.084 ± 0.071 ns after**. BenchmarkDotNet flagged a multimodal distribution for the baseline. Construction alone is slower for this layout. Check creation-heavy workloads separately. Small differences in equality, hashing and reading are within measurement noise.
+BenchmarkDotNet flags a multimodal distribution for MapMiss20.
 
 ### JIT and inlining
 
-The script checks probe results, saves the assembly listing under `artifacts` and reports the JIT's three inlining counters. It disables tiered compilation for that process to inspect optimized code. BenchmarkDotNet runs separately with normal tiering. Byte counts cover individual method bodies, excluding any separately compiled callees. Exact sizes vary with call encoding across processes. For example, Read20 used either 46 or 52 bytes depending on how the JIT addressed the exception helper.
+`Measure-Jit.ps1` checks probe results, saves the assembly listing under `artifacts` and reports the JIT's three inlining counters. It disables tiered compilation for that process to inspect optimized code. BenchmarkDotNet runs separately with normal tiering. Byte counts cover individual method bodies, excluding any separately compiled callees. Exact sizes vary with call encoding across processes.
 
-- Creation now clears the destination once and sets the tag and active field. Both the conversion and typed constructor inline for Create20. The baseline had one single-block inlinee and prepared arguments for a separate constructor. The updated 112-byte layout uses vector stores. The 160-byte layout uses a clearing loop. An experiment with compiler-generated field-by-field initialization measured 5.25 ns for Create20 and 25.54 ns for MapHit20.
-- Both map probes call the same separately compiled `MapT6<int>`. Its body shrank from 7,256 to 2,975 bytes after changing construction and to 1,165 bytes with a direct return per switch arm. The final body has 20 single-block inlinees and writes the result directly into the return buffer.
-- Pick20 went from 21 to 38 single-block inlinees. The remainder uses the new constructors. Typed reads keep exception construction in a separate cold helper. Read20 inlines the accessor and calls that helper only on failure.
+- Implicit conversions pass the inactive fields as default arguments to a private constructor. The JIT inlines it for Create2 and Create8. Create20 calls it as a separate method.
+- Typed constructors clear the destination once and set the tag and active field. Map and TryPick build their results through these constructors, which keeps the generated code small.
+- MapHit20 and MapMiss20 call the same separately compiled `MapT6<int>`. Its body has 1,159 bytes and 20 single-block inlinees.
+- Pick20 inlines `TryPickT0` and the constructors of the remainder, with 19 single-block inlinees.
+- Read20 inlines the accessor. A separate cold helper constructs the exception and runs only on failure.
 
 ## HTTP, async pipelines and formatting
 
-The HTTP methods create a result without executing it or serializing the response. `MarkerBoxed` preserves the old object-based dispatch. Both marker methods use the same `NotFound` value. `TaskSkipped` and `ValueTaskSkipped` observe slot zero while slot one is active. Suspended operations force a yield, so scheduler noise is included.
+The HTTP methods create a result without executing it or serializing the response. `MarkerBoxed` dispatches on the boxed case value. Both marker methods use the same `NotFound` value. `TaskSkipped` and `ValueTaskSkipped` observe slot zero while slot one is active. Suspended operations force a yield, so scheduler noise is included.
 
-| Method             | Mean        | Error       | StdDev     | Gen0   | Allocated |
-|------------------- |------------:|------------:|-----------:|-------:|----------:|
-| Marker             |   2.6129 ns |   0.1215 ns |  0.0067 ns |      - |         - |
-| MarkerBoxed        |   3.1966 ns |   1.1575 ns |  0.0634 ns | 0.0014 |      24 B |
-| Payload            |   3.6406 ns |   0.2863 ns |  0.0157 ns | 0.0014 |      24 B |
-| ExtendedError      |  12.2251 ns |   1.2650 ns |  0.0693 ns | 0.0100 |     168 B |
-| TaskSkipped        |  10.3302 ns |   7.5137 ns |  0.4118 ns | 0.0048 |      80 B |
-| ValueTaskSkipped   |   8.4718 ns |   0.5151 ns |  0.0282 ns |      - |         - |
-| ValueTaskCompleted |  13.2014 ns |  16.1816 ns |  0.8870 ns |      - |         - |
-| TaskCompleted      |  11.0325 ns |   4.7350 ns |  0.2595 ns | 0.0048 |      80 B |
-| TaskSuspended      | 423.7023 ns | 510.4639 ns | 27.9802 ns | 0.0134 |     227 B |
-| ValueTaskSuspended | 306.4146 ns | 603.9709 ns | 33.1057 ns | 0.0143 |     244 B |
-| Utf8               |   7.4866 ns |   0.6473 ns |  0.0355 ns |      - |         - |
-| Utf16              |   6.0422 ns |   0.1209 ns |  0.0066 ns |      - |         - |
-| RandomMatch        |   1.5285 ns |   0.1268 ns |  0.0069 ns |      - |         - |
-| ByValue            |   3.6246 ns |   0.4441 ns |  0.0243 ns |      - |         - |
-| ByReference        |   1.8178 ns |   0.0721 ns |  0.0040 ns |      - |         - |
-| Equality           |   1.8737 ns |   0.4842 ns |  0.0265 ns |      - |         - |
-| TryPick            |   0.9533 ns |   0.7182 ns |  0.0394 ns |      - |         - |
-| Map                |   2.5437 ns |   0.7037 ns |  0.0386 ns |      - |         - |
+| Method             | Mean        | Error       | StdDev    | Gen0   | Allocated |
+|------------------- |------------:|------------:|----------:|-------:|----------:|
+| Marker             |    2.800 ns |   0.5206 ns | 0.0285 ns |      - |         - |
+| MarkerBoxed        |   3.3253 ns |   0.5993 ns | 0.0329 ns | 0.0014 |      24 B |
+| Payload            |    3.843 ns |   1.5708 ns | 0.0861 ns | 0.0014 |      24 B |
+| ExtendedError      |   11.415 ns |   4.1161 ns | 0.2256 ns | 0.0100 |     168 B |
+| TaskSkipped        |  10.9692 ns |   7.6276 ns | 0.4181 ns | 0.0048 |      80 B |
+| ValueTaskSkipped   |   8.6760 ns |   0.3096 ns | 0.0170 ns |      - |         - |
+| ValueTaskCompleted |  11.4634 ns |   1.8992 ns | 0.1041 ns |      - |         - |
+| TaskCompleted      |  10.8803 ns |   2.5531 ns | 0.1399 ns | 0.0048 |      80 B |
+| TaskSuspended      | 274.1998 ns |  55.0197 ns | 3.0158 ns | 0.0138 |     230 B |
+| ValueTaskSuspended | 310.9963 ns |  12.2960 ns | 0.6740 ns | 0.0148 |     251 B |
+| Utf8               |   7.7453 ns |   1.2443 ns | 0.0682 ns |      - |         - |
+| Utf16              |   6.6831 ns |   3.1759 ns | 0.1741 ns |      - |         - |
+| RandomMatch        |   1.6042 ns |   0.1420 ns | 0.0078 ns |      - |         - |
+| ByValue            |   2.0351 ns |   0.2547 ns | 0.0140 ns |      - |         - |
+| ByReference        |   1.8853 ns |   0.2622 ns | 0.0144 ns |      - |         - |
+| Equality           |   2.0606 ns |   0.2475 ns | 0.0136 ns |      - |         - |
+| TryPick            |   0.9665 ns |   0.1137 ns | 0.0062 ns |      - |         - |
+| Map                |   2.6646 ns |   0.0608 ns | 0.0033 ns |      - |         - |
 
-The marker, skipped tap and synchronously completed tap save 24, 80 and 80 bytes respectively. Their timing intervals overlap. The suspended ValueTask sample allocated more than the Task sample. The by-reference probe passes the 112-byte value across a non-inlined call. The formatting probes use different payloads, a string for UTF-8 and an integer for UTF-16.
+`Marker` allocates nothing and `MarkerBoxed` allocates 24 bytes. The skipped and synchronously completed ValueTask taps allocate nothing, the matching Task taps allocate 80 bytes each. The timing intervals within each pair overlap. The suspended ValueTask sample allocates 251 bytes and the Task sample 230 bytes. The by-reference probe passes the 112-byte value across a non-inlined call. The formatting probes use different payloads, a string for UTF-8 and an integer for UTF-16.
 
-CI warms each of five paths and checks the current thread for allocations over 100,000 calls each. The checks cover marker dispatch, both synchronous ValueTask paths, randomized matching and UTF-8 string formatting with a nonempty format.
+CI warms nine paths and checks the current thread for allocations over 100,000 calls each. The checks cover marker dispatch, skipped and completed ValueTask taps, completed Bind, Fold and Switch operations, randomized matching, UTF-8 string formatting with a nonempty format and reading an integer JSON case with a reused contract.
 
 ## Source generation
 
 Each input declares named unions in separate syntax trees. `Cold` creates a generator driver and runs it. `UnrelatedEdit` reuses a warmed driver and adds a syntax tree declaring an unrelated class.
 
-| Method        | Count | Mean        | Error        | StdDev    | Gen0      | Gen1      | Gen2     | Allocated   |
-|-------------- |------ |------------:|-------------:|----------:|----------:|----------:|---------:|------------:|
-| **Cold**          | **10**    |    **133.0 μs** |     **96.62 μs** |   **5.30 μs** |   **22.2168** |    **5.3711** |        **-** |   **362.86 KB** |
-| UnrelatedEdit | 10    |    104.4 μs |     14.11 μs |   0.77 μs |    1.7090 |         - |        - |    27.94 KB |
-| **Cold**          | **100**   |  **1,328.0 μs** |    **334.97 μs** |  **18.36 μs** |  **214.8438** |   **80.0781** |        **-** |  **3528.84 KB** |
-| UnrelatedEdit | 100   |    911.4 μs |    101.94 μs |   5.59 μs |   12.6953 |    0.9766 |        - |   220.88 KB |
-| **Cold**          | **1000**  | **24,715.2 μs** |  **4,776.14 μs** | **261.80 μs** | **2468.7500** | **1375.0000** | **312.5000** | **35371.92 KB** |
-| UnrelatedEdit | 1000  | 11,597.0 μs | 11,378.33 μs | 623.68 μs |  125.0000 |   31.2500 |        - |  2196.94 KB |
+The class benchmark uses `UnioBase<int, string>` with 10, 100 and 1,000 declarations.
 
-At 1,000 declarations an unrelated edit allocated about 6% of the memory used by a fresh run. The edit still incurs compiler and driver costs.
+| Method        | Count | Mean         | Error       | StdDev     | Gen0      | Gen1      | Gen2     | Allocated   |
+|-------------- |------ |-------------:|------------:|-----------:|----------:|----------:|---------:|------------:|
+| **Cold**          | **10**    |    **146.17 μs** |    **64.09 μs** |   **3.513 μs** |   **16.8457** |    **0.2441** |        **-** |    **278.4 KB** |
+| UnrelatedEdit | 10    |     99.76 μs |    16.81 μs |   0.922 μs |    1.2207 |         - |        - |    21.54 KB |
+| **Cold**          | **100**   |  **1,487.38 μs** |   **558.58 μs** |  **30.617 μs** |  **162.1094** |   **78.1250** |        **-** |  **2667.69 KB** |
+| UnrelatedEdit | 100   |  1,070.79 μs |   347.23 μs |  19.033 μs |    7.8125 |         - |        - |   156.74 KB |
+| **Cold**          | **1000**  | **25,466.73 μs** | **4,666.90 μs** | **255.808 μs** | **2031.2500** | **2000.0000** | **406.2500** | **26749.95 KB** |
+| UnrelatedEdit | 1000  | 12,457.35 μs | 1,297.78 μs |  71.136 μs |   93.7500 |   31.2500 |        - |  1547.76 KB |
+
+At 1,000 classes an unrelated edit allocates about 5.8% of the memory used by a fresh run. The edit still incurs compiler and driver costs.
+
+The struct benchmark declares 100 readonly structs with the same two case types. All 100 share the same generic method signatures. The generator inserts the concrete case types when it emits each wrapper.
+
+| Method        | Mean       | Error     | StdDev   | Gen0     | Gen1     | Allocated  |
+|-------------- |-----------:|----------:|---------:|---------:|---------:|-----------:|
+| Cold          | 1,387.9 μs | 246.59 μs | 13.52 μs | 277.3438 | 148.4375 | 4536.83 KB |
+| UnrelatedEdit |   860.4 μs |  58.80 μs |  3.22 μs |   9.7656 |        - |  159.88 KB |
+
+## JSON reading
+
+Both probes read the integer 42 from the same UTF-8 envelope. `Document` parses a JSON document and reads its two properties. `Reader` deserializes a two-case union with a reused contract and the first case active. Creating the contract and encoding the input are outside the measurement.
+
+| Method   | Mean     | Error    | StdDev  | Ratio | Gen0   | Allocated | Alloc Ratio |
+|--------- |---------:|---------:|--------:|------:|-------:|----------:|------------:|
+| Document | 141.1 ns | 16.60 ns | 0.91 ns |  1.00 | 0.0043 |      72 B |        1.00 |
+| Reader   | 110.5 ns |  0.51 ns | 0.03 ns |  0.78 |      - |         - |        0.00 |
+
+The reader compares the discriminator in the input buffer. Other payloads, such as strings, may allocate during deserialization.
+
+## Analyzer diagnostics
+
+Each invocation runs the analyzer on an existing compilation. A single method checks `u.IsT0` once before reading `u.AsT0` repeatedly. The measurement includes Roslyn analysis and diagnostic collection.
+
+| Method  | Reads | Mean       | Error       | StdDev    | Gen0     | Gen1     | Gen2     | Allocated  |
+|-------- |------ |-----------:|------------:|----------:|---------:|---------:|---------:|-----------:|
+| **Analyze** | **1**     |   **329.3 μs** |    **37.32 μs** |   **2.05 μs** |   **7.3242** |   **0.9766** |        **-** |  **120.51 KB** |
+| **Analyze** | **100**   |   **944.6 μs** |   **160.05 μs** |   **8.77 μs** |  **35.1563** |  **20.5078** |   **5.8594** |  **478.53 KB** |
+| **Analyze** | **1000**  | **7,379.4 μs** | **3,795.40 μs** | **208.04 μs** | **320.3125** | **312.5000** | **117.1875** | **3786.96 KB** |
 
 ## First miss
 
 Each sample includes the first call in a fresh benchmark process with no warmup. The union holds a Guid. `SlotMiss` checks the slot directly and `FirstTypeMiss` searches for an integer via `TryGetValue`. These numbers include JIT and initialization costs. They do not predict steady-state lookup times.
 
-| Method        | Mean      | Error    | StdDev    | Ratio | RatioSD |
-|-------------- |----------:|---------:|----------:|------:|--------:|
-| SlotMiss      |  61.25 μs | 11.42 μs |  5.974 μs |  1.00 |    0.00 |
-| FirstTypeMiss | 350.86 μs | 27.91 μs | 14.599 μs |  5.77 |    0.52 |
+| Method        | Mean      | Error     | StdDev   | Ratio | RatioSD |
+|-------------- |----------:|----------:|---------:|------:|--------:|
+| SlotMiss      |  66.86 μs |  21.52 μs | 11.26 μs |  1.00 |    0.00 |
+| FirstTypeMiss | 424.44 μs | 102.68 μs | 53.70 μs |  6.48 |    1.15 |
 
 BenchmarkDotNet warns about short iterations for both cold start cases. A single invocation per process keeps the first call isolated.
-
-## Follow-up on large implicit conversions
-
-The earlier tables describe the initial change in da96b1b. On the same Windows x64 host, passing inactive fields as default arguments for implicit conversions brought Create20 down from **3.084 ± 0.071 ns to 1.960 ± 0.029 ns** with the three-launch command above. This trades more JIT code for throughput (373 bytes versus 35). Explicit typed constructors still clear the destination once. Map and TryPick build their results via those constructors, keeping their generated code small.
-
-The nine ShortRun means in ns were Create2 0.919, Create8 1.159, Create20 1.882, MapHit20 2.823, MapMiss20 8.568, Pick20 0.975, Equals20 3.630, Hash20 0.979 and Read20 0.945. All nine reported zero managed allocations. Create8 and MapMiss20 were higher than the previous means with overlapping error intervals. Recheck on each target architecture.

@@ -18,9 +18,12 @@ public sealed class UnioHttpOptions
 
     internal bool TryRule(Type type, out (int Status, Type? Body, Func<object?, IResult>? Handler) rule)
     {
-        for (Type? current = type; current is not null; current = current.BaseType)
+        if (Rules.Count != 0)
         {
-            if (Rules.TryGetValue(current, out rule)) return true;
+            for (Type? current = type; current is not null; current = current.BaseType)
+            {
+                if (Rules.TryGetValue(current, out rule)) return true;
+            }
         }
 
         rule = default;
@@ -78,6 +81,12 @@ public static partial class UnioResultExtensions
         return null;
     }
 
+    // Cache only the convention. ProblemDetails and custom handlers are request-specific.
+    private static class Convention<T>
+    {
+        internal static readonly Rule Rule = Resolve(typeof(T), UnioHttpOptions.Default);
+    }
+
     private static IResult Map<T>(Mapping mapping, T value)
     {
         if (mapping.Options is null)
@@ -90,7 +99,9 @@ public static partial class UnioResultExtensions
         }
 
         // Exceptions follow the same most-specific policy as the exception handler.
-        var rule = Resolve(value is Exception exception ? exception.GetType() : typeof(T), mapping.Options);
+        Rule rule = mapping.Options.Rules.Count == 0 && mapping.Options.UseProblemDetails && value is not Exception
+            ? Convention<T>.Rule
+            : Resolve(value is Exception exception ? exception.GetType() : typeof(T), mapping.Options);
         if (rule.Handler is not null) return rule.Handler(value);
         if (rule.Problem)
         {

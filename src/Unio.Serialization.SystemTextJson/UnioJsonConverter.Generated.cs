@@ -17,8 +17,8 @@ public sealed class UnioJsonConverter<T0, T1> : UnioJsonConverter<Unio<T0, T1>>
         => _names = new CaseNames([first, second]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -46,8 +46,8 @@ public sealed class UnioJsonConverter<T0, T1, T2> : UnioJsonConverter<Unio<T0, T
         => _names = new CaseNames([case0, case1, case2]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -77,8 +77,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3> : UnioJsonConverter<Unio<T
         => _names = new CaseNames([case0, case1, case2, case3]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -110,8 +110,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4> : UnioJsonConverter<Un
         => _names = new CaseNames([case0, case1, case2, case3, case4]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -145,8 +145,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5> : UnioJsonConverte
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -182,8 +182,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6> : UnioJsonConv
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -221,8 +221,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7> : UnioJson
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -262,8 +262,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8> : Unio
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -305,8 +305,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> : 
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -350,8 +350,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -397,8 +397,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -446,8 +446,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -497,8 +497,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -550,8 +550,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -605,8 +605,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -662,8 +662,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -721,8 +721,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16, case17]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -782,8 +782,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16, case17, case18]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),
@@ -845,8 +845,8 @@ public sealed class UnioJsonConverter<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T1
         => _names = new CaseNames([case0, case1, case2, case3, case4, case5, case6, case7, case8, case9, case10, case11, case12, case13, case14, case15, case16, case17, case18, case19]);
 
     /// <inheritdoc/>
-    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> ReadPayload(string name, ref Utf8JsonReader payload)
-        => _names.IndexOf(name) switch
+    protected override Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> ReadFromTokens(ref Utf8JsonReader discriminator, ref Utf8JsonReader payload)
+        => _names.IndexOf(ref discriminator) switch
         {
             0 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T0>())!),
             1 => new Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19>(JsonSerializer.Deserialize(ref payload, Metadata<T1>())!),

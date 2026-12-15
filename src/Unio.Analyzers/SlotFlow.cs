@@ -22,9 +22,10 @@ internal static class SlotFlow
         if (receiver is null) return -1;
 
         ControlFlowGraph graph = context.GetControlFlowGraph();
-        var cache = s_graphs.GetValue(graph, static _ => new(SymbolEqualityComparer.Default));
+        var cache = s_graphs.GetValue(graph, static _ => new(1, 4, SymbolEqualityComparer.Default));
         int arity = access.Property.ContainingType.Arity;
-        var facts = cache.GetOrAdd(receiver, key => Analyze(graph, key, arity, context.CancellationToken));
+        if (!cache.TryGetValue(receiver, out var facts))
+            facts = cache.GetOrAdd(receiver, Analyze(graph, receiver, arity, context.CancellationToken));
         facts.TryGetValue(access.Syntax, out int possible);
         for (int i = 0; i < arity; i++)
         {
@@ -35,22 +36,26 @@ internal static class SlotFlow
 
     private static Dictionary<SyntaxNode, int> Analyze(ControlFlowGraph graph, ISymbol receiver, int arity, CancellationToken token)
     {
-        Dictionary<SyntaxNode, int> facts = new();
+        int reads = 0;
         // Captured writes, ref aliases and exception handlers may change the receiver
         // without an ordinary edge from the write to the read in this graph.
         foreach (IOperation operation in graph.OriginalOperation.DescendantsAndSelf())
         {
             if (operation is IVariableDeclaratorOperation declaration && declaration.Symbol.RefKind != RefKind.None &&
-                References(declaration, receiver)) return facts;
+                References(declaration, receiver)) return new();
             if (operation is ISimpleAssignmentOperation { IsRef: true } alias &&
-                References(alias.Value, receiver)) return facts;
+                References(alias.Value, receiver)) return new();
             if (operation is IAnonymousFunctionOperation or ILocalFunctionOperation or ITryOperation &&
-                operation.Descendants().Any(n => Writes(n, receiver))) return facts;
+                operation.Descendants().Any(n => Writes(n, receiver))) return new();
+            if (operation is IPropertyReferenceOperation property &&
+                SymbolEqualityComparer.Default.Equals(Receiver(property.Instance), receiver)) reads++;
         }
 
+        Dictionary<SyntaxNode, int> facts = new(reads);
         int all = (1 << arity) - 1;
         int[] entry = new int[graph.Blocks.Length];
         Queue<BasicBlock> pending = new();
+        Stack<IOperation> work = new();
         Propagate(graph.Blocks[0], all);
         while (pending.Count != 0)
         {
@@ -74,14 +79,19 @@ internal static class SlotFlow
 
             void Inspect(IOperation root)
             {
-                foreach (IOperation operation in root.DescendantsAndSelf())
+                // Preserve Roslyn's preorder traversal without an iterator per statement.
+                work.Push(root);
+                while (work.Count != 0)
                 {
-                    if (operation is IPropertyReferenceOperation)
+                    IOperation operation = work.Pop();
+                    if (operation is IPropertyReferenceOperation property &&
+                        SymbolEqualityComparer.Default.Equals(Receiver(property.Instance), receiver))
                     {
                         facts.TryGetValue(operation.Syntax, out int previous);
                         facts[operation.Syntax] = previous | slots;
                     }
                     if (Writes(operation, receiver)) slots = all;
+                    foreach (IOperation child in operation.ChildOperations.Reverse()) work.Push(child);
                 }
             }
         }
@@ -104,7 +114,14 @@ internal static class SlotFlow
     };
 
     private static bool References(IOperation root, ISymbol receiver)
-        => root.DescendantsAndSelf().Any(node => SymbolEqualityComparer.Default.Equals(Receiver(node), receiver));
+    {
+        if (root is ILocalReferenceOperation or IParameterReferenceOperation)
+            return SymbolEqualityComparer.Default.Equals(Receiver(root), receiver);
+
+        foreach (IOperation node in root.Descendants())
+            if (SymbolEqualityComparer.Default.Equals(Receiver(node), receiver)) return true;
+        return false;
+    }
 
     private static ISymbol? Receiver(IOperation? operation) => operation switch
     {
