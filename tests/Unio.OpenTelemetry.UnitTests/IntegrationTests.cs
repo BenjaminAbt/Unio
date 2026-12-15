@@ -9,6 +9,15 @@ namespace Unio.OpenTelemetry.UnitTests;
 
 public class IntegrationTests
 {
+    [Fact]
+    public async Task ValidatesArgumentsBeforeCallingTheOperation()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>("operation", () =>
+            UnionTelemetry.TraceAsync<int, string>(null!, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            UnionTelemetry.TraceAsync<int, string>(static _ => new((Outcome)1), new CancellationToken(true)).AsTask());
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -20,6 +29,14 @@ public class IntegrationTests
             Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData
         };
         if (observe) ActivitySource.AddActivityListener(listener);
+        var parent = Activity.Current;
+        var success = await UnionTelemetry.TraceAsync<int, string>(_ =>
+        {
+            if (observe) Assert.Equal("unio.pipeline", Activity.Current?.OperationName);
+            else Assert.Same(parent, Activity.Current);
+            return new((Outcome)1);
+        }, TestContext.Current.CancellationToken);
+        Assert.Equal(1, success.AsT0);
         var token = TestContext.Current.CancellationToken;
         var error = new InvalidOperationException();
         var thrown = UnionTelemetry.TraceAsync<int, string>(_ => throw error, token);
@@ -41,12 +58,18 @@ public class IntegrationTests
         using MeterListener meter = new();
         meter.InstrumentPublished = (instrument, listener) =>
         {
-            if (instrument.Meter.Name is UnionTelemetry.SourceName) listener.EnableMeasurementEvents(instrument);
+            if (instrument.Meter.Name is UnionTelemetry.SourceName)
+            {
+                Assert.Equal("unio.pipeline.calls", instrument.Name);
+                Assert.Equal("{call}", instrument.Unit);
+                listener.EnableMeasurementEvents(instrument);
+            }
         };
         meter.SetMeasurementEventCallback<long>((_, n, tags, _) =>
         {
             Assert.Equal(1, n);
             Assert.Equal(1, tags.Length);
+            Assert.Equal("unio.outcome", tags[0].Key);
             labels.Add((string)tags[0].Value!);
         });
         meter.Start();
