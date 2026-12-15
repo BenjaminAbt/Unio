@@ -57,3 +57,9 @@ Install `Unio.SystemTextJson` to assign a stable `[UnioCase(typeof(int), "count"
 | `UNIO006` | The declaration must be `partial`. |
 | `UNIO007` | Supply one unique nonempty JSON discriminator per case. |
 | `UNIO008` | Explicit types require a readonly struct and storable, closed, non-recursive cases. |
+
+## Named members
+
+`[GenerateUnio(typeof(int), typeof(string), CaseNames = new[] { "Count", "Message" }, DebuggerDisplay = true)]` on a readonly partial struct generates `FromCount(42)`, `IsCount`, `AsCount`, `TryGetCount(out var n)` and the corresponding Message members. Empty marker structs accept an omitted factory argument. The debugger display shows the slot index.
+
+Without CaseNames the generator uses type names where available and omits conflicting aliases. Explicit names must be valid, unique and collision-free (UNIO009). Wire discriminators are configured separately.
