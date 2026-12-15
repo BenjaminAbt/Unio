@@ -114,7 +114,7 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
             if (result.Arity != method.ContainingType.Arity) return;
             for (int i = 0; i < result.Arity; i++)
             {
-                if (method.Name != $"MapT{i}" && !SymbolEqualityComparer.Default.Equals(
+                if (!string.Equals(method.Name, $"MapT{i}", StringComparison.Ordinal) && !SymbolEqualityComparer.Default.Equals(
                     result.TypeArguments[i], method.ContainingType.TypeArguments[i])) return;
             }
             context.ReportDiagnostic(Diagnostic.Create(s_nested, node.GetLocation()));
