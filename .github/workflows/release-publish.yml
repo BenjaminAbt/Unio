@@ -70,6 +70,7 @@ jobs:
               "Unio.Extensions",
               "Unio.OpenApi",
               "Unio.AspNetCore",
+              "Unio.OpenTelemetry",
               "Unio.SourceGenerator",
               "Unio.Analyzers",
               "Unio.MemoryPack",

@@ -23,6 +23,7 @@
     <Project Path="src/Unio.EntityFrameworkCore/Unio.EntityFrameworkCore.csproj" />
     <Project Path="src/Unio.AspNetCore/Unio.AspNetCore.csproj" />
     <Project Path="src/Unio.Extensions/Unio.Extensions.csproj" />
+    <Project Path="src/Unio.OpenTelemetry/Unio.OpenTelemetry.csproj" />
     <Project Path="src/Unio.SourceGenerator/Unio.SourceGenerator.csproj" />
     <Project Path="src/Unio.MemoryPack/Unio.MemoryPack.csproj" />
     <Project Path="src/Unio.Types/Unio.Types.csproj" />
@@ -37,6 +38,7 @@
     <Project Path="tests/Unio.AspNetCore.UnitTests/Unio.AspNetCore.UnitTests.csproj" />
     <Project Path="tests/Unio.EntityFrameworkCore.UnitTests/Unio.EntityFrameworkCore.UnitTests.csproj" />
     <Project Path="tests/Unio.Extensions.UnitTests/Unio.Extensions.UnitTests.csproj" />
+    <Project Path="tests/Unio.OpenTelemetry.UnitTests/Unio.OpenTelemetry.UnitTests.csproj" />
     <Project Path="tests/Unio.SourceGenerator.UnitTests/Unio.SourceGenerator.UnitTests.csproj" />
     <Project Path="tests/Unio.MemoryPack.UnitTests/Unio.MemoryPack.UnitTests.csproj" />
     <Project Path="tests/Unio.Types.UnitTests/Unio.Types.UnitTests.csproj" />
