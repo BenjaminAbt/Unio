@@ -21,12 +21,17 @@ $references = Get-ChildItem $feed -Filter '*.nupkg' | ForEach-Object {
     $id = $_.Name.Substring(0, $_.Name.Length - ".$Version.nupkg".Length)
     '    <PackageReference Include="{0}" Version="[{1}]" />' -f $id, $Version
 }
+$features = Get-ChildItem $feed -Filter '*.nupkg' | ForEach-Object {
+    $_.Name.Substring(0, $_.Name.Length - ".$Version.nupkg".Length).Replace('.', '_')
+}
+if (Test-Path (Join-Path $root 'src/Unio.AspNetCore/MinimalApi/UnioHosting.cs')) { $features += 'Unio_Hosting' }
 $project = Join-Path $work 'Consumer.csproj'
 @"
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants>$($features -join ';')</DefineConstants>
     <OutputType>Exe</OutputType>
     <RestorePackagesPath>cache</RestorePackagesPath>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>

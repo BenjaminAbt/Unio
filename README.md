@@ -39,6 +39,12 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 | [Unio.Types](https://www.nuget.org/packages/Unio.Types) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
 | [Unio.AspNetCore](https://www.nuget.org/packages/Unio.AspNetCore) | Minimal API results and OpenAPI metadata for 2–20 cases | `dotnet add package Unio.AspNetCore` |
 | [Unio.Extensions](https://www.nuget.org/packages/Unio.Extensions) | Functional helpers and task extensions | `dotnet add package Unio.Extensions` |
+| [Unio.Validation](src/Unio.Validation/readme.md) | Collect independent validation errors | `dotnet add package Unio.Validation` |
+| [Unio.Testing](src/Unio.Testing/readme.md) | Assert typed slots and payloads | `dotnet add package Unio.Testing` |
+| [Unio.EntityFrameworkCore](src/Unio.EntityFrameworkCore/readme.md) | Persist JSON contracts with change tracking | `dotnet add package Unio.EntityFrameworkCore` |
+| [Unio.MemoryPack](src/Unio.MemoryPack/readme.md) | Serialize tagged binary values with checked slot indices | `dotnet add package Unio.MemoryPack` |
+| [Unio.OpenApi](src/Unio.OpenApi/readme.md) | Describe JSON unions and HTTP response schemas | `dotnet add package Unio.OpenApi` |
+| [Unio.OpenTelemetry](src/Unio.OpenTelemetry/readme.md) | Trace pipeline outcomes and count calls | `dotnet add package Unio.OpenTelemetry` |
 
 Runtime packages target .NET 8, 9, 10, and 11. .NET 8 and 9 are compatibility targets for existing apps. The source generator runs at build time and requires Roslyn 5.0 or later (.NET 10 SDK or later), including when the app targets .NET 8 or 9. Native C# union patterns require both .NET 11 and C# 15.
 

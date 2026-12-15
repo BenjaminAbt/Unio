@@ -6,6 +6,15 @@ using Unio.AspNetCore.MinimalApi;
 using Unio.Extensions;
 using Unio.SystemTextJson;
 using Unio.Types;
+#if Unio_EntityFrameworkCore
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using Unio.EntityFrameworkCore;
+#endif
+#if Unio_Validation
+using Unio.Validation;
+using Unio.Testing;
+#endif
 
 var contract = new UnioJsonConverter<int, long, int>(Payloads.Default, "a", "b", "c").CreateTypeInfo();
 if (JsonSerializer.Deserialize("""{"type":"c","value":7}""", contract).Index != 2)
@@ -20,7 +29,49 @@ Unio<int, NotFound> miss = new NotFound();
 var observed = await miss.TapT0ValueAsync(static _ => ValueTask.CompletedTask);
 if (((IStatusCodeHttpResult)observed.ToHttpResult()).StatusCode != 404)
     throw new InvalidOperationException("Unexpected HTTP mapping.");
+var choice = new Choice(42);
+if (choice.AsUnion().AsT1 != 42) throw new InvalidOperationException("Reserved wrapper member lost.");
+#if Unio_Hosting
+var policies = new UnioHttpOptions();
+policies.Map<FileNotFoundException>(404);
+Unio<int, IOException> broad = new FileNotFoundException();
+if (((IStatusCodeHttpResult)broad.ToMappedHttpResult(policies)).StatusCode != 404)
+    throw new InvalidOperationException("Exception rule lost.");
+#endif
+#if Unio_Validation
+UnionAssert.RequireEqual(7, 7.ValidateAll<int, string>(static n => n).RequireT0());
+#endif
+#if Unio_MemoryPack
+Unio<int, long> number = 7L;
+var bytes = Unio.MemoryPack.UnionBinary.Serialize(number);
+if (Unio.MemoryPack.UnionBinary.Deserialize<int, long>(bytes).AsT1 != 7L)
+    throw new InvalidOperationException("Binary case lost.");
+#endif
+#if Unio_OpenApi
+var responses = new System.Text.Json.Nodes.JsonObject();
+var schema = new System.Text.Json.Nodes.JsonObject { ["type"] = "integer" };
+Unio.OpenApi.UnionSchemas.AddUnionResponses(responses, (200, "First", schema), (200, "Second", schema));
+if (!System.Text.Json.Nodes.JsonNode.DeepEquals(schema, responses["200"]["content"]["application/json"]["schema"]))
+    throw new InvalidOperationException("Duplicate schemas.");
+#endif
+#if Unio_OpenTelemetry
+var traced = Unio.OpenTelemetry.UnionTelemetry.TraceAsync<int,string>(static _ => throw new FormatException());
+try { await traced; throw new InvalidOperationException("Missing failure."); }
+catch (FormatException) { }
+#endif
+#if Unio_EntityFrameworkCore
+var model = new ModelBuilder(new ConventionSet());
+var property = model.Entity<Row>().Property(static row => row.Count).HasUnionJson(info);
+var converter = property.Metadata.GetValueConverter()!;
+if (((Count)converter.ConvertFromProvider(converter.ConvertToProvider(count))).AsT1 != 7L)
+    throw new InvalidOperationException("Entity conversion lost the slot.");
+#endif
 Console.WriteLine($"{Environment.Version} {json}");
+
+internal sealed class Row { public Count Count { get; set; } }
+internal sealed class Union {}
+[GenerateUnio(typeof(Union), typeof(int))]
+internal readonly partial struct Choice;
 
 [GenerateUnio(typeof(int), typeof(long))]
 [UnioCase(typeof(int), "i")]

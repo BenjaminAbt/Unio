@@ -38,6 +38,42 @@ public class PipelineContractTests
         Assert.Equal(left, await c);
     }
 
+    [Fact]
+    public async Task TaskOperatorsAvoidCapturingCallerContext()
+    {
+        Unio<int, string> left = 1;
+        Unio<int, string> right = "a";
+        var probe = new SchedulingProbe();
+        var gate = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task[] pending;
+        var previous = SynchronizationContext.Current;
+        try
+        {
+            SynchronizationContext.SetSynchronizationContext(probe);
+            pending = [left.BindT0Async(_ => gate.Task), right.BindT1Async(_ => gate.Task),
+                left.TapT0Async(_ => gate.Task), right.TapT1Async(_ => gate.Task)];
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+        gate.SetResult(42);
+        await Task.WhenAll(pending);
+        Assert.Equal(0, probe.Posts);
+    }
+
+    private sealed class SchedulingProbe : SynchronizationContext
+    {
+        private int _posts;
+        public int Posts => _posts;
+
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            Interlocked.Increment(ref _posts);
+            base.Post(d, state);
+        }
+    }
+
     private sealed class Probe : IValueTaskSource<int>, IValueTaskSource
     {
         private ManualResetValueTaskSourceCore<int> _source;
