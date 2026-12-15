@@ -45,3 +45,16 @@ The package enables AOT and trimming analyzers and verifies reference AOT metada
 ## Explicit slot selection
 
 Use `Unio<string, string>.FromT0("ok")` or `Unio<string, string>.FromT1("error")` to select an exact slot. Every arity exposes a factory per case. A null reference keeps its chosen slot.
+
+## Distinguish a stored null from a different slot
+
+Use the Boolean returned by `TryGetTn` to decide whether the slot matched. Both output values below are null.
+
+```csharp
+using Unio;
+
+var missing = Unio<string?, string?>.FromT1(null);
+Console.WriteLine(missing.Index);              // 1
+Console.WriteLine(missing.TryGetT1(out _));    // True
+Console.WriteLine(missing.TryGetT0(out _));    // False
+```
