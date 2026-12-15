@@ -7,6 +7,9 @@
 
   <PropertyGroup Label="Package">
     <PackageId>Unio.Extensions</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Compose Unio results with typed pipelines, async streams, cancellation and collection operators.</Description>
+    <PackageTags>$(PackageTags) async pipelines</PackageTags>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
   </PropertyGroup>

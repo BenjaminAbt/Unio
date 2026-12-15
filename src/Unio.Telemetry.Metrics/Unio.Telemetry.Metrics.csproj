@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Unio.Telemetry.Metrics</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Count Unio outcomes and measure operation durations with System.Diagnostics.Metrics on .NET.</Description>
+    <PackageTags>$(PackageTags) metrics diagnostics histogram</PackageTags>
+    <IsPackable>true</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Unio/Unio.csproj" />
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

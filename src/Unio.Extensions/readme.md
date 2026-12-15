@@ -1,5 +1,7 @@
 # Unio.Extensions
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 Compose two-case results with `Task` or `ValueTask` and use typed synchronous operators for unions with up to 20 cases.
 
 Targets .NET 8, .NET 9, .NET 10 and .NET 11. Compatible with Native AOT and trimming; reference AOT metadata is verified on .NET 10 and newer.

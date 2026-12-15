@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup Label="Native AOT">
+    <IsAotCompatible>true</IsAotCompatible>
+    <VerifyReferenceAotCompatibility Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">true</VerifyReferenceAotCompatibility>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <PackageId>Unio.Serialization.SystemTextJson</PackageId>
+    <AssemblyName>Unio.SystemTextJson</AssemblyName>
+    <RootNamespace>Unio.SystemTextJson</RootNamespace>
+    <Title>$(PackageId)</Title>
+    <Description>Serialize Unio values with explicit System.Text.Json discriminators and source-generated JSON metadata.</Description>
+    <PackageTags>$(PackageTags) json system-text-json</PackageTags>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Unio/Unio.csproj" />
+  </ItemGroup>
+
+</Project>

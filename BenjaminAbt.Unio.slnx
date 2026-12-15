@@ -14,33 +14,35 @@
   </Folder>
 
   <Folder Name="/src/">
-    <Project Path="src/Unio.Validation/Unio.Validation.csproj" />
+    <Project Path="src/Unio.Extensions.Validations/Unio.Extensions.Validations.csproj" />
     <Project Path="src/Unio.Testing/Unio.Testing.csproj" />
     <Project Path="src/Unio.CodeFixes/Unio.CodeFixes.csproj" />
-    <Project Path="src/Unio.SystemTextJson/Unio.SystemTextJson.csproj" />
-    <Project Path="src/Unio.OpenApi/Unio.OpenApi.csproj" />
+    <Project Path="src/Unio.Serialization.SystemTextJson/Unio.Serialization.SystemTextJson.csproj" />
+    <Project Path="src/Unio.Web.OpenApi/Unio.Web.OpenApi.csproj" />
     <Project Path="src/Unio.Analyzers/Unio.Analyzers.csproj" />
-    <Project Path="src/Unio.EntityFrameworkCore/Unio.EntityFrameworkCore.csproj" />
+    <Project Path="src/Unio.Persistence.EntityFrameworkCore/Unio.Persistence.EntityFrameworkCore.csproj" />
     <Project Path="src/Unio.AspNetCore/Unio.AspNetCore.csproj" />
     <Project Path="src/Unio.Extensions/Unio.Extensions.csproj" />
-    <Project Path="src/Unio.OpenTelemetry/Unio.OpenTelemetry.csproj" />
+    <Project Path="src/Unio.Telemetry.Metrics/Unio.Telemetry.Metrics.csproj" />
+    <Project Path="src/Unio.Telemetry.OpenTelemetry/Unio.Telemetry.OpenTelemetry.csproj" />
     <Project Path="src/Unio.SourceGenerator/Unio.SourceGenerator.csproj" />
-    <Project Path="src/Unio.MemoryPack/Unio.MemoryPack.csproj" />
+    <Project Path="src/Unio.Serialization.MemoryPack/Unio.Serialization.MemoryPack.csproj" />
     <Project Path="src/Unio.Types/Unio.Types.csproj" />
     <Project Path="src/Unio/Unio.csproj" />
   </Folder>
 
   <Folder Name="/tests/">
-    <Project Path="tests/Unio.Validation.UnitTests/Unio.Validation.UnitTests.csproj" />
+    <Project Path="tests/Unio.Extensions.Validations.UnitTests/Unio.Extensions.Validations.UnitTests.csproj" />
     <Project Path="tests/Unio.Analyzers.UnitTests/Unio.Analyzers.UnitTests.csproj" />
     <Project Path="tests/Unio.AotCompatibility/Unio.AotCompatibility.csproj" />
-    <Project Path="tests/Unio.OpenApi.UnitTests/Unio.OpenApi.UnitTests.csproj" />
+    <Project Path="tests/Unio.Web.OpenApi.UnitTests/Unio.Web.OpenApi.UnitTests.csproj" />
     <Project Path="tests/Unio.AspNetCore.UnitTests/Unio.AspNetCore.UnitTests.csproj" />
-    <Project Path="tests/Unio.EntityFrameworkCore.UnitTests/Unio.EntityFrameworkCore.UnitTests.csproj" />
+    <Project Path="tests/Unio.Persistence.EntityFrameworkCore.UnitTests/Unio.Persistence.EntityFrameworkCore.UnitTests.csproj" />
     <Project Path="tests/Unio.Extensions.UnitTests/Unio.Extensions.UnitTests.csproj" />
-    <Project Path="tests/Unio.OpenTelemetry.UnitTests/Unio.OpenTelemetry.UnitTests.csproj" />
+    <Project Path="tests/Unio.Telemetry.Metrics.UnitTests/Unio.Telemetry.Metrics.UnitTests.csproj" />
+    <Project Path="tests/Unio.Telemetry.OpenTelemetry.UnitTests/Unio.Telemetry.OpenTelemetry.UnitTests.csproj" />
     <Project Path="tests/Unio.SourceGenerator.UnitTests/Unio.SourceGenerator.UnitTests.csproj" />
-    <Project Path="tests/Unio.MemoryPack.UnitTests/Unio.MemoryPack.UnitTests.csproj" />
+    <Project Path="tests/Unio.Serialization.MemoryPack.UnitTests/Unio.Serialization.MemoryPack.UnitTests.csproj" />
     <Project Path="tests/Unio.Types.UnitTests/Unio.Types.UnitTests.csproj" />
     <Project Path="tests/Unio.UnitTests/Unio.UnitTests.csproj" />
   </Folder>

@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [Extensions, Validation, Testing, MemoryPack, OpenApi, OpenTelemetry, EntityFrameworkCore]
+        project: [Extensions, Extensions.Validations, Testing, Serialization.MemoryPack, Web.OpenApi, Telemetry.Metrics, Telemetry.OpenTelemetry, Persistence.EntityFrameworkCore]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -72,7 +72,7 @@ jobs:
         run: |
           dotnet tool install --global dotnet-stryker --version 5.2.0
           $project = '${{ matrix.project }}'
-          $tests = if ($project -eq 'Testing') { 'Validation' } else { $project }
+          $tests = if ($project -eq 'Testing') { 'Extensions.Validations' } else { $project }
           Set-Location "tests/Unio.$tests.UnitTests"
           dotnet stryker --project "Unio.$project.csproj" --test-runner mtp --target-framework net11.0 `
             --reporter json --reporter ClearText --output "$env:GITHUB_WORKSPACE/artifacts/mutations" `

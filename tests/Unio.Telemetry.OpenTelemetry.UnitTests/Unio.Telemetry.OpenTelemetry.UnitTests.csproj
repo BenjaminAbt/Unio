@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Unio.Telemetry.OpenTelemetry/Unio.Telemetry.OpenTelemetry.csproj" />
+  </ItemGroup>
+</Project>

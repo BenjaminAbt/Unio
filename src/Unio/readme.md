@@ -1,5 +1,7 @@
 # Unio
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 Discriminated unions with 2–20 cases for .NET 8, 9, 10, and 11. The generic `readonly struct` stores each case in a typed field.
 
 ```csharp

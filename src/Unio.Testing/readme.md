@@ -1,5 +1,7 @@
 # Unio.Testing
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 Import `Unio.Testing` in a test. Use `result.RequireT0()` or `result.RequireT1()` to obtain a typed payload. `UnionAssert.RequireEqual("ok", result.RequireT0(), StringComparer.OrdinalIgnoreCase)` can use a custom payload comparer. Failure messages omit payload values.
 
 ## Check the slot before the payload

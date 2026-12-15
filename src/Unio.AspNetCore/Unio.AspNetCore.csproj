@@ -9,6 +9,9 @@
 
   <PropertyGroup Label="Package">
     <PackageId>Unio.AspNetCore</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Map Unio results to ASP.NET Core Minimal APIs and MVC responses with shared HTTP policies.</Description>
+    <PackageTags>$(PackageTags) aspnetcore minimal-api</PackageTags>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
   </PropertyGroup>

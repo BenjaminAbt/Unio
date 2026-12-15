@@ -35,30 +35,45 @@ Start with `dotnet add package Unio`. Each package name below links to its usage
 | Package | Purpose | Command |
 | --- | --- | --- |
 | [Unio](src/Unio/readme.md) | Generic unions, `UnioBase<...>`, and `[GenerateUnio]` | `dotnet add package Unio` |
-| [Unio.SourceGenerator](src/Unio.SourceGenerator/readme.md) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
-| [Unio.SystemTextJson](src/Unio.SystemTextJson/readme.md) | Explicit case names and AOT-compatible JSON contracts | `dotnet add package Unio.SystemTextJson` |
-| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Fourteen optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
 | [Unio.Types](src/Unio.Types/readme.md) | Result and marker types such as `Success<T>`, `None`, and `NotFound` | `dotnet add package Unio.Types` |
-| [Unio.AspNetCore](src/Unio.AspNetCore/readme.md) | Shared HTTP policies for Minimal APIs, MVC, filters and exception handling | `dotnet add package Unio.AspNetCore` |
 | [Unio.Extensions](src/Unio.Extensions/readme.md) | Cancellable pipelines, async streams and typed operators for 2–20 cases | `dotnet add package Unio.Extensions` |
-| [Unio.Validation](src/Unio.Validation/readme.md) | Collect independent validation errors | `dotnet add package Unio.Validation` |
+| [Unio.Extensions.Validations](src/Unio.Extensions.Validations/readme.md) | Collect independent validation errors | `dotnet add package Unio.Extensions.Validations` |
+| [Unio.Serialization.SystemTextJson](src/Unio.Serialization.SystemTextJson/readme.md) | Explicit case names and AOT-compatible JSON contracts | `dotnet add package Unio.Serialization.SystemTextJson` |
+| [Unio.Serialization.MemoryPack](src/Unio.Serialization.MemoryPack/readme.md) | Serialize tagged binary values with checked slot indices | `dotnet add package Unio.Serialization.MemoryPack` |
+| [Unio.Persistence.EntityFrameworkCore](src/Unio.Persistence.EntityFrameworkCore/readme.md) | Persist JSON contracts with change tracking | `dotnet add package Unio.Persistence.EntityFrameworkCore` |
+| [Unio.AspNetCore](src/Unio.AspNetCore/readme.md) | Shared HTTP policies for Minimal APIs, MVC, filters and exception handling | `dotnet add package Unio.AspNetCore` |
+| [Unio.Web.OpenApi](src/Unio.Web.OpenApi/readme.md) | Describe JSON unions and HTTP response schemas | `dotnet add package Unio.Web.OpenApi` |
+| [Unio.Telemetry.Metrics](src/Unio.Telemetry.Metrics/readme.md) | Count outcomes and measure durations with System.Diagnostics.Metrics | `dotnet add package Unio.Telemetry.Metrics` |
+| [Unio.Telemetry.OpenTelemetry](src/Unio.Telemetry.OpenTelemetry/readme.md) | Trace pipeline outcomes and count calls | `dotnet add package Unio.Telemetry.OpenTelemetry` |
 | [Unio.Testing](src/Unio.Testing/readme.md) | Assert typed slots and payloads | `dotnet add package Unio.Testing` |
-| [Unio.EntityFrameworkCore](src/Unio.EntityFrameworkCore/readme.md) | Persist JSON contracts with change tracking | `dotnet add package Unio.EntityFrameworkCore` |
-| [Unio.MemoryPack](src/Unio.MemoryPack/readme.md) | Serialize tagged binary values with checked slot indices | `dotnet add package Unio.MemoryPack` |
-| [Unio.OpenApi](src/Unio.OpenApi/readme.md) | Describe JSON unions and HTTP response schemas | `dotnet add package Unio.OpenApi` |
-| [Unio.OpenTelemetry](src/Unio.OpenTelemetry/readme.md) | Trace pipeline outcomes and count calls | `dotnet add package Unio.OpenTelemetry` |
+| [Unio.SourceGenerator](src/Unio.SourceGenerator/readme.md) | Generates named classes and readonly structs | `dotnet add package Unio.SourceGenerator` |
+| [Unio.Analyzers](src/Unio.Analyzers/readme.md) | Fourteen optional Roslyn diagnostics and five IDE fixes | `dotnet add package Unio.Analyzers` |
 
 Runtime packages target .NET 8, 9, 10, and 11. .NET 8 and 9 are compatibility targets for existing apps. The source generator runs at build time and requires Roslyn 5.0 or later (.NET 10 SDK or later), including when the app targets .NET 8 or 9. Native C# union patterns require both .NET 11 and C# 15.
+
+### Upgrading to Unio 4
+
+Update all Unio packages to the same 4.x version. Replace the following package IDs in your project and any central version declarations together. Keep the existing C# imports. Each replacement ships the same assembly name as its predecessor, so remove the old reference when adding the new one.
+
+| Previous package ID | New package ID |
+| --- | --- |
+| `Unio.SystemTextJson` | `Unio.Serialization.SystemTextJson` |
+| `Unio.MemoryPack` | `Unio.Serialization.MemoryPack` |
+| `Unio.EntityFrameworkCore` | `Unio.Persistence.EntityFrameworkCore` |
+| `Unio.OpenApi` | `Unio.Web.OpenApi` |
+| `Unio.OpenTelemetry` | `Unio.Telemetry.OpenTelemetry` |
+
+For validation, install `Unio.Extensions.Validations` and use `using Unio.Validation;`. The NuGet package named `Unio.Validation` belongs to a different project.
 
 ## Usage
 
 | When you need to… | Start with |
 | --- | --- |
 | Distinguish two slots of the same type, including nulls | [Explicit slot selection](src/Unio/readme.md#explicit-slot-selection) |
-| Stop at the first error or collect every failure | [Sequence and Traverse](src/Unio.Extensions/readme.md#fallible-steps-and-collections) or [ValidateAll and Collect](src/Unio.Validation/readme.md) |
-| Preserve the selected case across storage and HTTP | [JSON discriminators](src/Unio.SystemTextJson/readme.md), [EF Core conversion](src/Unio.EntityFrameworkCore/readme.md) and [OpenAPI schemas](src/Unio.OpenApi/readme.md) |
+| Stop at the first error or collect every failure | [Sequence and Traverse](src/Unio.Extensions/readme.md#fallible-steps-and-collections) or [ValidateAll and Collect](src/Unio.Extensions.Validations/readme.md) |
+| Preserve the selected case across storage and HTTP | [JSON discriminators](src/Unio.Serialization.SystemTextJson/readme.md), [EF Core conversion](src/Unio.Persistence.EntityFrameworkCore/readme.md) and [OpenAPI schemas](src/Unio.Web.OpenApi/readme.md) |
 | Map the same errors in controllers and endpoints | [Shared HTTP policy](src/Unio.AspNetCore/readme.md#shared-http-policy) |
-| Track outcomes without exposing payloads | [Pipeline tracing and metrics](src/Unio.OpenTelemetry/readme.md) |
+| Track outcomes without exposing payloads | [.NET counters and durations](src/Unio.Telemetry.Metrics/readme.md) or [OpenTelemetry spans and counts](src/Unio.Telemetry.OpenTelemetry/readme.md) |
 
 ### Generic unions
 
@@ -223,7 +238,7 @@ Unio 3.0 marks generic unions and C# 15-generated named unions as C# union types
 
 ### System.Text.Json (.NET 11)
 
-For stable case names across .NET 8–11, use the optional [Unio.SystemTextJson package](src/Unio.SystemTextJson/readme.md). It supports generic and generated named unions with 2–20 cases. A discriminator such as `{"type":"large","value":7}` distinguishes two numeric cases even when both accept the same JSON number.
+For stable case names across .NET 8–11, use the optional [Unio.Serialization.SystemTextJson package](src/Unio.Serialization.SystemTextJson/readme.md). It supports generic and generated named unions with 2–20 cases. A discriminator such as `{"type":"large","value":7}` distinguishes two numeric cases even when both accept the same JSON number.
 
 The built-in union contract writes the stored value without a wrapper or discriminator. Reading selects a case by JSON token kind. A token kind with no matching case or multiple matching cases throws `JsonException`. Examples include a boolean for `Unio<int, string>` and a number for `Unio<int, long>`. For ambiguous payloads, configure a type classifier or a custom converter. [System.Text.Json union contracts](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types)
 
@@ -463,7 +478,7 @@ The [quality guide](docs/quality.md) covers API compatibility, isolated NuGet co
 After updating the code generator, regenerate the checked-in union types:
 
 ```shell
-dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.SystemTextJson/UnioJsonConverter.Generated.cs src/Unio.Extensions/WidePipelineExtensions.Generated.cs
+dotnet run --project tools/Unio.CodeGen --framework net11.0 -- src/Unio src/Unio.AspNetCore/MinimalApi/UnioResultExtensions.Generated.cs src/Unio.Serialization.SystemTextJson/UnioJsonConverter.Generated.cs src/Unio.Extensions/WidePipelineExtensions.Generated.cs
 ```
 
 | Target | Default C# version | Used for |

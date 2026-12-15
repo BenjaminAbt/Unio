@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Unio.Web.OpenApi</PackageId>
+    <AssemblyName>Unio.OpenApi</AssemblyName>
+    <RootNamespace>Unio.OpenApi</RootNamespace>
+    <Title>$(PackageId)</Title>
+    <Description>Describe Unio JSON discriminators and HTTP response schemas in OpenAPI 3 documents.</Description>
+    <PackageTags>$(PackageTags) openapi</PackageTags>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Unio.Serialization.SystemTextJson/Unio.Serialization.SystemTextJson.csproj" />
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

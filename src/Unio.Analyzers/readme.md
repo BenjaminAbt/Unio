@@ -1,5 +1,7 @@
 # Unio.Analyzers
 
+![Unio logo](https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png)
+
 Optional Roslyn 5.0+ diagnostics for generic unions. Install as a development dependency. All rules default to informational severity. Set individual severities in `.editorconfig`, for example `dotnet_diagnostic.UNIO104.severity = warning`.
 
 | Rule | Review |

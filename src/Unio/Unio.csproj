@@ -7,6 +7,9 @@
 
   <PropertyGroup Label="Package">
     <PackageId>Unio</PackageId>
+    <Title>$(PackageId)</Title>
+    <Description>Discriminated unions with 2–20 cases for C#, typed slot access, exhaustive matching and value equality.</Description>
+    <PackageTags>$(PackageTags) pattern-matching</PackageTags>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
   </PropertyGroup>

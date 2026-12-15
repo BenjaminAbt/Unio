@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Unio.Extensions.Validations</PackageId>
+    <AssemblyName>Unio.Validation</AssemblyName>
+    <RootNamespace>Unio.Validation</RootNamespace>
+    <Title>$(PackageId)</Title>
+    <Description>Evaluate independent rules and collect validation errors in declaration order with Unio.</Description>
+    <PackageTags>$(PackageTags) validation</PackageTags>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Unio/Unio.csproj" />
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>
