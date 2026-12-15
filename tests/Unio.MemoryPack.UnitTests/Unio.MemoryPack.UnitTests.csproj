@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Unio.MemoryPack/Unio.MemoryPack.csproj" />
+  </ItemGroup>
+</Project>
