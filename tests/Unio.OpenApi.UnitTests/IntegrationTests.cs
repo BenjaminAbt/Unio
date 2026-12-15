@@ -34,6 +34,32 @@ public class IntegrationTests
     }
 
     [Fact]
+    public void IdenticalOrOverlappingResponsesRemainValid()
+    {
+        JsonObject integer = new() { ["type"] = "integer" };
+        JsonObject responses = new();
+        responses.AddUnionResponses((200, "First", integer), (200, "Second", integer.DeepClone().AsObject()));
+        Assert.True(JsonNode.DeepEquals(integer, responses["200"]!["content"]!["application/json"]!["schema"]));
+        Assert.Equal("First / Second", responses["200"]!["description"]!.GetValue<string>());
+        Assert.Null(integer.Parent);
+
+        foreach (var alternative in new JsonObject[]
+        {
+            new() { ["type"] = "number" }, new() { ["type"] = "string", ["nullable"] = true },
+            new() { ["$ref"] = "#/components/schemas/B" }, new() { ["type"] = 1 },
+            new() { ["type"] = "null" }, new() { ["type"] = "integer", ["minimum"] = 0 }
+        })
+        {
+            JsonObject other = new();
+            other.AddUnionResponses((200, "A", integer), (200, "B", alternative));
+            Assert.Equal(2, other["200"]!["content"]!["application/json"]!["schema"]!["anyOf"]!.AsArray().Count);
+        }
+        responses.AddUnionResponses((201, "A", new() { ["type"] = "boolean" }),
+            (201, "B", new() { ["type"] = "object" }), (201, "C", new() { ["type"] = "array" }));
+        Assert.Equal(3, responses["201"]!["content"]!["application/json"]!["schema"]!["oneOf"]!.AsArray().Count);
+    }
+
+    [Fact]
     public void MultipleBodiesPerStatus()
     {
         JsonObject responses = new();
