@@ -42,5 +42,10 @@ if (args.Length > 2)
     await File.WriteAllTextAsync(args[2], JsonGenerator.Generate()).ConfigureAwait(false);
 }
 
+if (args.Length > 3)
+{
+    await File.WriteAllTextAsync(args[3], PipelineGenerator.Generate()).ConfigureAwait(false);
+}
+
 Console.WriteLine("Done.");
 return 0;
