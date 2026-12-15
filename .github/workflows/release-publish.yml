@@ -66,6 +66,7 @@ jobs:
               "Unio.Testing",
               "Unio",
               "Unio.Types",
+              "Unio.EntityFrameworkCore",
               "Unio.Extensions",
               "Unio.OpenApi",
               "Unio.AspNetCore",
