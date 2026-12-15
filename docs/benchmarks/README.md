@@ -97,3 +97,9 @@ Each sample includes the first call in a fresh benchmark process with no warmup.
 | FirstTypeMiss | 350.86 μs | 27.91 μs | 14.599 μs |  5.77 |    0.52 |
 
 BenchmarkDotNet warns about short iterations for both cold start cases. A single invocation per process keeps the first call isolated.
+
+## Follow-up on large implicit conversions
+
+The earlier tables describe the initial change in da96b1b. On the same Windows x64 host, passing inactive fields as default arguments for implicit conversions brought Create20 down from **3.084 ± 0.071 ns to 1.960 ± 0.029 ns** with the three-launch command above. This trades more JIT code for throughput (373 bytes versus 35). Explicit typed constructors still clear the destination once. Map and TryPick build their results via those constructors, keeping their generated code small.
+
+The nine ShortRun means in ns were Create2 0.919, Create8 1.159, Create20 1.882, MapHit20 2.823, MapMiss20 8.568, Pick20 0.975, Equals20 3.630, Hash20 0.979 and Read20 0.945. All nine reported zero managed allocations. Create8 and MapMiss20 were higher than the previous means with overlapping error intervals. Recheck on each target architecture.

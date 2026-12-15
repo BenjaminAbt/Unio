@@ -73,6 +73,25 @@ internal static class CodeGenerator
 
         sb.AppendLine();
 
+
+        // Passing the inactive fields explicitly avoids a clearing loop for large implicit conversions.
+        StringBuilder ctorParams = new();
+        ctorParams.Append("byte index");
+        for (int i = 0; i < arity; i++)
+        {
+            ctorParams.Append($", T{i}? value{i} = default");
+        }
+
+        sb.AppendLine($"    private Unio({ctorParams})");
+        sb.AppendLine("    {");
+        sb.AppendLine("        _index = index;");
+        for (int i = 0; i < arity; i++)
+        {
+            sb.AppendLine($"        _value{i} = value{i};");
+        }
+
+        sb.AppendLine("    }");
+
         // Public typed constructors on every target framework. On .NET 11 they are the union creation members
         // of the C# 15 union type; everywhere they also work for case types without implicit conversion (interfaces).
         for (int i = 0; i < arity; i++)
@@ -81,8 +100,8 @@ internal static class CodeGenerator
             sb.AppendLine("    /// <param name=\"value\">The value to store.</param>");
             sb.AppendLine($"    /// <remarks>Equivalent to the implicit conversion from <typeparamref name=\"T{i}\"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>");
             sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            // Zero the destination once. Passing a default argument for every other slot
-            // makes the JIT materialize an entire argument list at high arities.
+            // Transforms use typed constructors to write directly into the return buffer.
+            // This avoids materializing a full argument list for each arm of the switch.
             sb.AppendLine($"    public Unio(T{i} value) {{ this = default; _index = {i}; _value{i} = value; }}");
             sb.AppendLine();
         }
@@ -276,7 +295,7 @@ internal static class CodeGenerator
                     continue;
                 }
 
-                sb.AppendLine($"            {j} => _value{j}!,");
+                sb.AppendLine($"            {j} => new(_value{j}!),");
             }
 
             sb.AppendLine("            _ => throw new InvalidOperationException(\"Invalid union state.\")");
@@ -427,7 +446,7 @@ internal static class CodeGenerator
         {
             sb.AppendLine($"    /// <summary>Creates a union holding a value of type <typeparamref name=\"T{i}\"/>.</summary>");
             sb.AppendLine("    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            sb.AppendLine($"    public static implicit operator {structName}(T{i} value) => new(value);");
+            sb.AppendLine($"    public static implicit operator {structName}(T{i} value) => new({i}, value{i}: value);");
             sb.AppendLine();
         }
 

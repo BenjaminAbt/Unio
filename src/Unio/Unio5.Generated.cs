@@ -36,6 +36,15 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
     private readonly T3? _value3;
     private readonly T4? _value4;
 
+    private Unio(byte index, T0? value0 = default, T1? value1 = default, T2? value2 = default, T3? value3 = default, T4? value4 = default)
+    {
+        _index = index;
+        _value0 = value0;
+        _value1 = value1;
+        _value2 = value2;
+        _value3 = value3;
+        _value4 = value4;
+    }
     /// <summary>Initializes a new union holding a value of type <typeparamref name="T0"/>.</summary>
     /// <param name="value">The value to store.</param>
     /// <remarks>Equivalent to the implicit conversion from <typeparamref name="T0"/>; also works for interface types, which C# does not allow in user-defined conversions. On .NET 11 this is a union creation member of the C# 15 union type.</remarks>
@@ -348,10 +357,10 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
         value = default!;
         remainder = _index switch
         {
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -365,10 +374,10 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            2 => _value2!,
-            3 => _value3!,
-            4 => _value4!,
+            0 => new(_value0!),
+            2 => new(_value2!),
+            3 => new(_value3!),
+            4 => new(_value4!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -382,10 +391,10 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            3 => _value3!,
-            4 => _value4!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            3 => new(_value3!),
+            4 => new(_value4!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -399,10 +408,10 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            4 => _value4!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            4 => new(_value4!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -416,10 +425,10 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
         value = default!;
         remainder = _index switch
         {
-            0 => _value0!,
-            1 => _value1!,
-            2 => _value2!,
-            3 => _value3!,
+            0 => new(_value0!),
+            1 => new(_value1!),
+            2 => new(_value2!),
+            3 => new(_value3!),
             _ => throw new InvalidOperationException("Invalid union state.")
         };
         return false;
@@ -531,23 +540,23 @@ public readonly struct Unio<T0, T1, T2, T3, T4> : IEquatable<Unio<T0, T1, T2, T3
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T0"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4>(T0 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4>(T0 value) => new(0, value0: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T1"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4>(T1 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4>(T1 value) => new(1, value1: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T2"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4>(T2 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4>(T2 value) => new(2, value2: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T3"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4>(T3 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4>(T3 value) => new(3, value3: value);
 
     /// <summary>Creates a union holding a value of type <typeparamref name="T4"/>.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public static implicit operator Unio<T0, T1, T2, T3, T4>(T4 value) => new(value);
+    public static implicit operator Unio<T0, T1, T2, T3, T4>(T4 value) => new(4, value4: value);
 
     /// <summary>Transforms the value at index 0 using the specified mapping function, returning a new union.</summary>
     public Unio<TNew, T1, T2, T3, T4> MapT0<TNew>(Func<T0, TNew> map)
