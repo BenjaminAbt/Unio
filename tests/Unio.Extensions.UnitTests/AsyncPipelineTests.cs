@@ -81,6 +81,16 @@ public class AsyncPipelineTests
     }
 
     [Fact]
+    public void SmallBatchesReserveOnlyTheirKnownSize()
+    {
+        IEnumerable<Result> items = new[] { s_ok, s_ok, s_ok };
+        var results = Assert.IsType<List<int>>(items.Sequence().AsT0);
+        Assert.Equal(3, results.Capacity);
+        Assert.Equal(3, results.Count);
+        Assert.Throws<ArgumentNullException>("source", () => UnioPipelineExtensions.Sequence<int, string>(null!));
+    }
+
+    [Fact]
     public void Spans()
     {
         ReadOnlySpan<Result> values = new Result[] { s_ok, s_error };
