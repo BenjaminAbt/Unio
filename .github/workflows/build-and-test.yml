@@ -57,8 +57,11 @@ jobs:
         run: |
           echo "Calculated version: ${{ steps.nbgv.outputs.SemVer2 }}"
 
-      - name: Build and Test
-        run: dotnet test --configuration ${{ inputs.configuration }} --results-directory TestResults --report-trx --coverlet -p:Version=${{ steps.nbgv.outputs.SemVer2 }}
+      - name: Build solution including code generator and benchmarks
+        run: dotnet build --configuration ${{ inputs.configuration }} -p:Version=${{ steps.nbgv.outputs.SemVer2 }}
+
+      - name: Run tests
+        run: dotnet test --no-build --configuration ${{ inputs.configuration }} --results-directory TestResults --report-trx --coverlet -p:Version=${{ steps.nbgv.outputs.SemVer2 }}
 
       - name: Verify generated sources
         run: |
