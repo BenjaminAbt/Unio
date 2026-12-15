@@ -65,6 +65,7 @@ jobs:
               "Unio",
               "Unio.Types",
               "Unio.Extensions",
+              "Unio.OpenApi",
               "Unio.AspNetCore",
               "Unio.SourceGenerator",
               "Unio.Analyzers",

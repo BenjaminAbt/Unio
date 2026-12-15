@@ -16,6 +16,7 @@
   <Folder Name="/src/">
     <Project Path="src/Unio.CodeFixes/Unio.CodeFixes.csproj" />
     <Project Path="src/Unio.SystemTextJson/Unio.SystemTextJson.csproj" />
+    <Project Path="src/Unio.OpenApi/Unio.OpenApi.csproj" />
     <Project Path="src/Unio.Analyzers/Unio.Analyzers.csproj" />
     <Project Path="src/Unio.AspNetCore/Unio.AspNetCore.csproj" />
     <Project Path="src/Unio.Extensions/Unio.Extensions.csproj" />
@@ -27,6 +28,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Unio.Analyzers.UnitTests/Unio.Analyzers.UnitTests.csproj" />
     <Project Path="tests/Unio.AotCompatibility/Unio.AotCompatibility.csproj" />
+    <Project Path="tests/Unio.OpenApi.UnitTests/Unio.OpenApi.UnitTests.csproj" />
     <Project Path="tests/Unio.AspNetCore.UnitTests/Unio.AspNetCore.UnitTests.csproj" />
     <Project Path="tests/Unio.Extensions.UnitTests/Unio.Extensions.UnitTests.csproj" />
     <Project Path="tests/Unio.SourceGenerator.UnitTests/Unio.SourceGenerator.UnitTests.csproj" />
