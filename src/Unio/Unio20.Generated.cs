@@ -211,64 +211,64 @@ public readonly struct Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T1
     public Unio(T19 value) { this = default; _index = 19; _value19 = value; }
 
     /// <summary>Creates a union holding the supplied value in slot 0, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT0(T0 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT0(T0 value) => new(0, value0: value);
 
     /// <summary>Creates a union holding the supplied value in slot 1, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT1(T1 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT1(T1 value) => new(1, value1: value);
 
     /// <summary>Creates a union holding the supplied value in slot 2, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT2(T2 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT2(T2 value) => new(2, value2: value);
 
     /// <summary>Creates a union holding the supplied value in slot 3, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT3(T3 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT3(T3 value) => new(3, value3: value);
 
     /// <summary>Creates a union holding the supplied value in slot 4, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT4(T4 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT4(T4 value) => new(4, value4: value);
 
     /// <summary>Creates a union holding the supplied value in slot 5, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT5(T5 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT5(T5 value) => new(5, value5: value);
 
     /// <summary>Creates a union holding the supplied value in slot 6, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT6(T6 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT6(T6 value) => new(6, value6: value);
 
     /// <summary>Creates a union holding the supplied value in slot 7, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT7(T7 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT7(T7 value) => new(7, value7: value);
 
     /// <summary>Creates a union holding the supplied value in slot 8, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT8(T8 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT8(T8 value) => new(8, value8: value);
 
     /// <summary>Creates a union holding the supplied value in slot 9, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT9(T9 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT9(T9 value) => new(9, value9: value);
 
     /// <summary>Creates a union holding the supplied value in slot 10, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT10(T10 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT10(T10 value) => new(10, value10: value);
 
     /// <summary>Creates a union holding the supplied value in slot 11, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT11(T11 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT11(T11 value) => new(11, value11: value);
 
     /// <summary>Creates a union holding the supplied value in slot 12, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT12(T12 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT12(T12 value) => new(12, value12: value);
 
     /// <summary>Creates a union holding the supplied value in slot 13, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT13(T13 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT13(T13 value) => new(13, value13: value);
 
     /// <summary>Creates a union holding the supplied value in slot 14, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT14(T14 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT14(T14 value) => new(14, value14: value);
 
     /// <summary>Creates a union holding the supplied value in slot 15, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT15(T15 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT15(T15 value) => new(15, value15: value);
 
     /// <summary>Creates a union holding the supplied value in slot 16, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT16(T16 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT16(T16 value) => new(16, value16: value);
 
     /// <summary>Creates a union holding the supplied value in slot 17, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT17(T17 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT17(T17 value) => new(17, value17: value);
 
     /// <summary>Creates a union holding the supplied value in slot 18, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT18(T18 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT18(T18 value) => new(18, value18: value);
 
     /// <summary>Creates a union holding the supplied value in slot 19, including a stored null.</summary>
-    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT19(T19 value) => new(value);
+    public static Unio<T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19> FromT19(T19 value) => new(19, value19: value);
 
     /// <summary>Gets the zero-based index indicating which type is currently stored.</summary>
     public int Index

@@ -110,7 +110,10 @@ internal static class CodeGenerator
         for (int i = 0; i < arity; i++)
         {
             sb.AppendLine($"    /// <summary>Creates a union holding the supplied value in slot {i}, including a stored null.</summary>");
-            sb.AppendLine($"    public static {structName} FromT{i}(T{i} value) => new(value);");
+            // Factory20 benefits from the same indexed constructor as implicit conversions.
+            // Keep the smaller typed call for other arities.
+            string arguments = arity == 20 ? $"{i}, value{i}: value" : "value";
+            sb.AppendLine($"    public static {structName} FromT{i}(T{i} value) => new({arguments});");
             sb.AppendLine();
         }
 

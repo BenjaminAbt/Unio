@@ -30,7 +30,9 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor s_default = new(
         "UNIO108", "A default union selects the first case", "A default union selects the first case", "Unio", DiagnosticSeverity.Info, isEnabledByDefault: true);
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+    private static readonly string[] s_accessors = Enumerable.Range(0, 20).Select(static i => $"AsT{i}").ToArray();
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
         [s_access, s_boxing, s_nested, s_duplicate, s_overlap, s_capture, s_json, s_default, s_rule109, s_rule110, s_rule111, s_rule112, s_rule113, s_rule114];
 
     public override void Initialize(AnalysisContext context)
@@ -81,7 +83,7 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
         if (property.Name.StartsWith("AsT", StringComparison.Ordinal))
         {
             int active = SlotFlow.KnownSlot(context, access);
-            if (!string.Equals(property.Name, $"AsT{active}", StringComparison.Ordinal))
+            if (active < 0 || !string.Equals(property.Name, s_accessors[active], StringComparison.Ordinal))
                 context.ReportDiagnostic(Diagnostic.Create(s_access, access.Syntax.GetLocation()));
         }
         else if (property.Name is "Value" && property.ContainingType.TypeArguments.Any(static t => t.IsValueType))
@@ -91,7 +93,7 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
             var properties = ImmutableDictionary<string, string?>.Empty;
             if (active >= 0 && access.Parent is IConversionOperation { IsImplicit: false } cast &&
                 SymbolEqualityComparer.Default.Equals(cast.Type, property.ContainingType.TypeArguments[active]))
-                properties = properties.Add("accessor", $"AsT{active}");
+                properties = properties.Add("accessor", s_accessors[active]);
             context.ReportDiagnostic(Diagnostic.Create(s_boxing, access.Syntax.GetLocation(), properties));
         }
     }
@@ -137,16 +139,25 @@ public sealed partial class UnioAnalyzer : DiagnosticAnalyzer
             node.ArgumentList.Arguments.Count == 1 && IsUnion(method.ReturnType))
         {
             var cases = ((INamedTypeSymbol)method.ReturnType).TypeArguments;
-            if (cases.GroupBy(TokenKind, StringComparer.Ordinal).Any(static group => group.Count() > 1))
-                context.ReportDiagnostic(Diagnostic.Create(s_json, node.GetLocation()));
+            int seen = 0;
+            foreach (ITypeSymbol type in cases)
+            {
+                int token = TokenMask(type);
+                if ((seen & token) != 0)
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(s_json, node.GetLocation()));
+                    return;
+                }
+                seen |= token;
+            }
         }
     }
 
-    private static string TokenKind(ITypeSymbol type) => type.SpecialType switch
+    private static int TokenMask(ITypeSymbol type) => type.SpecialType switch
     {
-        SpecialType.System_String or SpecialType.System_Char or SpecialType.System_DateTime => "string",
-        SpecialType.System_Boolean => "bool",
-        >= SpecialType.System_SByte and <= SpecialType.System_Double => "number",
-        _ => "object"
+        SpecialType.System_String or SpecialType.System_Char or SpecialType.System_DateTime => 1,
+        SpecialType.System_Boolean => 2,
+        >= SpecialType.System_SByte and <= SpecialType.System_Double => 4,
+        _ => 8
     };
 }

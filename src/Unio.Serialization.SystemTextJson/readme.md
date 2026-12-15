@@ -47,7 +47,7 @@ Use `new Number.Converter(Payloads.Default).CreateTypeInfo()` with the same seri
 
 The generated converter uses declared payload contracts. Configure any polymorphism on those contracts. Changing a discriminator changes the wire format. The converters are opt-in and leave native .NET 11 union serialization unchanged.
 
-Generic and generated converters validate the envelope using reader snapshots. Both field orders work with UTF-8 input. Existing element-based custom converters retain their `ReadCase` hook. Run the `*JsonReadBenchmarks*` filter to compare allocation costs.
+Generic and generated converters validate the envelope using reader snapshots. Both field orders work with UTF-8 input, including segmented input. The converters compare the discriminator directly with `Utf8JsonReader.ValueTextEquals`. Custom converters can override `ReadFromTokens` to do the same. Existing overrides of `ReadPayload` and `ReadCase` continue to work. Run the `*JsonReadBenchmarks*` filter to compare allocation costs.
 
 ## Read a UTF-8 envelope with the value first
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">Unio vs. C# 15 built-in union on .NET 11</title>
-<desc id="d">Linear column charts comparing Unio and C# 15 built-in union on .NET 11. Mean time per call (ns): Create int 0.92 vs 1.88, Create string 0.92 vs 0.92, Round-trip int plus Match 2.21 vs 4.52, Match 5-Arity 1.53 vs 0.93, TryGet/is Hit 0.97 vs 1.31. Allocated memory per call (B): Create int 0 B vs 24 B, Round-trip int 0 B vs 24 B, Equals 0 B vs 80 B.</desc>
+<desc id="d">Linear column charts comparing Unio and C# 15 built-in union on .NET 11. Mean time per call (ns): Create int 0.91 vs 1.91, Create string 0.92 vs 0.91, Round-trip int plus Match 1.48 vs 2.06, Match 5-Arity 1.51 vs 0.94, TryGet/is Hit 0.91 vs 0.91. Allocated memory per call (B): Create int 0 B vs 24 B, Round-trip int 0 B vs 24 B, Equals 0 B vs 80 B.</desc>
 <rect width="960" height="500" fill="#ffffff"/>
 <text x="24.0" y="36.0" font-size="19" font-weight="600" fill="#0b0b0b" text-anchor="start">Unio vs. C# 15 built-in union on .NET 11</text>
 <text x="24.0" y="60.0" font-size="13" font-weight="400" fill="#52514e" text-anchor="start">Linear scale, lower is better. Each panel has its own axis.</text>
@@ -10,44 +10,40 @@
 <text x="114.0" y="87.0" font-size="13" font-weight="400" fill="#0b0b0b" text-anchor="start">C# 15 built-in union</text>
 <text x="68.0" y="112.0" font-size="14" font-weight="600" fill="#0b0b0b" text-anchor="start">Mean time per call (ns)</text>
 <text x="60.0" y="404.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">0</text>
-<line x1="68" y1="345.6" x2="578" y2="345.6" stroke="#e1e0d9" stroke-width="1"/>
-<text x="60.0" y="349.6" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">1 ns</text>
-<line x1="68" y1="291.2" x2="578" y2="291.2" stroke="#e1e0d9" stroke-width="1"/>
-<text x="60.0" y="295.2" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">2 ns</text>
-<line x1="68" y1="236.8" x2="578" y2="236.8" stroke="#e1e0d9" stroke-width="1"/>
-<text x="60.0" y="240.8" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">3 ns</text>
-<line x1="68" y1="182.4" x2="578" y2="182.4" stroke="#e1e0d9" stroke-width="1"/>
-<text x="60.0" y="186.4" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">4 ns</text>
+<line x1="68" y1="309.3" x2="578" y2="309.3" stroke="#e1e0d9" stroke-width="1"/>
+<text x="60.0" y="313.3" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">1 ns</text>
+<line x1="68" y1="218.7" x2="578" y2="218.7" stroke="#e1e0d9" stroke-width="1"/>
+<text x="60.0" y="222.7" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">2 ns</text>
 <line x1="68" y1="128.0" x2="578" y2="128.0" stroke="#e1e0d9" stroke-width="1"/>
-<text x="60.0" y="132.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">5 ns</text>
-<path d="M89.00,400.00 V353.95 Q89.00,349.95 93.00,349.95 H109.00 Q113.00,349.95 113.00,353.95 V400.00 Z" fill="#2a78d6"/>
-<text x="101.0" y="344.0" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.92</text>
-<path d="M125.00,400.00 V301.73 Q125.00,297.73 129.00,297.73 H145.00 Q149.00,297.73 149.00,301.73 V400.00 Z" fill="#eb6834"/>
-<text x="137.0" y="291.7" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">1.88</text>
+<text x="60.0" y="132.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="end" style="font-variant-numeric: tabular-nums">3 ns</text>
+<path d="M89.00,400.00 V321.49 Q89.00,317.49 93.00,317.49 H109.00 Q113.00,317.49 113.00,321.49 V400.00 Z" fill="#2a78d6"/>
+<text x="101.0" y="311.5" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.91</text>
+<path d="M125.00,400.00 V230.83 Q125.00,226.83 129.00,226.83 H145.00 Q149.00,226.83 149.00,230.83 V400.00 Z" fill="#eb6834"/>
+<text x="137.0" y="220.8" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">1.91</text>
 <text x="119.0" y="422.0" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">Create</text>
 <text x="119.0" y="440.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="middle">(int)</text>
-<path d="M191.00,400.00 V353.95 Q191.00,349.95 195.00,349.95 H211.00 Q215.00,349.95 215.00,353.95 V400.00 Z" fill="#2a78d6"/>
-<text x="203.0" y="344.0" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.92</text>
-<path d="M227.00,400.00 V353.95 Q227.00,349.95 231.00,349.95 H247.00 Q251.00,349.95 251.00,353.95 V400.00 Z" fill="#eb6834"/>
-<text x="239.0" y="344.0" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.92</text>
+<path d="M191.00,400.00 V320.59 Q191.00,316.59 195.00,316.59 H211.00 Q215.00,316.59 215.00,320.59 V400.00 Z" fill="#2a78d6"/>
+<text x="203.0" y="310.6" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.92</text>
+<path d="M227.00,400.00 V321.49 Q227.00,317.49 231.00,317.49 H247.00 Q251.00,317.49 251.00,321.49 V400.00 Z" fill="#eb6834"/>
+<text x="239.0" y="311.5" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.91</text>
 <text x="221.0" y="422.0" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">Create</text>
 <text x="221.0" y="440.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="middle">(string)</text>
-<path d="M293.00,400.00 V283.78 Q293.00,279.78 297.00,279.78 H313.00 Q317.00,279.78 317.00,283.78 V400.00 Z" fill="#2a78d6"/>
-<text x="305.0" y="273.8" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">2.21</text>
-<path d="M329.00,400.00 V158.11 Q329.00,154.11 333.00,154.11 H349.00 Q353.00,154.11 353.00,158.11 V400.00 Z" fill="#eb6834"/>
-<text x="341.0" y="148.1" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">4.52</text>
+<path d="M293.00,400.00 V269.81 Q293.00,265.81 297.00,265.81 H313.00 Q317.00,265.81 317.00,269.81 V400.00 Z" fill="#2a78d6"/>
+<text x="305.0" y="259.8" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">1.48</text>
+<path d="M329.00,400.00 V217.23 Q329.00,213.23 333.00,213.23 H349.00 Q353.00,213.23 353.00,217.23 V400.00 Z" fill="#eb6834"/>
+<text x="341.0" y="207.2" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">2.06</text>
 <text x="323.0" y="422.0" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">Round-trip</text>
 <text x="323.0" y="440.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="middle">(int + Match)</text>
-<path d="M395.00,400.00 V320.77 Q395.00,316.77 399.00,316.77 H415.00 Q419.00,316.77 419.00,320.77 V400.00 Z" fill="#2a78d6"/>
-<text x="407.0" y="310.8" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">1.53</text>
-<path d="M431.00,400.00 V353.41 Q431.00,349.41 435.00,349.41 H451.00 Q455.00,349.41 455.00,353.41 V400.00 Z" fill="#eb6834"/>
-<text x="443.0" y="343.4" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.93</text>
+<path d="M395.00,400.00 V267.09 Q395.00,263.09 399.00,263.09 H415.00 Q419.00,263.09 419.00,267.09 V400.00 Z" fill="#2a78d6"/>
+<text x="407.0" y="257.1" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">1.51</text>
+<path d="M431.00,400.00 V318.77 Q431.00,314.77 435.00,314.77 H451.00 Q455.00,314.77 455.00,318.77 V400.00 Z" fill="#eb6834"/>
+<text x="443.0" y="308.8" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.94</text>
 <text x="425.0" y="422.0" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">Match</text>
 <text x="425.0" y="440.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="middle">(5-Arity)</text>
-<path d="M497.00,400.00 V351.23 Q497.00,347.23 501.00,347.23 H517.00 Q521.00,347.23 521.00,351.23 V400.00 Z" fill="#2a78d6"/>
-<text x="509.0" y="341.2" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.97</text>
-<path d="M533.00,400.00 V332.74 Q533.00,328.74 537.00,328.74 H553.00 Q557.00,328.74 557.00,332.74 V400.00 Z" fill="#eb6834"/>
-<text x="545.0" y="322.7" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">1.31</text>
+<path d="M497.00,400.00 V321.49 Q497.00,317.49 501.00,317.49 H517.00 Q521.00,317.49 521.00,321.49 V400.00 Z" fill="#2a78d6"/>
+<text x="509.0" y="311.5" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.91</text>
+<path d="M533.00,400.00 V321.49 Q533.00,317.49 537.00,317.49 H553.00 Q557.00,317.49 557.00,321.49 V400.00 Z" fill="#eb6834"/>
+<text x="545.0" y="311.5" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="middle" style="font-variant-numeric: tabular-nums">0.91</text>
 <text x="527.0" y="422.0" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">TryGet / is</text>
 <text x="527.0" y="440.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="middle">(Hit)</text>
 <line x1="68" y1="400" x2="578" y2="400" stroke="#c3c2b7" stroke-width="1"/>
@@ -77,5 +73,5 @@
 <text x="892.7" y="422.0" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">Equals</text>
 <text x="892.7" y="440.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="middle">(2-Arity)</text>
 <line x1="656" y1="400" x2="940" y2="400" stroke="#c3c2b7" stroke-width="1"/>
-<text x="24.0" y="484.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="start">BenchmarkDotNet ShortRun on .NET 11.0.0 (X64 RyuJIT, AMD Ryzen 9 9950X). Equality time (0.94 ns vs. 18.49 ns) and full results are in the table below.</text>
+<text x="24.0" y="484.0" font-size="12" font-weight="400" fill="#52514e" text-anchor="start">BenchmarkDotNet ShortRun on .NET 11.0.1 (X64 RyuJIT, AMD Ryzen 9 9950X). Equality time (0.93 ns vs. 18.05 ns) and full results are in the table below.</text>
 </svg>

@@ -107,6 +107,20 @@ public class GeneratorDiagnosticsTests
     }
 
     [Fact]
+    public void PartialDeclarationIgnoresUnrelatedCaseAttribute()
+    {
+        const string source = """
+            public sealed class UnioCaseAttribute : System.Attribute { }
+            [UnioCase] public partial class Result;
+            [Unio.GenerateUnio] public partial class Result : Unio.UnioBase<int, string>;
+            """;
+        var result = Run(source, out var output);
+        Assert.Empty(result.Diagnostics);
+        Assert.Single(result.GeneratedTrees);
+        Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
     public void NamespaceAndKeywordNames_DoNotCollide()
     {
         const string source = """

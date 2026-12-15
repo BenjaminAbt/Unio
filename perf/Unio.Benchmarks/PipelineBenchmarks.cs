@@ -85,6 +85,7 @@ public class PipelineBenchmarks
         Verify(nameof(SwitchCompleted), SwitchCompleted);
         Verify(nameof(RandomMatch), RandomMatch);
         Verify(nameof(Utf8), Utf8);
+        Verify(nameof(JsonReadBenchmarks.Reader), new JsonReadBenchmarks().Reader);
     }
 
     private static void Verify<T>(string name, Func<T> operation)

@@ -507,7 +507,7 @@ dotnet run -c Release --project perf/Unio.Benchmarks --framework net11.0 -- --fi
 | `*UnioPatternMatchingBenchmarks*` | Native `switch` and delegate-based `Match` at different arities and case positions |
 | `*PipelineBenchmarks*` | HTTP, async completion and suspension, large structs, formatting and randomized cases |
 | `*WideUnionBenchmarks*` | Construction of 2-, 8- and 20-case unions, mapping, picking, equality, hashing and typed reads |
-| `*GeneratorBenchmarks*` | First generation and unrelated edits with 10, 100 and 1,000 declarations |
+| `*GeneratorBenchmarks*` | First generation and unrelated edits with 10, 100 and 1,000 classes or 100 readonly structs |
 | `*ConstructionBenchmarks*`, `*SlotFactoryBenchmarks*` | Implicit conversions, constructors and explicit slot selection |
 | `*JsonReadBenchmarks*` | JSON document and UTF-8 reader allocations |
 | `*AnalyzerBenchmarks*` | Flow analysis for 1, 100 and 1,000 guarded reads |
@@ -532,7 +532,7 @@ Use `--verify-allocations` in place of the benchmark filter for the CI allocatio
 
 This snapshot measures the listed methods on one machine. The pre-existing-instance rows compare delegate-based Unio `Match` with C# `switch`. Run the pattern-matching suite to measure native `switch` on Unio.
 
-The run used BenchmarkDotNet `ShortRun`, .NET 11.0.0, X64 RyuJIT x86-64-v4, and an AMD Ryzen 9 9950X.
+The run used BenchmarkDotNet `ShortRun`, .NET 11.0.1, X64 RyuJIT x86-64-v4, and an AMD Ryzen 9 9950X.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/unio-vs-builtin-union-net11-dark.svg">
@@ -541,26 +541,26 @@ The run used BenchmarkDotNet `ShortRun`, .NET 11.0.0, X64 RyuJIT x86-64-v4, and 
 
 | Category | Method | Mean | Ratio | Allocated |
 | --- | --- | ---: | ---: | ---: |
-| **Create (Value Type)** | `Unio_Create_Int` | 0.92 ns | 1.00 | 0 B |
-| | `BuiltIn_Create_Int` | 1.88 ns | 2.05 | 24 B |
-| **Create (5-Arity Value Type)** | `Unio_Create_5Arity` | 0.93 ns | 1.00 | 0 B |
-| | `BuiltIn_Create_5Arity` | 1.90 ns | 2.03 | 24 B |
+| **Create (Value Type)** | `Unio_Create_Int` | 0.91 ns | 1.00 | 0 B |
+| | `BuiltIn_Create_Int` | 1.91 ns | 2.09 | 24 B |
+| **Create (5-Arity Value Type)** | `Unio_Create_5Arity` | 0.92 ns | 1.00 | 0 B |
+| | `BuiltIn_Create_5Arity` | 1.90 ns | 2.07 | 24 B |
 | **Create (Reference Type)** | `Unio_Create_String` | 0.92 ns | 1.00 | 0 B |
-| | `BuiltIn_Create_String` | 0.92 ns | 1.00 | 0 B |
-| **Round-trip (Create `int` + Match)** | `Unio_CreateAndMatch_Int` | 2.21 ns | 1.00 | 0 B |
-| | `BuiltIn_CreateAndSwitch_Int` | 4.52 ns | 2.04 | 24 B |
-| **Type Check & Extract (Hit)** | `Unio_TryGetT0_Hit` | 0.97 ns | 1.00 | 0 B |
-| | `BuiltIn_IsPattern_Hit` | 1.31 ns | 1.35 | 0 B |
-| **Type Check & Extract (Miss)** | `Unio_TryGetT1_Miss` | 1.08 ns | 1.00 | 0 B |
-| | `BuiltIn_IsPattern_Miss` | 1.17 ns | 1.09 | 0 B |
-| **Match (2-Arity, pre-existing)** | `Unio_Match_2Arity` | 1.13 ns | 1.00 | 0 B |
+| | `BuiltIn_Create_String` | 0.91 ns | 0.99 | 0 B |
+| **Round-trip (Create `int` + Match)** | `Unio_CreateAndMatch_Int` | 1.48 ns | 1.00 | 0 B |
+| | `BuiltIn_CreateAndSwitch_Int` | 2.06 ns | 1.40 | 24 B |
+| **Type Check & Extract (Hit)** | `Unio_TryGetT0_Hit` | 0.91 ns | 1.00 | 0 B |
+| | `BuiltIn_IsPattern_Hit` | 0.91 ns | 1.00 | 0 B |
+| **Type Check & Extract (Miss)** | `Unio_TryGetT1_Miss` | 0.91 ns | 1.00 | 0 B |
+| | `BuiltIn_IsPattern_Miss` | 0.91 ns | 1.00 | 0 B |
+| **Match (2-Arity, pre-existing)** | `Unio_Match_2Arity` | 1.12 ns | 1.00 | 0 B |
 | | `BuiltIn_Switch_2Arity` | 0.94 ns | 0.84 | 0 B |
-| **Match (5-Arity, pre-existing)** | `Unio_Match_5Arity` | 1.53 ns | 1.00 | 0 B |
-| | `BuiltIn_Switch_5Arity` | 0.93 ns | 0.61 | 0 B |
-| **Match with Local State (2-Arity)** | `Unio_Match_WithState_2Arity` | 1.49 ns | 1.00 | 0 B |
+| **Match (5-Arity, pre-existing)** | `Unio_Match_5Arity` | 1.51 ns | 1.00 | 0 B |
+| | `BuiltIn_Switch_5Arity` | 0.94 ns | 0.62 | 0 B |
+| **Match with Local State (2-Arity)** | `Unio_Match_WithState_2Arity` | 1.48 ns | 1.00 | 0 B |
 | | `BuiltIn_Switch_WithLocal_2Arity` | 1.47 ns | 0.99 | 0 B |
-| **Equality** | `Unio_Equals` | 0.94 ns | 1.00 | 0 B |
-| | `BuiltIn_Equals` | 18.49 ns | 19.77 | 80 B |
+| **Equality** | `Unio_Equals` | 0.93 ns | 1.00 | 0 B |
+| | `BuiltIn_Equals` | 18.05 ns | 19.39 | 80 B |
 
 ## License
 

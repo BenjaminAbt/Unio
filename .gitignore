@@ -182,3 +182,6 @@ ipch/
 # Python
 __pycache__
 *.pyc
+
+# .NET Performance
+.bdn/
