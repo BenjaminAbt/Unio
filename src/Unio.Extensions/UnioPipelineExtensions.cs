@@ -51,10 +51,11 @@ public static class UnioPipelineExtensions
     public static Unio<IReadOnlyList<T>, TError> Traverse<TSource, T, TError>(
         this IEnumerable<TSource> source, Func<TSource, Unio<T, TError>> step)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        // TryGetNonEnumeratedCount validates source without invoking its enumerator.
+        bool known = source.TryGetNonEnumeratedCount(out int count);
         ArgumentNullException.ThrowIfNull(step);
         // Bound speculative allocation for streams that may fail on the first item.
-        List<T> results = new(source.TryGetNonEnumeratedCount(out int count) ? Math.Min(count, 1024) : 0);
+        List<T> results = new(known ? Math.Min(count, 1024) : 0);
         foreach (TSource item in source)
         {
             Unio<T, TError> result = step(item);
