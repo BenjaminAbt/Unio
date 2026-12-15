@@ -56,6 +56,10 @@ public class AsyncPipelineTests
         var gate = new TaskCompletionSource<Result>(TaskCreationOptions.RunContinuationsAsynchronously);
         var predicate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var number = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        static async IAsyncEnumerable<Result> Stream(Task<Result> item)
+        {
+            yield return await item.ConfigureAwait(false);
+        }
         var probe = new PostCounter();
         var previous = SynchronizationContext.Current;
         Task[] pending;
@@ -70,6 +74,9 @@ public class AsyncPipelineTests
                 new ValueTask<Result>(s_ok).TapT0Async((_, _) => new(gate.Task), token).AsTask(),
                 s_ok.EnsureAsync((_, _) => new(predicate.Task), static _ => "bad", token).AsTask(),
                 s_ok.ZipAsync(_ => new ValueTask<Result>(gate.Task), token).AsTask(),
+                Stream(gate.Task).SequenceAsync(token).AsTask(),
+                Stream(gate.Task).PartitionAsync(token).AsTask(),
+                Stream(Task.FromResult(s_ok)).TraverseAsync((_, _) => new ValueTask<Result>(gate.Task), token).AsTask(),
                 TryAsync<int, string, Exception>(_ => new(number.Task), static e => e.Message, token).AsTask()
             ];
         }
@@ -183,7 +190,8 @@ public class AsyncPipelineTests
         Assert.Equal(2, buffer[0]);
         Assert.Equal("bad", values.SequenceSpan().AsT1);
         Assert.Equal(2, Assert.Single(values[..1].SequenceSpan().AsT0));
-        Assert.Throws<ArgumentException>("destination", () => AsyncPipelineExtensions.CopyT0To<int, string>([s_ok], []));
+        var exception = Assert.Throws<ArgumentException>("destination", () => AsyncPipelineExtensions.CopyT0To<int, string>([s_ok], []));
+        Assert.StartsWith("Insufficient space.", exception.Message, StringComparison.Ordinal);
         Assert.Equal(1, Assert.IsType<List<int>>(values[..1].SequenceSpan().AsT0).Capacity);
     }
 }
