@@ -53,7 +53,8 @@ public static class UnioPipelineExtensions
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(step);
-        List<T> results = [];
+        // Bound speculative allocation for streams that may fail on the first item.
+        List<T> results = new(source.TryGetNonEnumeratedCount(out int count) ? Math.Min(count, 1024) : 0);
         foreach (TSource item in source)
         {
             Unio<T, TError> result = step(item);

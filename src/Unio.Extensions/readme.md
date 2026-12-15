@@ -96,3 +96,9 @@ var (numbers, errors) = inputs.Partition();
 - `MatchOr` uses a shared fallback for omitted handlers. `MapAll` transforms either case. `OfT0` lazily enumerates successes.
 - `Sequence` and `Traverse` enumerate once and stop at the first failure. `Partition` consumes all items, preserving relative order.
 - `BindT0ValueAsync`, `BindT1ValueAsync`, `TapT0ValueAsync`, `TapT1ValueAsync`, `FoldValueAsync` and `SwitchValueAsync` take ValueTask callbacks. Await each result once. A skipped branch invokes no callback.
+
+## Cancellable pipelines
+
+Use `value.FlatMapT0Async(Validate, token).FlatMapT0Async(Save, token).TapT0Async(Notify, token)` with callbacks that take the payload and a cancellation token and return a ValueTask. Await the final result once. Recover and Ensure have synchronous and asynchronous variants. ZipAsync takes a lazy right-side factory.
+
+SequenceAsync and TraverseAsync stop at the first failure. PartitionAsync retains both groups. SequenceSpan and CopyT0To work with ReadOnlySpan inputs. Try and TryAsync take an explicit exception type and mapper. Cancellation always propagates.
