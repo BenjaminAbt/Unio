@@ -60,7 +60,8 @@
     <EnablePackageValidation>true</EnablePackageValidation>
 
     <PackageProjectUrl>https://github.com/BenjaminAbt/Unio</PackageProjectUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- MITNC-1.0 (LicenseRef-MITNC-1.0) is not an SPDX list license, so NuGet needs the packed file. -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <RepositoryUrl>https://github.com/BenjaminAbt/Unio</RepositoryUrl>
     <PackageTags>unio union discriminated-unions functional-programming</PackageTags>
     <PackageIcon>unio.png</PackageIcon>
@@ -68,9 +69,10 @@
     <PackageIconUrl>https://raw.githubusercontent.com/BenjaminAbt/Unio/main/res/unio.png</PackageIconUrl>
   </PropertyGroup>
 
-  <!-- Ensure the repository root res/unio.png is packed into NuGet packages -->
+  <!-- Ensure the repository root res/unio.png and LICENSE are packed into NuGet packages -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)res\unio.png" Pack="true" PackagePath="" />
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(IsBenchmarkProject)' == 'true'">

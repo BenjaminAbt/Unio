@@ -48,7 +48,7 @@ jobs:
           EXPECTED_VERSION="${BASH_REMATCH[1]}"
           echo "Expected package version from tag '$RELEASE_TAG': $EXPECTED_VERSION"
 
-          python3 eng/verify-packages.py ./artifacts "$EXPECTED_VERSION"
+          pwsh -NoProfile -File ./eng/Assert-PackageMetadata.ps1 -PackageDirectory ./artifacts -Version "$EXPECTED_VERSION"
 
       # Get a short-lived NuGet API key
       - name: NuGet login (OIDC → temp API key)
