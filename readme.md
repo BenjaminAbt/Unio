@@ -10,7 +10,7 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 [![NuGet](https://img.shields.io/nuget/v/Unio)](https://www.nuget.org/packages/Unio)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
-[Get started](#install) · [Usage](#usage) · [API reference](#api-reference) · [Examples](#real-world-examples) · [Benchmarks](#benchmarks) · [Contributing](#build-and-test)
+[Get started](#install) · [Usage](#usage) · [API reference](#api-reference) · [Examples](#real-world-examples) · [Benchmarks](#benchmarks) · [Contributing](CONTRIBUTING.md)
 
 ## Why Unio?
 
