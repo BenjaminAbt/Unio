@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string] $Version = '4.0.0-local', [string] $Baseline = '3.0.4')
+param([string] $Version = '4.1.0-local', [string] $Baseline = '3.0.4')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

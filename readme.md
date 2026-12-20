@@ -8,7 +8,7 @@ Discriminated unions with 2–20 cases for .NET. Model alternatives explicitly, 
 
 [![Build](https://img.shields.io/github/actions/workflow/status/BenjaminAbt/Unio/main-build.yml?branch=main)](https://github.com/BenjaminAbt/Unio/actions/workflows/main-build.yml)
 [![NuGet](https://img.shields.io/nuget/v/Unio)](https://www.nuget.org/packages/Unio)
-[![MIT license](https://img.shields.io/github/license/BenjaminAbt/Unio)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 [Get started](#install) · [Usage](#usage) · [API reference](#api-reference) · [Examples](#real-world-examples) · [Benchmarks](#benchmarks) · [Contributing](#build-and-test)
 
@@ -564,4 +564,4 @@ The run used BenchmarkDotNet `ShortRun`, .NET 11.0.1, X64 RyuJIT x86-64-v4, and 
 
 ## License
 
-[MIT](LICENSE) · Maintained by [Benjamin Abt](https://github.com/BenjaminAbt). Unio was inspired by [OneOf](https://github.com/mcintyre321/OneOf).
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) · Maintained by [Benjamin Abt](https://github.com/BenjaminAbt). Unio was inspired by [OneOf](https://github.com/mcintyre321/OneOf).
