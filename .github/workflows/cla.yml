@@ -8,40 +8,29 @@ on:
 # Only inspect GitHub metadata. Never check out or execute pull request code.
 permissions:
   pull-requests: read
-  statuses: write
 
 concurrency:
   group: cla-${{ github.event.pull_request.number }}
 
 jobs:
   cla:
+    # The main branch ruleset requires this exact GitHub Actions job name.
     name: Verify CLA checkbox
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Report acceptance on the pull request commit
+      - name: Verify the current pull request description
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $pr = (Get-Content -Raw -LiteralPath $env:GITHUB_EVENT_PATH | ConvertFrom-Json).pull_request
-          $url = "$env:GITHUB_SERVER_URL/$env:GH_REPO/actions/runs/$env:GITHUB_RUN_ID"
-
-          function Publish-ClaStatus($state, $description) {
-            gh api "repos/$env:GH_REPO/statuses/$($pr.head.sha)" --silent `
-              -f context='Contributor License Agreement' -f state=$state -f description=$description -f target_url=$url
-          }
-
           $author = $pr.user.login
-          if ($author -eq 'BenjaminAbt' -or
-              ($pr.user.type -eq 'Bot' -and $author -in 'Copilot', 'copilot-swe-agent[bot]', 'dependabot[bot]')) {
-            Publish-ClaStatus success "Checkbox not required for @$author."
-            return
-          }
+          if (-not $author -or -not $pr.head.sha) { throw 'Missing pull request metadata.' }
 
-          Publish-ClaStatus pending 'Checking CLA 1.0 acceptance.'
           # Re-read the description and its editor so a push or rerun cannot reuse an old acceptance.
           $query = 'query($owner:String!, $name:String!, $number:Int!) {
             repository(owner:$owner, name:$name) {
@@ -49,18 +38,23 @@ jobs:
             }
           }'
           $result = gh api graphql -f query=$query -F owner='{owner}' -F name='{repo}' -F number=$($pr.number)
-          $current = ($result | ConvertFrom-Json).data.repository.pullRequest
-          if ($current.headRefOid -ne $pr.head.sha) { throw 'The pull request head changed.' }
+          $response = $result | ConvertFrom-Json
+          $current = $response.data.repository.pullRequest
+          if ($response.errors -or -not $current) { throw 'Could not verify the current pull request.' }
+          if ($current.headRefOid -cne $pr.head.sha) { throw 'The pull request head changed.' }
 
-          $expected = '- [x] I accept the [Unio CLA 1.0](https://github.com/BenjaminAbt/Unio/blob/main/CLA.md) and have authority to grant the rights it describes for this entire pull request.'
-          $lines = $current.body -split '\r?\n', 3
-          if (-not $lines[0].Replace('[X]', '[x]').Equals($expected) -or $lines[1] -match '\S') {
-            $reason = 'Tick the CLA 1.0 box at the top of the description. See CONTRIBUTING.md.'
-          } elseif (($current.lastEditedAt -or $current.editor) -and $current.editor.login -ne $author) {
-            $reason = 'The pull request author must review and edit the description to confirm the CLA.'
-          } else {
-            Publish-ClaStatus success "CLA 1.0 checkbox confirmed for @$author."
+          if ($author -eq 'BenjaminAbt' -or
+              ($pr.user.type -eq 'Bot' -and $author -in 'Copilot', 'copilot-swe-agent[bot]', 'dependabot[bot]')) {
+            Write-Host "Checkbox not required for @$author."
             return
           }
-          Publish-ClaStatus failure $reason
-          throw $reason
+
+          $expected = '- [x] I accept the [Unio CLA 1.0](https://github.com/BenjaminAbt/Unio/blob/main/CLA.md) and have authority to grant the rights it describes for this entire pull request.'
+          $lines = [string]$current.body -split '\r?\n', 3
+          if (-not $lines[0].Replace('[X]', '[x]').Equals($expected) -or $lines[1] -match '\S') {
+            throw 'Tick the CLA 1.0 box at the top of the description. See CONTRIBUTING.md.'
+          }
+          if (($current.lastEditedAt -or $current.editor) -and $current.editor.login -ne $author) {
+            throw 'The pull request author must review and edit the description to confirm the CLA.'
+          }
+          Write-Host "CLA 1.0 checkbox confirmed for @$author."
