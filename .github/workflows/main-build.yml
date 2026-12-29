@@ -26,22 +26,27 @@ jobs:
   create-draft-release:
     name: Create Draft Release
     needs: build-and-test
+    concurrency:
+      group: draft-release
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: read
 
     steps:
+      # Checkout cleans the workspace, so download outside it and join before modifying drafts.
+      - name: Download NuGet packages
+        id: packages
+        background: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: nuget-packages
+          path: ${{ runner.temp }}/nuget
+
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Download NuGet packages
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: nuget-packages
-          path: ./artifacts
 
       - name: Check if tag exists
         id: check-tag
@@ -54,6 +59,8 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
             echo "✅ Tag $TAG does not exist yet"
           fi
+
+      - wait: packages
 
       - name: Delete existing draft releases
         if: steps.check-tag.outputs.exists == 'false'
@@ -85,16 +92,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ needs.build-and-test.outputs.version }}"
-          # Wait a moment for the release to be created
-          sleep 2
-
-          # Upload new artifacts to the draft release
-          echo "📦 Uploading new NuGet packages and symbol packages..."
-          for file in ./artifacts/*.nupkg ./artifacts/*.snupkg; do
-            [ -e "$file" ] || continue
-            gh release upload "$TAG" "$file" --clobber
-          done
-          echo "✅ Uploaded NuGet packages and symbol packages to draft release"
+          # Let gh batch the uploads. Retry once if the draft is not visible yet.
+          packages=("$RUNNER_TEMP"/nuget/*.nupkg "$RUNNER_TEMP"/nuget/*.snupkg)
+          gh release upload "$TAG" "${packages[@]}" --clobber || {
+            sleep 2
+            gh release upload "$TAG" "${packages[@]}" --clobber
+          }
 
       - name: Summary
         if: steps.check-tag.outputs.exists == 'false'
