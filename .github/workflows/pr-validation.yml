@@ -2,6 +2,7 @@ name: PR Validation
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
@@ -15,9 +16,14 @@ permissions:
   contents: read
   pull-requests: read
 
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     name: Build and Test (all frameworks)
+    if: github.event.pull_request.draft == false
     uses: ./.github/workflows/build-and-test.yml
     with:
       upload-packages: false

@@ -20,20 +20,22 @@ jobs:
       - name: Checkout release
         uses: actions/checkout@v7.0.1
 
-      - name: Download release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download "${{ github.event.release.tag_name }}" \
-            --pattern "*.nupkg" \
-            --pattern "*.snupkg" \
-            --dir ./artifacts \
-            --repo "${{ github.repository }}"
+      - parallel:
+          - name: Download release assets
+            env:
+              GH_TOKEN: ${{ github.token }}
+              RELEASE_TAG: ${{ github.event.release.tag_name }}
+            run: |
+              gh release download "$RELEASE_TAG" \
+                --pattern "*.nupkg" \
+                --pattern "*.snupkg" \
+                --dir ./artifacts \
+                --repo "${{ github.repository }}"
 
-      - name: Setup .NET 11
-        uses: actions/setup-dotnet@v6.1.0
-        with:
-          global-json-file: global.json
+          - name: Setup .NET 11
+            uses: actions/setup-dotnet@v6.1.0
+            with:
+              global-json-file: global.json
 
       - name: Verify packages
         env:

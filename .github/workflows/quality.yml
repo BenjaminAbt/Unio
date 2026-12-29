@@ -1,6 +1,7 @@
 name: Library quality
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - '**'
@@ -34,6 +35,7 @@ jobs:
       upload-test-results: true
 
   packages:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -47,12 +49,19 @@ jobs:
             9.0.x
             10.0.x
           global-json-file: global.json
-      - run: dotnet tool install --global Microsoft.DotNet.ApiCompat.Tool --version 11.0.101
+      - parallel:
+          - name: Install API compatibility tool
+            run: dotnet tool install --global Microsoft.DotNet.ApiCompat.Tool --version 11.0.101
+
+          - name: Restore package projects
+            run: dotnet restore BenjaminAbt.Unio.slnx -p:Configuration=Release
+
       - name: Compare published APIs and execute local packages
         shell: pwsh
-        run: ./eng/Test-Packages.ps1
+        run: ./eng/Test-Packages.ps1 -NoRestore
 
   mutations:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     strategy:
       fail-fast: false
       matrix:
@@ -84,25 +93,41 @@ jobs:
           path: artifacts/mutations/reports/
 
   arm64:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          path: candidate
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          ref: ${{ github.ref == 'refs/heads/review/unio-combined' && 'main' || github.event.pull_request.base.sha || github.event.before || github.sha }}
-          path: baseline
+      - name: Ensure native toolchain is installed
+        background: true
+        run: |
+          if ! command -v clang || ! dpkg-query -W -f='${db:Status-Status}' zlib1g-dev | grep -qx installed; then
+            sudo apt-get update
+            sudo apt-get install -y clang zlib1g-dev
+          fi
+
+      - parallel:
+          - uses: actions/checkout@v7.0.1
+            with:
+              fetch-depth: 0
+              path: candidate
+
+          - uses: actions/checkout@v7.0.1
+            with:
+              fetch-depth: 0
+              ref: ${{ github.ref == 'refs/heads/review/unio-combined' && 'main' || github.event.pull_request.base.sha || github.event.before || github.sha }}
+              path: baseline
+
       - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: baseline/global.json
+        if: hashFiles('baseline/global.json') != hashFiles('candidate/global.json')
       - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: candidate/global.json
-      - run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      # Both measurements need the full runner and the same toolchain.
+      - wait-all:
+
       - name: Measure baseline
         working-directory: baseline
         shell: pwsh

@@ -1,11 +1,17 @@
 [CmdletBinding()]
-param([string] $Version = '4.1.0-local', [string] $Baseline = '3.0.4')
+param(
+    [string] $Version = '4.1.0-local',
+    [string] $Baseline = '3.0.4',
+    [switch] $NoRestore
+)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $work = [IO.Directory]::CreateDirectory((Join-Path $root "artifacts/compat-$([guid]::NewGuid())")).FullName
 $feed = [IO.Directory]::CreateDirectory((Join-Path $work 'packages')).FullName
-dotnet pack (Join-Path $root 'BenjaminAbt.Unio.slnx') -c Release -o $feed -p:Version=$Version -p:PackageVersion=$Version
+$restoreOptions = @()
+if ($NoRestore) { $restoreOptions += '--no-restore' }
+dotnet pack (Join-Path $root 'BenjaminAbt.Unio.slnx') @restoreOptions -c Release -o $feed -p:Version=$Version -p:PackageVersion=$Version
 if ($LASTEXITCODE) { throw 'Packing failed.' }
 
 foreach ($id in 'Unio','Unio.AspNetCore','Unio.Types','Unio.Extensions') {
